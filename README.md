@@ -4,8 +4,8 @@
 
 ## Установка
 
--Установить python 3.8 и выше
+- Установить python 3.8 и выше
 
--нажать win + r и в командную строку ввести pip install customtkinter requests
+- нажать win + r и в командную строку ввести pip install customtkinter requests
 
--скачать файл widget.pyw, создать папку в любом месте, например C:\DesktopWidget и положить туда этот файл
+- скачать файл widget.pyw, создать папку в любом месте, например C:\DesktopWidget и положить туда этот файл
