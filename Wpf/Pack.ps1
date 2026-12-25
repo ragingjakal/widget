@@ -18,6 +18,7 @@ $desktop = Join-Path $packages ('microsoft.windowsdesktop.app.runtime.win-x64/' 
 # Содержимое задано явно. Даже при повторной сборке профиль и кеш не попадут в ZIP.
 $files = [ordered]@{
     'DesktopWidget.exe' = Join-Path $publish 'DesktopWidget.exe'
+    'CHANGES.txt' = Join-Path $PSScriptRoot 'CHANGES.txt'
     'START.txt' = Join-Path $PSScriptRoot 'START.txt'
     'licenses/dotnet.txt' = Join-Path $core 'LICENSE.TXT'
     'licenses/windowsdesktop.txt' = Join-Path $desktop 'LICENSE'

@@ -66,6 +66,8 @@ internal sealed partial class MainWindow : Window
         Grid.SetRow(dock, 2);
         dock.Margin = new(0,6,0,0);
         shell.Children.Add(dock);
+        Grid.SetRowSpan(snow,3);
+        shell.Children.Add(snow);
         Content = shell;
         Theme();
         SetupResize();
@@ -87,6 +89,7 @@ internal sealed partial class MainWindow : Window
             if (first && !offline && Pref.Modules.Contains("weather") && Pref.Lat is null)
                 OpenSettings();
             KeepOnScreen();
+            Listen();
             CheckReminders();
             if (!offline) { refreshTimer.Start(); Refresh(); }
         };
@@ -263,6 +266,7 @@ internal sealed partial class MainWindow : Window
         "currency" => T("Валюты","Rates"), "crypto" => T("Крипто","Crypto"),
         "weather" => T("Погода","Weather"), "notes" => T("Заметки","Notes"),
         "tasks" => T("Задачи","Tasks"), "system" => T("Система","System"),
+        "clipboard" => T("Буфер обмена","Clipboard"),
         "network" => T("Сеть","Network"), "reminders" => T("Напоминания","Reminders"),
         "timer" => T("Таймер","Timer"), "cpu" => T("Процессор","CPU"),
         "gpu" => T("Видеокарта","GPU"), "ram" => T("Память","Memory"),
@@ -273,7 +277,7 @@ internal sealed partial class MainWindow : Window
     {
         "currency" => "\uE9D2", "crypto" => "\uE8C7", "weather" => "\uE706",
         "notes" => "\uE70B", "tasks" => "\uE9D5", "system" => "\uE9D9",
-        "network" => "\uE839", "reminders" => "\uE7ED", "timer" => "\uE916", _ => "\uE713"
+        "clipboard" => "\uE77F", "network" => "\uE839", "reminders" => "\uE7ED", "timer" => "\uE916", _ => "\uE713"
     };
 
     static Brush B(string key) => (Brush)Application.Current.Resources[key];
@@ -286,20 +290,13 @@ internal sealed partial class MainWindow : Window
             brush.Freeze();
             Application.Current.Resources[key] = brush;
         }
-        Set("Back","#141414","#F3F3F3");
-        Set("Card","#202020","#FFFFFF");
-        Set("Field","#2B2B2B","#F4F4F4");
-        Set("Line","#383838","#DEDEDE");
-        Set("Hover","#414141","#E4E4E4");
-        Set("Ink","#F5F5F5","#1D1D1D");
-        Set("Muted","#B9B9B9","#585858");
+        string[] names = ["Back","Card","Field","Line","Hover","Ink","Muted"];
+        for (int i=0;i<names.Length;i++) Set(names[i],Palettes[Pref.Theme][i],Palettes["light"][i]);
         Set("Gain","#A8DBBB","#19633D");
         Set("Loss","#FFAAAA","#9F3030");
         Set("Warning","#F6BD81","#8E4B0A");
-        Background = B("Back");
+        Backdrop();
         Foreground = B("Ink");
-        panel.Background = B("Card");
-        panel.BorderBrush = B("Line");
         panel.BorderThickness = new(1);
     }
 
@@ -445,6 +442,7 @@ internal sealed partial class MainWindow : Window
         pageVersion++;
         monitorCts?.Cancel();
         monitorCts = null;
+        updateHistory = null;
         refreshReminders = null;
         clockFace = null;
         clockAction = null;
@@ -454,6 +452,7 @@ internal sealed partial class MainWindow : Window
             "currency" when chart != null => ChartView(chart),
             "currency" => RatesView(), "crypto" => CryptoView(),
             "weather" => WeatherView(), "notes" => NotesView(),
+            "clipboard" => ClipboardView(),
             "network" => NetworkView(), "reminders" => RemindersView(),
             "tasks" => TasksView(), "system" => SystemView(), _ => TimerView()
         };

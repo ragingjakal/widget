@@ -31,7 +31,7 @@ internal sealed partial class MainWindow
             countdown.Reset();
             if (!offline)
             {
-                System.Media.SystemSounds.Exclamation.Play();
+                if (Pref.AlarmEnabled) PlayAlarm(Pref.AlarmVolume);
                 Reveal();
                 tray?.ShowBalloonTip(4000, NameOf("timer"), T("Время вышло","Time is up"),
                     System.Windows.Forms.ToolTipIcon.Info);

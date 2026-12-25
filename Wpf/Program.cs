@@ -59,6 +59,7 @@ internal sealed partial class MainWindow
         var handle = new WindowInteropHelper(this).Handle;
         source = HwndSource.FromHwnd(handle);
         source?.AddHook(WindowMessage);
+        Backdrop();
         int rounded = 2;
         DwmSetWindowAttribute(handle, 33, ref rounded, sizeof(int));
         Pin();
@@ -87,6 +88,12 @@ internal sealed partial class MainWindow
 
     IntPtr WindowMessage(IntPtr hwnd, int message, IntPtr wp, IntPtr lp, ref bool handled)
     {
+        if (message == 0x031D && listening) // WM_CLIPBOARDUPDATE
+        {
+            uint sequence = GetClipboardSequenceNumber();
+            int session = recordingSession;
+            Dispatcher.InvokeAsync(() => ReadClip(sequence,session));
+        }
         if (message is 0x007E or 0x02E0 || (message == 0x001A && wp.ToInt64() == 47))
             Dispatcher.InvokeAsync(KeepOnScreen); // смена мониторов, DPI или рабочей области
         if (message == 0x0232) // WM_EXITSIZEMOVE
@@ -196,6 +203,8 @@ internal sealed partial class MainWindow
     protected override void OnClosed(EventArgs e)
     {
         shuttingDown = true;
+        Listen();
+        snow.Enabled = false;
         shutdown.Cancel();
         monitorCts?.Cancel();
         reminderTimer.Stop();

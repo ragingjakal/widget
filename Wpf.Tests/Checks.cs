@@ -140,6 +140,14 @@ internal sealed partial class MainWindow
         void Click(string caption) => All<Button>(current!).First(b => b.Content as string == caption ||
             b.ToolTip as string == caption).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         Assert(tabs.Count == 7 && !Pref.ProbeGateway,"optional by default");
+        for (int i=0;i<105;i++) Remember(new ClipEntry($"sample {i}"));
+        Assert(history.Count == 100 && history[0].Label == "sample 104","clip limit");
+        Listen();
+        Assert(history.Count == 0 && !listening,"inactive history");
+        Assert(AlarmWave(55).Length == 57644 && AlarmWave(0).Skip(44).All(b => b == 0),"alarm");
+        foreach (var key in Palettes.Keys) { Pref.Theme = key; Theme(); }
+        Pref.Theme = "dark";
+        Theme();
         Width = 690;
         Height = 530;
         await Dispatcher.Yield(DispatcherPriority.ContextIdle);
@@ -281,7 +289,11 @@ internal sealed partial class MainWindow
         OpenSettings();
         await Task.Delay(350);
         Click(Labeled("Русский"));
-        All<CheckBox>(current!).First(b => b.Content as string == "Light theme").IsChecked = false;
+        Click(Labeled("Choose theme"));
+        var popup = System.Windows.PresentationSource.CurrentSources.OfType<System.Windows.Interop.HwndSource>()
+            .Select(h => h.RootVisual).Where(v => v != null && v != this)
+            .SelectMany(v => All<Button>(v!)).First(b => b.ToolTip as string == "Dark");
+        Click(popup);
         Click(Labeled("Save"));
         Assert(!settings && Pref.Lang == "ru" && store.Load().Settings.Theme == "dark","save theme and language offline");
         Width = 640;

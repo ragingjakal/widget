@@ -23,11 +23,12 @@ internal sealed partial class MainWindow
         if (Pref.Lat == null) return Empty(T("Укажите город","Choose a city"), NameOf("settings"),OpenSettings);
         if (cache.Weather == null) return Waiting();
         var weather = cache.Weather.Data;
-        var root = new Grid();
+        var root = new Grid { MaxWidth = 540, MaxHeight = 270, VerticalAlignment = VerticalAlignment.Center };
         root.RowDefinitions.Add(new RowDefinition());
         root.RowDefinitions.Add(new RowDefinition { Height = new GridLength(27) });
         root.RowDefinitions.Add(new RowDefinition { Height = new GridLength(51) });
         var hero = Columns(0, -1);
+        hero.HorizontalAlignment = HorizontalAlignment.Center;
         var temp = Text($"{weather.Temperature:+0;-0;0}°", 32, bold:true);
         temp.Margin = new(5,0,12,0);
         Add(hero, temp, 0);
@@ -38,6 +39,7 @@ internal sealed partial class MainWindow
         city.Children.Add(title);
         city.Children.Add(Text(glyph + "  " + name,11.5));
         city.Children.Add(Text(T("Ощущается как ","Feels like ") + $"{weather.Feels:+0;-0;0}°",11,"Muted"));
+        foreach (TextBlock line in city.Children) line.TextAlignment = TextAlignment.Center;
         Add(hero, city, 1);
         Add(root, Card(hero), 0);
         var details = Text($"{weather.Wind:F1} " + T("м/с","m/s") + $"    ·    {weather.Humidity:F0}%    ·    {weather.Pressure:F0} "
@@ -53,6 +55,7 @@ internal sealed partial class MainWindow
             legend.HorizontalAlignment = HorizontalAlignment.Center;
             column.Children.Add(legend);
             column.Children.Add(Text($"{day.High:0}° / {day.Low:0}°", 12, bold:true));
+            foreach (TextBlock line in column.Children) line.TextAlignment = TextAlignment.Center;
             var cell = Card(column, "Field", 2);
             cell.ToolTip = condition;
             cell.Margin = new(2);

@@ -44,7 +44,12 @@ internal sealed class Cache
 internal sealed class Preferences
 {
     public static readonly string[] StandardTabs = ["currency","crypto","weather","notes","tasks","system","timer"];
-    public static readonly string[] Tabs = [..StandardTabs, "network", "reminders"];
+    public static readonly string[] Tabs = [..StandardTabs, "network", "reminders", "clipboard"];
+    public bool ClipPaused { get; set; }
+    public bool HideClips { get; set; } = true;
+    public bool Snow { get; set; }
+    public bool AlarmEnabled { get; set; } = true;
+    public int AlarmVolume { get; set; } = 55;
     public bool ProbeGateway { get; set; }
     public static readonly string[] Metrics = ["cpu","gpu","ram","disk","battery"];
     public static readonly string[] Defaults = ["USD","EUR","CNY","GBP","KZT"];
@@ -69,7 +74,8 @@ internal sealed class Preferences
         if (Modules == null || Currencies == null || MetricsShown == null || City == null ||
             Currencies.Any(string.IsNullOrWhiteSpace)) throw new InvalidDataException();
         Lang = Lang == "en" ? "en" : "ru";
-        Theme = Theme == "light" ? "light" : "dark";
+        if (Theme is not ("light" or "navy" or "glass" or "amoled")) Theme = "dark";
+        AlarmVolume = Math.Clamp(AlarmVolume,0,100);
         if (Lat == null || Lon == null) Lat = Lon = null;
         Modules = Modules.Intersect(Tabs).ToArray();
         if (Modules.Length == 0) Modules = ["currency"];

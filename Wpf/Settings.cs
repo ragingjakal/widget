@@ -34,6 +34,7 @@ internal sealed partial class MainWindow
         chart = null;
         if (!Pref.Modules.Contains(active)) active = Pref.Modules[0];
         Theme();
+        Listen();
         Topmost = Pref.Topmost;
         TrayMenu();
         CloseSettings();
@@ -150,10 +151,20 @@ internal sealed partial class MainWindow
         Section("system",metrics);
         var probe = Check(T("Пинг шлюза каждые 2 с","Ping gateway every 2 s"), draft.ProbeGateway);
         Section("network", probe);
+        Section("timer",AlarmOptions(draft));
+        var privacy = new StackPanel();
+        var hide = Check(T("Скрывать текст и пути","Hide text and paths"),draft.HideClips);
+        privacy.Children.Add(hide);
+        var notice = Text(T("До 100 записей в памяти, включая личные данные. Отключение очищает историю. Перед копированием паролей включите паузу.",
+            "Up to 100 items in memory, including private data. Disabling clears history. Pause before copying passwords."),11,"Muted");
+        notice.TextWrapping = TextWrapping.Wrap;
+        privacy.Children.Add(notice);
+        Section("clipboard",privacy);
         Heading(T("Вид и язык","Appearance and language"));
-        var light = Check(T("Светлая тема","Light theme"), draft.Theme == "light");
+        var snowMode = Check(T("Новогодний снег","Holiday snow"),draft.Snow);
         var top = Check(T("Поверх всех окон","Always on top"), draft.Topmost);
-        list.Children.Add(light);
+        list.Children.Add(ThemePicker(draft));
+        list.Children.Add(snowMode);
         list.Children.Add(top);
         var language = Columns(-1,-1);
         var ru = ActionButton("Русский");
@@ -191,7 +202,8 @@ internal sealed partial class MainWindow
             draft.MetricsShown = sensors.Where(p => p.Value.IsChecked == true).Select(p => p.Key).ToArray();
             draft.ProbeGateway = probe.IsChecked == true;
             draft.Topmost = top.IsChecked == true;
-            draft.Theme = light.IsChecked == true ? "light" : "dark";
+            draft.Snow = snowMode.IsChecked == true;
+            draft.HideClips = hide.IsChecked == true;
             if (draft.Modules.Contains("weather"))
             {
                 string query = city.Text.Trim();
