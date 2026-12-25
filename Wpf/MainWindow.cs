@@ -42,7 +42,7 @@ internal sealed partial class MainWindow : Window
         Title = "Desktop Widget";
         ShowInTaskbar = false;
         WindowStyle = WindowStyle.None;
-        ResizeMode = ResizeMode.CanResize;
+        ResizeMode = ResizeMode.NoResize;
         WindowChrome.SetWindowChrome(this, new WindowChrome
         {
             ResizeBorderThickness = new Thickness(0), GlassFrameThickness = new Thickness(0),
@@ -50,8 +50,6 @@ internal sealed partial class MainWindow : Window
         });
         MinWidth = 280;
         MinHeight = 260;
-        MaxWidth = 450;
-        MaxHeight = 460;
         FontFamily = new FontFamily("Segoe UI");
         FontSize = 12;
         UseLayoutRounding = true;
@@ -72,6 +70,7 @@ internal sealed partial class MainWindow : Window
         Theme();
         SetupResize();
         SetupHeaderDrag();
+        reminderTimer.Tick += (_, _) => CheckReminders();
         PreviewKeyDown += Hotkey;
         SizeChanged += (_, _) => ResizeLayout();
         saveTimer.Tick += (_, _) => Save();
@@ -88,13 +87,14 @@ internal sealed partial class MainWindow : Window
             if (first && !offline && Pref.Modules.Contains("weather") && Pref.Lat is null)
                 OpenSettings();
             KeepOnScreen();
+            CheckReminders();
             if (!offline) { refreshTimer.Start(); Refresh(); }
         };
         IsVisibleChanged += (_, _) =>
         {
             if (!IsLoaded) return;
             if (!IsVisible) monitorCts?.Cancel();
-            else if (!settings && active == "system") ShowPage();
+            else if (!settings && active is "system" or "network") ShowPage();
             UpdateClockSchedule();
         };
     }
@@ -147,21 +147,21 @@ internal sealed partial class MainWindow : Window
             var delta = PointToScreen(e.GetPosition(this)) - origin;
             // Неподвижный край остаётся на месте, прилипает только перетаскиваемый.
             int Resize(int edge, int anchor, int direction, double offset, int limit,
-                double min, double max, double scale)
+                double min, double scale)
             {
                 if (direction == 0) return edge;
                 int available = direction * (limit - anchor);
                 int minimum = (int)Math.Ceiling(min * scale);
-                int maximum = Math.Max(minimum, Math.Min((int)Math.Floor(max * scale), available));
+                int maximum = Math.Max(minimum, available);
                 int size = direction * (edge + (int)Math.Round(offset) - anchor);
                 if (available == maximum && size >= available - SnapDistance()) size = available;
                 return anchor + direction * Math.Clamp(size, minimum, maximum);
             }
             var r = bounds;
-            if (drag.x < 0) r.Left = Resize(r.Left, r.Right, -1, delta.X, area.Left, MinWidth, MaxWidth, dpi.DpiScaleX);
-            if (drag.x > 0) r.Right = Resize(r.Right, r.Left, 1, delta.X, area.Right, MinWidth, MaxWidth, dpi.DpiScaleX);
-            if (drag.y < 0) r.Top = Resize(r.Top, r.Bottom, -1, delta.Y, area.Top, MinHeight, MaxHeight, dpi.DpiScaleY);
-            if (drag.y > 0) r.Bottom = Resize(r.Bottom, r.Top, 1, delta.Y, area.Bottom, MinHeight, MaxHeight, dpi.DpiScaleY);
+            if (drag.x < 0) r.Left = Resize(r.Left, r.Right, -1, delta.X, area.Left, MinWidth, dpi.DpiScaleX);
+            if (drag.x > 0) r.Right = Resize(r.Right, r.Left, 1, delta.X, area.Right, MinWidth, dpi.DpiScaleX);
+            if (drag.y < 0) r.Top = Resize(r.Top, r.Bottom, -1, delta.Y, area.Top, MinHeight, dpi.DpiScaleY);
+            if (drag.y > 0) r.Bottom = Resize(r.Bottom, r.Top, 1, delta.Y, area.Bottom, MinHeight, dpi.DpiScaleY);
             Place(r);
             e.Handled = true;
         };
@@ -183,11 +183,41 @@ internal sealed partial class MainWindow : Window
     void SetupHeaderDrag()
     {
         header.Background = Brushes.Transparent;
+        // Обычный захват ЛКМ не запускает системный цикл перемещения и Aero Snap.
+        Point anchor = default;
         header.MouseLeftButtonDown += (_, e) =>
         {
-            if (e.LeftButton != MouseButtonState.Pressed) return;
-            DragMove();
-            KeepOnScreen();
+            if (e.LeftButton != MouseButtonState.Pressed || !header.CaptureMouse()) return;
+            anchor = e.GetPosition(this);
+            e.Handled = true;
+        };
+        header.MouseMove += (_, e) =>
+        {
+            if (!header.IsMouseCaptured) return;
+            if (e.LeftButton != MouseButtonState.Pressed) { header.ReleaseMouseCapture(); return; }
+            var cursor = System.Windows.Forms.Cursor.Position;
+            var area = System.Windows.Forms.Screen.FromPoint(cursor).WorkingArea;
+            var dpi = VisualTreeHelper.GetDpi(this);
+            var hwnd = new System.Windows.Interop.WindowInteropHelper(this).Handle;
+            if (!GetWindowRect(hwnd, out var r)) return;
+            int width = r.Right - r.Left, height = r.Bottom - r.Top;
+            r.Left = cursor.X - (int)Math.Round(anchor.X * dpi.DpiScaleX);
+            r.Top = cursor.Y - (int)Math.Round(anchor.Y * dpi.DpiScaleY);
+            r.Right = r.Left + width;
+            r.Bottom = r.Top + height;
+            Fit(ref r, area, SnapDistance());
+            Place(r);
+            e.Handled = true;
+        };
+        header.MouseLeftButtonUp += (_, e) =>
+        {
+            if (!header.IsMouseCaptured) return;
+            header.ReleaseMouseCapture();
+            e.Handled = true;
+        };
+        header.LostMouseCapture += (_, e) =>
+        {
+            if (e.OriginalSource == header) Dispatcher.InvokeAsync(KeepOnScreen);
         };
     }
 
@@ -233,6 +263,7 @@ internal sealed partial class MainWindow : Window
         "currency" => T("Валюты","Rates"), "crypto" => T("Крипто","Crypto"),
         "weather" => T("Погода","Weather"), "notes" => T("Заметки","Notes"),
         "tasks" => T("Задачи","Tasks"), "system" => T("Система","System"),
+        "network" => T("Сеть","Network"), "reminders" => T("Напоминания","Reminders"),
         "timer" => T("Таймер","Timer"), "cpu" => T("Процессор","CPU"),
         "gpu" => T("Видеокарта","GPU"), "ram" => T("Память","Memory"),
         "disk" => T("Диск C:","Disk C:"), "battery" => T("Батарея","Battery"),
@@ -242,7 +273,7 @@ internal sealed partial class MainWindow : Window
     {
         "currency" => "\uE9D2", "crypto" => "\uE8C7", "weather" => "\uE706",
         "notes" => "\uE70B", "tasks" => "\uE9D5", "system" => "\uE9D9",
-        "timer" => "\uE916", _ => "\uE713"
+        "network" => "\uE839", "reminders" => "\uE7ED", "timer" => "\uE916", _ => "\uE713"
     };
 
     static Brush B(string key) => (Brush)Application.Current.Resources[key];
@@ -414,6 +445,7 @@ internal sealed partial class MainWindow : Window
         pageVersion++;
         monitorCts?.Cancel();
         monitorCts = null;
+        refreshReminders = null;
         clockFace = null;
         clockAction = null;
         timerInputs = null;
@@ -422,6 +454,7 @@ internal sealed partial class MainWindow : Window
             "currency" when chart != null => ChartView(chart),
             "currency" => RatesView(), "crypto" => CryptoView(),
             "weather" => WeatherView(), "notes" => NotesView(),
+            "network" => NetworkView(), "reminders" => RemindersView(),
             "tasks" => TasksView(), "system" => SystemView(), _ => TimerView()
         };
         var old = current;

@@ -37,6 +37,7 @@ internal sealed partial class MainWindow
         Topmost = Pref.Topmost;
         TrayMenu();
         CloseSettings();
+        CheckReminders();
         Refresh();
     }
 
@@ -147,6 +148,8 @@ internal sealed partial class MainWindow
             metrics.Children.Add(item);
         }
         Section("system",metrics);
+        var probe = Check(T("Пинг шлюза каждые 2 с","Ping gateway every 2 s"), draft.ProbeGateway);
+        Section("network", probe);
         Heading(T("Вид и язык","Appearance and language"));
         var light = Check(T("Светлая тема","Light theme"), draft.Theme == "light");
         var top = Check(T("Поверх всех окон","Always on top"), draft.Topmost);
@@ -186,6 +189,7 @@ internal sealed partial class MainWindow
             if (draft.Modules.Length == 0) { Warn(T("Включите хотя бы один модуль","Enable at least one module")); return; }
             draft.Currencies = currencies.ToArray();
             draft.MetricsShown = sensors.Where(p => p.Value.IsChecked == true).Select(p => p.Key).ToArray();
+            draft.ProbeGateway = probe.IsChecked == true;
             draft.Topmost = top.IsChecked == true;
             draft.Theme = light.IsChecked == true ? "light" : "dark";
             if (draft.Modules.Contains("weather"))

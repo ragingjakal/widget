@@ -43,10 +43,12 @@ internal sealed class Cache
 
 internal sealed class Preferences
 {
-    public static readonly string[] Tabs = ["currency","crypto","weather","notes","tasks","system","timer"];
+    public static readonly string[] StandardTabs = ["currency","crypto","weather","notes","tasks","system","timer"];
+    public static readonly string[] Tabs = [..StandardTabs, "network", "reminders"];
+    public bool ProbeGateway { get; set; }
     public static readonly string[] Metrics = ["cpu","gpu","ram","disk","battery"];
     public static readonly string[] Defaults = ["USD","EUR","CNY","GBP","KZT"];
-    public string[] Modules { get; set; } = [..Tabs];
+    public string[] Modules { get; set; } = [..StandardTabs];
     public string[] Currencies { get; set; } = [..Defaults];
     public string[] MetricsShown { get; set; } = [..Metrics];
     public string Lang { get; set; } = "ru";
@@ -73,8 +75,8 @@ internal sealed class Preferences
         if (Modules.Length == 0) Modules = ["currency"];
         MetricsShown = MetricsShown.Intersect(Metrics).ToArray();
         Currencies = Currencies.Select(x => x.ToUpperInvariant()).Distinct().ToArray();
-        Width = Math.Clamp(Width, 280, 450);
-        Height = Math.Clamp(Height, 260, 460);
+        Width = Math.Max(Width, 280);
+        Height = Math.Max(Height, 260);
         TimerSeconds = Math.Clamp(TimerSeconds, 1, 359999);
         if (Lat is < -90 or > 90 || Lon is < -180 or > 180) Lat = Lon = null;
     }
@@ -85,7 +87,8 @@ internal sealed class Profile
     public Preferences Settings { get; set; } = new();
     public string Notes { get; set; } = "";
     public List<Todo> Tasks { get; set; } = new();
-    public Profile Copy() => new() { Settings = Settings.Copy(), Notes = Notes, Tasks = [..Tasks] };
+    public List<Reminder> Reminders { get; set; } = new();
+    public Profile Copy() => new() { Settings = Settings.Copy(), Notes = Notes, Tasks = [..Tasks], Reminders = [..Reminders] };
 }
 
 internal sealed class Storage(string folder)
@@ -105,7 +108,7 @@ internal sealed class Storage(string folder)
                       ?? throw new InvalidDataException();
         if (profile.Settings == null || profile.Tasks?.Any(t => t?.Text == null) == true) throw new InvalidDataException();
         profile.Settings.Normalize();
-        if (profile.Tasks is null || profile.Notes is null) throw new InvalidDataException();
+        if (profile.Reminders == null || profile.Reminders.Any(r => r?.Text == null) || profile.Tasks is null || profile.Notes is null) throw new InvalidDataException();
         return profile;
     }
 
@@ -155,7 +158,7 @@ internal static class Legacy
         {
             var c = Read(FileAt(0));
             var p = data.Settings;
-            p.Modules = c.Get("modules", p.Modules);
+            p.Modules = c.Get("modules", p.Modules).Concat(p.Modules.Except(Preferences.StandardTabs)).Distinct().ToArray();
             p.MetricsShown = c.Get("metrics", p.MetricsShown);
             p.Currencies = c.Get("currencies", p.Currencies);
             p.Lang = c.Get("lang", p.Lang);

@@ -87,15 +87,6 @@ internal sealed partial class MainWindow
 
     IntPtr WindowMessage(IntPtr hwnd, int message, IntPtr wp, IntPtr lp, ref bool handled)
     {
-        if (message == 0x0216) // WM_MOVING: прямоугольник и рабочая область в пикселях
-        {
-            var rect = Marshal.PtrToStructure<WindowRect>(lp);
-            var area = Forms.Screen.FromPoint(Forms.Cursor.Position).WorkingArea;
-            Fit(ref rect, area, SnapDistance());
-            Marshal.StructureToPtr(rect, lp, false);
-            handled = true;
-            return new IntPtr(1);
-        }
         if (message is 0x007E or 0x02E0 || (message == 0x001A && wp.ToInt64() == 47))
             Dispatcher.InvokeAsync(KeepOnScreen); // смена мониторов, DPI или рабочей области
         if (message == 0x0232) // WM_EXITSIZEMOVE
@@ -129,7 +120,7 @@ internal sealed partial class MainWindow
 
     static void Fit(ref WindowRect r, System.Drawing.Rectangle area, int distance)
     {
-        int width = r.Right - r.Left, height = r.Bottom - r.Top;
+        int width = Math.Min(area.Width, r.Right - r.Left), height = Math.Min(area.Height, r.Bottom - r.Top);
         r.Left = Snap(r.Left, area.Left, area.Right - width, distance);
         r.Top = Snap(r.Top, area.Top, area.Bottom - height, distance);
         r.Right = r.Left + width;
@@ -146,7 +137,7 @@ internal sealed partial class MainWindow
         if (!GetWindowRect(hwnd, out var r)) return;
         var before = r;
         Fit(ref r, Forms.Screen.FromHandle(hwnd).WorkingArea, 0);
-        if (before.Left != r.Left || before.Top != r.Top) Place(r);
+        if (before.Left != r.Left || before.Top != r.Top || before.Right != r.Right || before.Bottom != r.Bottom) Place(r);
         SavePosition();
     }
 
@@ -207,6 +198,7 @@ internal sealed partial class MainWindow
         shuttingDown = true;
         shutdown.Cancel();
         monitorCts?.Cancel();
+        reminderTimer.Stop();
         refreshTimer.Stop();
         clockTimer.Stop();
         saveTimer.Stop();

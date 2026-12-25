@@ -30,7 +30,7 @@ internal static class Checks
         var (data,cache) = Legacy.Import(old,original,new Cache(),1.5);
         var p = data.Settings;
         Assert(original.Notes == "local" && original.Tasks.Count == 0,"original kept");
-        Assert(p.X == 80 && p.Y == 100 && p.Width == 280 && p.Height == 460,"geometry");
+        Assert(p.X == 80 && p.Y == 100 && p.Width == 280 && p.Height == 700,"geometry");
         Assert(p.Modules.SequenceEqual(["timer","notes","tasks"]) && p.MetricsShown.SequenceEqual(["ram"]),"modules");
         Assert(p.Lang == "en" && p.Theme == "light" && p.Topmost && p.TimerSeconds == 660,"preferences");
         Assert(p.Currencies.SequenceEqual(["KZT","CNY"]),"currency order");
@@ -85,7 +85,8 @@ internal static class Checks
                 started = true;
                 try
                 {
-                    await window.Verify(args.Contains("--screens"),args.Contains("--windows"));
+                    if (args.Contains("--smoke")) await window.Smoke();
+                    else await window.Verify(args.Contains("--screens"),args.Contains("--windows"));
                     if (args.Contains("--network")) await Live();
                     Console.WriteLine($"PASS {checks}");
                     app.Shutdown(0);
@@ -134,6 +135,46 @@ internal sealed partial class MainWindow
         png.Save(file);
     }
 
+    internal async Task Smoke()
+    {
+        void Click(string caption) => All<Button>(current!).First(b => b.Content as string == caption ||
+            b.ToolTip as string == caption).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Assert(tabs.Count == 7 && !Pref.ProbeGateway,"optional by default");
+        Width = 690;
+        Height = 530;
+        await Dispatcher.Yield(DispatcherPriority.ContextIdle);
+        Assert(ActualWidth == 690 && ActualHeight == 530 && MinWidth == 280 && MinHeight == 260,"manual bounds");
+        var rect = new WindowRect { Left = -1210, Top = -12, Right = -520, Bottom = 518 };
+        Fit(ref rect,new System.Drawing.Rectangle(-1200,0,1200,900),8);
+        Assert(rect.Left == -1200 && rect.Right == -510 && rect.Top == 0 && rect.Bottom == 530,"move without stretching");
+        OpenSettings();
+        await Task.Delay(320);
+        foreach (var box in All<CheckBox>(current!).Where(b => b.Content as string is "Сеть" or "Напоминания"))
+            box.IsChecked = true;
+        Click("Сохранить");
+        Assert(tabs.Count == 9 && store.Load().Settings.Modules.Length == 9,"enable optional modules");
+        SelectTab("network");
+        await Task.Delay(350);
+        Click("Подробности");
+        Assert(monitorCts != null,"monitor active");
+        SelectTab("reminders");
+        await Task.Delay(350);
+        Click("+  Напоминание");
+        UpdateLayout();
+        All<TextBox>(current!).First().Text = "Проверка";
+        Click("Добавить");
+        Assert(store.Load().Reminders.Single().Text == "Проверка" && reminderTimer.IsEnabled,"save reminder");
+        profile.Reminders[0] = profile.Reminders[0] with { Due = DateTimeOffset.Now.AddMinutes(-1) };
+        CheckReminders();
+        UpdateLayout();
+        Assert(store.Load().Reminders[0].Notified && !reminderTimer.IsEnabled,"due once");
+        Click("+10");
+        UpdateLayout();
+        Assert(!profile.Reminders[0].Notified && reminderTimer.IsEnabled,"snooze");
+        Click("Выполнить и убрать");
+        Assert(store.Load().Reminders.Count == 0 && !reminderTimer.IsEnabled,"dismiss");
+    }
+
     internal async Task Verify(bool screens, bool windows)
     {
         void Click(Button b) => b.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
@@ -142,7 +183,7 @@ internal sealed partial class MainWindow
         var times = new List<double>();
         for (int i = 0; i < 21; i++)
         {
-            var key = Preferences.Tabs[(i+1) % 7];
+            var key = Preferences.StandardTabs[(i+1) % 7];
             var sw = Stopwatch.StartNew();
             Click(tabs[key]);
             await Dispatcher.Yield(DispatcherPriority.ContextIdle);
@@ -153,7 +194,7 @@ internal sealed partial class MainWindow
         times.Sort();
         Console.WriteLine($"21 switches, dispatch to ContextIdle ms: median={times[10]:F1} p95={times[19]:F1} max={times[20]:F1}");
         Assert(stage.Children.Count == 1,"animations completed");
-        foreach (var key in Preferences.Tabs) SelectTab(key);
+        foreach (var key in Preferences.StandardTabs) SelectTab(key);
         await Task.Delay(400);
         Assert(stage.Children.Count == 1 && current!.Opacity == 1,"rapid switching");
         foreach (bool dark in new[]{true,false})
@@ -164,7 +205,7 @@ internal sealed partial class MainWindow
             Pref.Theme = dark ? "dark" : "light";
             Theme();
             RenderShell();
-            foreach (string key in Preferences.Tabs)
+            foreach (string key in Preferences.StandardTabs)
             {
                 SelectTab(key);
                 await Task.Delay(340);
@@ -243,10 +284,10 @@ internal sealed partial class MainWindow
         All<CheckBox>(current!).First(b => b.Content as string == "Light theme").IsChecked = false;
         Click(Labeled("Save"));
         Assert(!settings && Pref.Lang == "ru" && store.Load().Settings.Theme == "dark","save theme and language offline");
-        Width = MaxWidth;
-        Height = MaxHeight;
+        Width = 640;
+        Height = 520;
         await Task.Delay(350);
-        Assert(ActualWidth == 450 && ActualHeight == 460,"max size");
+        Assert(ActualWidth == 640 && ActualHeight == 520,"large window");
         if (windows)
         {
             AttachWindows();
