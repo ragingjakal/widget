@@ -1,33 +1,71 @@
-# Описание
+# Desktop Widget
 
-Виджет с данными о курсах валют и погоде
+Компактный виджет для рабочего стола Windows с курсами валют и погодой.
 
-<img width="518" height="338" alt="{20E37816-D0EE-47F3-B055-ED82237F3E13}" src="https://github.com/user-attachments/assets/3af61f59-5073-4518-92c9-ba2ff544d2de" />
+<p align="center">
+  <img width="420" alt="Вкладка «Валюты»" src="https://github.com/user-attachments/assets/3af61f59-5073-4518-92c9-ba2ff544d2de" />
+  <img width="420" alt="Вкладка «Погода»" src="https://github.com/user-attachments/assets/93f4b613-ed79-4fbf-b791-3ab09b7c32a5" />
+</p>
 
-<img width="522" height="324" alt="{A517A7FB-6161-4DF5-9CFD-27FB7108EDBE}" src="https://github.com/user-attachments/assets/93f4b613-ed79-4fbf-b791-3ab09b7c32a5" />
+## Возможности
+
+- **Курсы ЦБ РФ:** USD, EUR, CNY, GBP и KZT с изменением относительно предыдущего курса.
+- **Погода:** текущая температура, ветер, влажность, давление и прогноз на 3 дня.
+- **Автообновление** каждые 10 минут. Без интернета показываются последние сохранённые данные.
+- **Рабочий стол:** виджет прилегает к краям экрана и не прячется по Win+D.
+- **Настройки:** город, размер окна и режим «Поверх всех окон».
+- **Без консоли:** запускается двойным щелчком.
 
 ## Установка
 
-- Установить python 3.8 и выше
+1. Установите [Python](https://www.python.org/downloads/) 3.8 или новее. В установщике отметьте **Add Python to PATH**.
+2. Нажмите `Win + R`, введите `cmd` и выполните:
 
-- нажать win + r и в командную строку ввести pip install customtkinter requests
+   ```bash
+   pip install customtkinter requests
+   ```
 
-- скачать файл widget.pyw, создать папку в любом месте, например C:\DesktopWidget и положить туда этот файл
+3. Скачайте `widget.pyw` и положите его в отдельную папку, например `C:\DesktopWidget`.
+4. Запустите файл двойным щелчком и укажите свой город.
+
+### Автозапуск
+
+Нажмите `Win + R`, введите `shell:startup` и поместите в открывшуюся папку ярлык на `widget.pyw`.
+
+## Управление
+
+| Действие | Как сделать |
+| --- | --- |
+| Переместить | Перетащить за верхнюю панель |
+| Переключить вкладку | Щёлкнуть по вкладке или нажать `←` / `→` |
+| Обновить данные | `↻` или `F5` |
+| Открыть настройки | `⚙` |
+| Закрыть | `✕` |
+| Показать скрытое окно | Запустить `widget.pyw` ещё раз |
 
 ## Изменение дизайна
 
-- Было:
+### Было
 
-<img width="621" height="300" alt="{7F4DF0BC-DFA6-4D8E-9073-8B6EE0696EBA}" src="https://github.com/user-attachments/assets/85bd1575-5702-4588-840f-219e7b1051ae" />
+<p>
+  <img width="420" alt="Старый дизайн, первый экран" src="https://github.com/user-attachments/assets/85bd1575-5702-4588-840f-219e7b1051ae" />
+  <img width="420" alt="Старый дизайн, второй экран" src="https://github.com/user-attachments/assets/f9c09deb-73b7-4fd0-9f5c-335ae8322117" />
+</p>
 
-<img width="599" height="289" alt="{E4CD4400-0800-4856-BD67-C16542842253}" src="https://github.com/user-attachments/assets/f9c09deb-73b7-4fd0-9f5c-335ae8322117" />
+### Стало
 
-- Стало:
-<img width="518" height="338" alt="{20E37816-D0EE-47F3-B055-ED82237F3E13}" src="https://github.com/user-attachments/assets/3af61f59-5073-4518-92c9-ba2ff544d2de" />
+<p>
+  <img width="420" alt="Новый дизайн, валюты" src="https://github.com/user-attachments/assets/3af61f59-5073-4518-92c9-ba2ff544d2de" />
+  <img width="420" alt="Новый дизайн, погода" src="https://github.com/user-attachments/assets/93f4b613-ed79-4fbf-b791-3ab09b7c32a5" />
+</p>
 
-<img width="522" height="324" alt="{A517A7FB-6161-4DF5-9CFD-27FB7108EDBE}" src="https://github.com/user-attachments/assets/93f4b613-ed79-4fbf-b791-3ab09b7c32a5" />
+### Вместе
 
-- Вместе:
+<img width="100%" alt="Сравнение старого и нового дизайна" src="https://github.com/user-attachments/assets/ec34e83d-4721-482a-bacb-b8aa15c87e0f" />
 
-<img width="1074" height="367" alt="{A705BEE8-EC1E-4463-9058-B4C9F894C496}" src="https://github.com/user-attachments/assets/ec34e83d-4721-482a-bacb-b8aa15c87e0f" />
+## Источники данных
 
+- Курсы валют: [cbr-xml-daily.ru](https://www.cbr-xml-daily.ru)
+- Погода и поиск города: [Open-Meteo](https://open-meteo.com) (бесплатно для некоммерческого использования)
+
+Настройки хранятся в `widget_config.json`, последние данные в `widget_cache.json`. Оба файла создаются рядом с виджетом.
