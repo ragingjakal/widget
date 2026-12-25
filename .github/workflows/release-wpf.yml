@@ -1,0 +1,42 @@
+name: Выпустить Desktop Widget для Windows x64
+on:
+  push:
+    branches: [release/wpf-v1.0.0]
+    paths: ['.github/workflows/release-wpf.yml']
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: windows-latest
+    timeout-minutes: 12
+    env:
+      REVISION: 960c9f2c5d940b00ce7bc5f68ef2a4899f8e9c8a
+      DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+    steps:
+      - name: Получить исходный код WPF
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ env.REVISION }}
+          persist-credentials: false
+      - name: Подготовить SDK .NET 10
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.405'
+      - name: Собрать архив по списку разрешённых файлов
+        shell: pwsh
+        run: |
+          '{"sdk":{"version":"10.0.405","rollForward":"disable"}}' | Set-Content global.json -Encoding utf8
+          ./Wpf/Pack.ps1
+      - name: Опубликовать ZIP в GitHub Releases
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $notes = @'
+          Автономная версия Desktop Widget на C# и WPF для Windows x64. Распакуйте DesktopWidget-WPF-win-x64.zip и запустите DesktopWidget.exe. Python и отдельная установка .NET не требуются.
+
+          В выпуск вошли семь вкладок, тёмная и светлая темы, русский и английский языки, плавные переходы, компактный выбор валют, таймер, секундомер и меню в трее. Размер меняется перетаскиванием края или угла левой кнопкой мыши.
+
+          Для переноса настроек, заметок и задач откройте «Настройки» → «Импорт из Python…». Исходные файлы сохраняются. Подробности есть в START.txt. [Резервная версия на Python](https://github.com/ragingjakal/widget/releases/tag/python-v1.0.0) доступна отдельно.
+          '@
+          gh release create wpf-v1.0.0 dist/DesktopWidget-WPF-win-x64.zip --target $env:REVISION --latest --title "Desktop Widget 1.0.0 — версия на C# и WPF для Windows x64" --notes $notes
