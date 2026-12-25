@@ -45,7 +45,7 @@ internal sealed partial class MainWindow : Window
         ResizeMode = ResizeMode.CanResize;
         WindowChrome.SetWindowChrome(this, new WindowChrome
         {
-            ResizeBorderThickness = new Thickness(6), GlassFrameThickness = new Thickness(0),
+            ResizeBorderThickness = new Thickness(0), GlassFrameThickness = new Thickness(0),
             CaptionHeight = 0, UseAeroCaptionButtons = false, CornerRadius = new CornerRadius(0)
         });
         MinWidth = 280;
@@ -70,6 +70,7 @@ internal sealed partial class MainWindow : Window
         shell.Children.Add(dock);
         Content = shell;
         Theme();
+        SetupResize();
         SetupHeaderDrag();
         PreviewKeyDown += Hotkey;
         SizeChanged += (_, _) => ResizeLayout();
@@ -105,6 +106,67 @@ internal sealed partial class MainWindow : Window
         Left = Pref.X ?? (SystemParameters.WorkArea.Right - Width - 22);
         Top = Pref.Y ?? 36;
         Topmost = Pref.Topmost;
+    }
+
+    void SetupResize()
+    {
+        const double grip = 6;
+        (int x, int y) Edge(Point p) => (
+            p.X < grip ? -1 : p.X >= ActualWidth - grip ? 1 : 0,
+            p.Y < grip ? -1 : p.Y >= ActualHeight - grip ? 1 : 0);
+
+        (int x, int y) drag = default;
+        Point origin = default;
+        Rect bounds = default;
+        DpiScale dpi = default;
+        PreviewMouseLeftButtonDown += (_, e) =>
+        {
+            var edge = Edge(e.GetPosition(this));
+            if (edge == default || !CaptureMouse()) return;
+            drag = edge;
+            origin = PointToScreen(e.GetPosition(this));
+            bounds = new Rect(Left, Top, ActualWidth, ActualHeight);
+            dpi = VisualTreeHelper.GetDpi(this);
+            e.Handled = true;
+        };
+        QueryCursor += (_, e) =>
+        {
+            var edge = drag == default ? Edge(e.GetPosition(this)) : drag;
+            if (edge == default) return;
+            e.Cursor = edge.x == 0 ? Cursors.SizeNS : edge.y == 0 ? Cursors.SizeWE :
+                edge.x == edge.y ? Cursors.SizeNWSE : Cursors.SizeNESW;
+            e.Handled = true;
+        };
+        PreviewMouseMove += (_, e) =>
+        {
+            if (drag == default) return;
+            if (e.LeftButton != MouseButtonState.Pressed) { ReleaseMouseCapture(); return; }
+            var delta = PointToScreen(e.GetPosition(this)) - origin;
+            if (drag.x != 0)
+            {
+                Width = Math.Clamp(bounds.Width + drag.x * delta.X / dpi.DpiScaleX, MinWidth, MaxWidth);
+                if (drag.x < 0) Left = bounds.Right - Width;
+            }
+            if (drag.y != 0)
+            {
+                Height = Math.Clamp(bounds.Height + drag.y * delta.Y / dpi.DpiScaleY, MinHeight, MaxHeight);
+                if (drag.y < 0) Top = bounds.Bottom - Height;
+            }
+            e.Handled = true;
+        };
+        PreviewMouseLeftButtonUp += (_, e) =>
+        {
+            if (drag == default) return;
+            e.Handled = true;
+            ReleaseMouseCapture();
+        };
+        LostMouseCapture += (_, _) =>
+        {
+            if (drag == default || IsMouseCaptured) return;
+            drag = default;
+            Mouse.UpdateCursor();
+            Dispatcher.InvokeAsync(KeepOnScreen);
+        };
     }
 
     void SetupHeaderDrag()
