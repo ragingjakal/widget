@@ -87,6 +87,17 @@ internal sealed partial class MainWindow
 
     IntPtr WindowMessage(IntPtr hwnd, int message, IntPtr wp, IntPtr lp, ref bool handled)
     {
+        if (message == 0x0216) // WM_MOVING: прямоугольник и рабочая область в пикселях
+        {
+            var rect = Marshal.PtrToStructure<WindowRect>(lp);
+            var area = Forms.Screen.FromPoint(Forms.Cursor.Position).WorkingArea;
+            Fit(ref rect, area, SnapDistance());
+            Marshal.StructureToPtr(rect, lp, false);
+            handled = true;
+            return new IntPtr(1);
+        }
+        if (message is 0x007E or 0x02E0 || (message == 0x001A && wp.ToInt64() == 47))
+            Dispatcher.InvokeAsync(KeepOnScreen); // смена мониторов, DPI или рабочей области
         if (message == 0x0232) // WM_EXITSIZEMOVE
             Dispatcher.InvokeAsync(KeepOnScreen);
         if (message == 0x00A3) handled = true; // WM_NCLBUTTONDBLCLK
@@ -99,14 +110,43 @@ internal sealed partial class MainWindow
         return IntPtr.Zero;
     }
 
+    [StructLayout(LayoutKind.Sequential)]
+    struct WindowRect { public int Left, Top, Right, Bottom; }
+    [DllImport("user32.dll")]
+    static extern bool GetWindowRect(IntPtr hwnd, out WindowRect rect);
+    [DllImport("user32.dll")]
+    static extern bool SetWindowPos(IntPtr hwnd, IntPtr after, int x, int y, int width, int height, uint flags);
+
+    int SnapDistance() => (int)Math.Round(8 * VisualTreeHelper.GetDpi(this).DpiScaleX);
+
+    static int Snap(int value, int low, int high, int distance)
+    {
+        high = Math.Max(low, high);
+        value = Math.Clamp(value, low, high);
+        int nearest = value - low <= high - value ? low : high;
+        return Math.Abs(value - nearest) <= distance ? nearest : value;
+    }
+
+    static void Fit(ref WindowRect r, System.Drawing.Rectangle area, int distance)
+    {
+        int width = r.Right - r.Left, height = r.Bottom - r.Top;
+        r.Left = Snap(r.Left, area.Left, area.Right - width, distance);
+        r.Top = Snap(r.Top, area.Top, area.Bottom - height, distance);
+        r.Right = r.Left + width;
+        r.Bottom = r.Top + height;
+    }
+
+    void Place(WindowRect r) => SetWindowPos(new WindowInteropHelper(this).Handle, IntPtr.Zero,
+        r.Left, r.Top, r.Right - r.Left, r.Bottom - r.Top, 0x0014); // без смены фокуса и Z-порядка
+
     void KeepOnScreen()
     {
-        var screen = Forms.Screen.FromHandle(new WindowInteropHelper(this).Handle).WorkingArea;
-        var dpi = VisualTreeHelper.GetDpi(this);
-        Left = Math.Clamp(Left, screen.Left / dpi.DpiScaleX,
-            Math.Max(screen.Left / dpi.DpiScaleX, screen.Right / dpi.DpiScaleX - ActualWidth));
-        Top = Math.Clamp(Top, screen.Top / dpi.DpiScaleY,
-            Math.Max(screen.Top / dpi.DpiScaleY, screen.Bottom / dpi.DpiScaleY - ActualHeight));
+        if (shuttingDown || WindowState != WindowState.Normal) return;
+        var hwnd = new WindowInteropHelper(this).Handle;
+        if (!GetWindowRect(hwnd, out var r)) return;
+        var before = r;
+        Fit(ref r, Forms.Screen.FromHandle(hwnd).WorkingArea, 0);
+        if (before.Left != r.Left || before.Top != r.Top) Place(r);
         SavePosition();
     }
 

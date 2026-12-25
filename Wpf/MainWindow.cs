@@ -117,7 +117,8 @@ internal sealed partial class MainWindow : Window
 
         (int x, int y) drag = default;
         Point origin = default;
-        Rect bounds = default;
+        WindowRect bounds = default;
+        System.Drawing.Rectangle area = default;
         DpiScale dpi = default;
         PreviewMouseLeftButtonDown += (_, e) =>
         {
@@ -125,7 +126,9 @@ internal sealed partial class MainWindow : Window
             if (edge == default || !CaptureMouse()) return;
             drag = edge;
             origin = PointToScreen(e.GetPosition(this));
-            bounds = new Rect(Left, Top, ActualWidth, ActualHeight);
+            var hwnd = new System.Windows.Interop.WindowInteropHelper(this).Handle;
+            if (!GetWindowRect(hwnd, out bounds)) { ReleaseMouseCapture(); return; }
+            area = System.Windows.Forms.Screen.FromHandle(hwnd).WorkingArea;
             dpi = VisualTreeHelper.GetDpi(this);
             e.Handled = true;
         };
@@ -142,16 +145,24 @@ internal sealed partial class MainWindow : Window
             if (drag == default) return;
             if (e.LeftButton != MouseButtonState.Pressed) { ReleaseMouseCapture(); return; }
             var delta = PointToScreen(e.GetPosition(this)) - origin;
-            if (drag.x != 0)
+            // Неподвижный край остаётся на месте, прилипает только перетаскиваемый.
+            int Resize(int edge, int anchor, int direction, double offset, int limit,
+                double min, double max, double scale)
             {
-                Width = Math.Clamp(bounds.Width + drag.x * delta.X / dpi.DpiScaleX, MinWidth, MaxWidth);
-                if (drag.x < 0) Left = bounds.Right - Width;
+                if (direction == 0) return edge;
+                int available = direction * (limit - anchor);
+                int minimum = (int)Math.Ceiling(min * scale);
+                int maximum = Math.Max(minimum, Math.Min((int)Math.Floor(max * scale), available));
+                int size = direction * (edge + (int)Math.Round(offset) - anchor);
+                if (available == maximum && size >= available - SnapDistance()) size = available;
+                return anchor + direction * Math.Clamp(size, minimum, maximum);
             }
-            if (drag.y != 0)
-            {
-                Height = Math.Clamp(bounds.Height + drag.y * delta.Y / dpi.DpiScaleY, MinHeight, MaxHeight);
-                if (drag.y < 0) Top = bounds.Bottom - Height;
-            }
+            var r = bounds;
+            if (drag.x < 0) r.Left = Resize(r.Left, r.Right, -1, delta.X, area.Left, MinWidth, MaxWidth, dpi.DpiScaleX);
+            if (drag.x > 0) r.Right = Resize(r.Right, r.Left, 1, delta.X, area.Right, MinWidth, MaxWidth, dpi.DpiScaleX);
+            if (drag.y < 0) r.Top = Resize(r.Top, r.Bottom, -1, delta.Y, area.Top, MinHeight, MaxHeight, dpi.DpiScaleY);
+            if (drag.y > 0) r.Bottom = Resize(r.Bottom, r.Top, 1, delta.Y, area.Bottom, MinHeight, MaxHeight, dpi.DpiScaleY);
+            Place(r);
             e.Handled = true;
         };
         PreviewMouseLeftButtonUp += (_, e) =>
