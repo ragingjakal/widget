@@ -1,0 +1,42 @@
+name: Выпустить Desktop Widget для Windows x64
+on:
+  push:
+    branches: [release/wpf-v1.0.1]
+    paths: ['.github/workflows/release-wpf.yml']
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: windows-latest
+    timeout-minutes: 12
+    env:
+      REVISION: 3c13e01711f4b3cf9191b3242f97b8494858df23
+      DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+    steps:
+      - name: Получить исходный код WPF
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ env.REVISION }}
+          persist-credentials: false
+      - name: Подготовить SDK .NET 10
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.405'
+      - name: Собрать архив по списку разрешённых файлов
+        shell: pwsh
+        run: |
+          '{"sdk":{"version":"10.0.405","rollForward":"disable"}}' | Set-Content global.json -Encoding utf8
+          ./Wpf/Pack.ps1
+      - name: Опубликовать ZIP в GitHub Releases
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $notes = @'
+          Исправлено изменение ширины и высоты окна зажатой левой кнопкой мыши. Перетаскивайте край для изменения одной стороны или угол для изменения обеих. Размер сохраняется после отпускания кнопки.
+
+          Ширина зоны захвата и ограничения размеров сохранены. Колесо по-прежнему прокручивает содержимое.
+
+          Для обновления завершите виджет через меню в трее, распакуйте ZIP и запустите DesktopWidget.exe.
+          '@
+          gh release create wpf-v1.0.1 dist/DesktopWidget-WPF-win-x64.zip --target $env:REVISION --latest --title "Desktop Widget 1.0.1 — исправление изменения размера окна WPF" --notes $notes
