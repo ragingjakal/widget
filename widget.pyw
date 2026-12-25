@@ -36,17 +36,16 @@ IS_WINDOWS = sys.platform == "win32"
 GAP = 0   # отступ от краёв экрана и панели задач
 
 # цвета: (светлая тема, тёмная тема)
-BG, CARD = ("#EDF1F6", "#10151E"), ("#FFFFFF", "#1B2330")
-LINE, TEXT = ("#E7EDF4", "#2B3647"), ("#182539", "#F2F6FC")
-MUTED, ACCENT = ("#4B596E", "#BBC5D6"), ("#6834CA", "#BAA2FF")
-UP, DOWN = ("#08694F", "#7DE8C1"), ("#AB354B", "#FF9DAF")
+BG, CARD = ("#F3F3F3", "#141414"), ("#FFFFFF", "#212121")
+LINE, TEXT = ("#EAEAEA", "#303030"), ("#202020", "#F5F5F5")
+MUTED, ACCENT = ("#555555", "#BEBEBE"), ("#262626", "#EAEAEA")
+UP, DOWN = ("#08694F", "#98D6B5"), ("#AB354B", "#FFA4A4")
 ERROR = ("#984900", "#FFC078")
-GAIN = ("#D9F4EB", "#193F3B")
-LOSS = ("#FFE8ED", "#482936")
-VIOLET = "#8B5CF6"
-TINT = ("#EFE9FF", "#352953")
-HOVER = ("#E4D9FF", "#473573")
-ACTIVE_HOVER = ("#5425B1", "#CEBBFF")
+GAIN = ("#E6F3EB", "#23312A")
+LOSS = ("#FFE8ED", "#392727")
+TINT = ("#DCDCDC", "#393939")
+HOVER = ("#D0D0D0", "#444444")
+ACTIVE_HOVER = ("#444444", "#CACACA")
 
 
 def pick(color):
@@ -203,8 +202,8 @@ def label(parent, text, size=12, color=TEXT, bold=False, **kw):
 # ---------- Интерфейс ----------
 
 modules.setup(label=label, BG=BG, LINE=LINE, TEXT=TEXT, MUTED=MUTED,
-              ACCENT=ACCENT, ACTIVE_HOVER=ACTIVE_HOVER, VIOLET=VIOLET,
-              TINT=TINT, HOVER=HOVER)
+              ACCENT=ACCENT, ACTIVE_HOVER=ACTIVE_HOVER,
+              TINT=TINT, HOVER=HOVER, ERROR=ERROR)
 
 PORT = 47653
 
@@ -268,6 +267,7 @@ class DesktopWidget(ctk.CTk):
         self.body = ctk.CTkFrame(self, fg_color="transparent")
         self.body.pack(fill="both", expand=True, padx=10, pady=(0, 8))
 
+        self._build_grips()
         self.bind("<Left>", lambda e: self._arrow(e, -1))
         self.bind("<Right>", lambda e: self._arrow(e, 1))
         self.bind("<F5>", lambda e: self.refresh())
@@ -351,8 +351,7 @@ class DesktopWidget(ctk.CTk):
         return self.win_h
 
     def _place(self):
-        height = max(self.win_h, 390) if getattr(self, "in_settings", False) \
-            else self._height()
+        height = self.win_h
         x, y = self._fit(*self.pos, height)
         self.geometry(f"{self.win_w}x{height}+{x}+{y}")
 
@@ -370,9 +369,65 @@ class DesktopWidget(ctk.CTk):
                              event.y_root - self._drag[1], self._height())
         self.geometry("+{}+{}".format(*self.pos))
 
+    def _build_grips(self):
+        self._resize_start = None
+        for edge, cursor in (("n", "sb_v_double_arrow"), ("s", "sb_v_double_arrow"),
+                             ("e", "sb_h_double_arrow"), ("w", "sb_h_double_arrow"),
+                             ("nw", "size_nw_se"), ("se", "size_nw_se"),
+                             ("ne", "size_ne_sw"), ("sw", "size_ne_sw")):
+            corner = len(edge) == 2
+            if corner and sys.platform != "win32":
+                cursor = {"nw": "top_left_corner", "se": "bottom_right_corner",
+                          "ne": "top_right_corner", "sw": "bottom_left_corner"}[edge]
+            size = 10 if corner else 6
+            grip = ctk.CTkFrame(self, width=size, height=size, corner_radius=0,
+                                fg_color=BG, cursor=cursor)
+            grip.place(anchor=edge, relx=1 if "e" in edge else 0 if "w" in edge else .5,
+                       rely=1 if "s" in edge else 0 if "n" in edge else .5,
+                       relwidth=1 if edge in ("n", "s") else None,
+                       relheight=1 if edge in ("e", "w") else None)
+            grip._canvas.configure(cursor=cursor)
+            grip.bind("<ButtonPress-1>", lambda e, side=edge: self._begin_resize(e, side))
+            grip.bind("<B1-Motion>", self._resize_window)
+            grip.bind("<ButtonRelease-1>", self._finish_resize)
+
+    def _begin_resize(self, event, edge):
+        self._resize_start = (edge, event.x_root, event.y_root, self.winfo_x(),
+                              self.winfo_y(), self.win_w, self.win_h,
+                              self._get_window_scaling())
+
+    def _resize_window(self, event):
+        if not self._resize_start:
+            return
+        edge, mx, my, x, y, width, height, scale = self._resize_start
+        dx = round((event.x_root - mx) / scale)
+        dy = round((event.y_root - my) / scale)
+        dw = dx if "e" in edge else -dx if "w" in edge else 0
+        dh = dy if "s" in edge else -dy if "n" in edge else 0
+        left, top, right, bottom = self._work_area(x, y)
+        available_w = x - left + round(width * scale) if "w" in edge else right - x
+        available_h = y - top + round(height * scale) if "n" in edge else bottom - y
+        self.win_w = self._clamp(width + dw, MIN_W, min(MAX_W, round(available_w / scale)))
+        self.win_h = self._clamp(height + dh, MIN_H, min(MAX_H, round(available_h / scale)))
+        if "w" in edge:
+            x += round((width - self.win_w) * scale)
+        if "n" in edge:
+            y += round((height - self.win_h) * scale)
+        self.pos = self._fit(x, y, self.win_h)
+        self._place()
+
+    def _finish_resize(self, event):
+        if not self._resize_start:
+            return
+        width = self._resize_start[5]
+        self._resize_start = None
+        self._save_config()
+        if not self.in_settings and width != self.win_w:
+            self._mark_tabs()
+            if self.tab in ("currency", "weather"):
+                self._redraw()
+
     def _close(self):
-        if self.in_settings:
-            self._restore_size()
         self._save_config()
         if self.tray:
             self.tray.stop()
@@ -388,7 +443,7 @@ class DesktopWidget(ctk.CTk):
         image = Image.new("RGBA", (64, 64))
         draw = ImageDraw.Draw(image)
         draw.rounded_rectangle((0, 0, 63, 63), 14, fill=CARD[1])
-        draw.line((10, 46, 24, 30, 36, 38, 54, 16), fill=VIOLET, width=7)
+        draw.line((10, 46, 24, 30, 36, 38, 54, 16), fill=ACCENT[1], width=7)
 
         def send(command):
             return lambda *_: self.results.put((command, None, None))
@@ -419,7 +474,7 @@ class DesktopWidget(ctk.CTk):
                             fg_color=TINT, corner_radius=9)
         self.emblem.pack(side="left")
         title.pack(side="left", padx=6)
-        self._icon_button(bar, "✕", self._hide, hover=LOSS)
+        self._icon_button(bar, "✕", self._hide)
         self._icon_button(bar, "⚙", self.show_settings)
         self._icon_button(bar, "↻", self.refresh)
         for widget in (bar, title, self.emblem):
@@ -709,7 +764,7 @@ class DesktopWidget(ctk.CTk):
                 coords.append(pad + i * (w - 2 * pad) / (len(values) - 1))
                 coords.append(top + (high - value) / ((high - low) or 1)
                               * (h - top - bottom))
-            canvas.create_line(*coords, fill=VIOLET, width=2 * scale)
+            canvas.create_line(*coords, fill=pick(ACCENT), width=2 * scale)
             font = (FONT, -int(11 * scale))
 
             def text(x, y, value, anchor, color=MUTED):
@@ -822,7 +877,6 @@ class DesktopWidget(ctk.CTk):
         self._set_heading("settings")
         self.in_settings = True
         self._clear_body()
-        self.saved_size = (self.win_w, self.win_h)
         self._place()
 
         buttons = ctk.CTkFrame(self.body, fg_color="transparent")
@@ -872,7 +926,7 @@ class DesktopWidget(ctk.CTk):
             box.pack(anchor="w", padx=7, pady=5)
             self.module_vars[key] = var
             if key == "weather":
-                self.city_entry = ctk.CTkEntry(sub, placeholder_text=tr("Город"), width=180)
+                self.city_entry = ctk.CTkEntry(sub, fg_color=CARD, text_color=TEXT, border_color=LINE, placeholder_text=tr("Город"), width=180)
                 self.city_entry.insert(0, self.config_data.get("city", ""))
                 self.city_entry.pack(anchor="w")
 
@@ -888,7 +942,7 @@ class DesktopWidget(ctk.CTk):
                     box.pack(anchor="w", pady=2)
                     self.metric_vars[code] = var
             elif key == "currency":
-                self._currency_picker(sub, check, small)
+                self._currency_picker(sub, small)
             toggle()
 
         label(frame, "Вид", 13, ACCENT, True).pack(anchor="w", pady=(8, 0))
@@ -900,21 +954,6 @@ class DesktopWidget(ctk.CTk):
                                                   unselected_hover_color=HOVER)
         self.lang_switch.set("English" if lang.current == "en" else "Русский")
         self.lang_switch.pack(pady=4)
-        for title, attr, low, high in (("Ширина", "win_w", MIN_W, MAX_W),
-                                       ("Высота", "win_h", MIN_H, MAX_H)):
-            caption = label(frame, f"{tr(title)}: {getattr(self, attr)}", 11, MUTED)
-            caption.pack()
-
-            def resize(value, title=title, attr=attr, caption=caption):
-                setattr(self, attr, int(value))
-                caption.configure(text=f"{tr(title)}: {int(value)}")
-                self._place()
-
-            slider = ctk.CTkSlider(frame, from_=low, to=high, width=200,
-                                   fg_color=BG, progress_color=VIOLET, button_color=ACCENT,
-                                   button_hover_color=ACTIVE_HOVER, command=resize)
-            slider.set(getattr(self, attr))
-            slider.pack()
         self.topmost, box = check(frame, "Поверх всех окон",
                                   self.config_data.get("topmost", False))
         box.pack(anchor="w", pady=4)
@@ -922,42 +961,76 @@ class DesktopWidget(ctk.CTk):
                                 self.config_data.get("theme") == "light")
         box.pack(anchor="w", pady=4)
 
-    def _currency_picker(self, parent, check, small):
-        search = ctk.CTkEntry(parent, placeholder_text=tr("Поиск валюты"), width=180)
+    def _currency_picker(self, parent, small):
+        label(parent, "Поиск валюты", 11, MUTED).pack(anchor="w")
+        search = ctk.CTkEntry(parent, width=180,
+                              fg_color=CARD, border_color=LINE, text_color=TEXT)
         search.pack(anchor="w")
         chosen = self.config_data.get("currencies", CURRENCIES)
-        rows = self.data.get("currency", {}).get("rows") or [{"code": c} for c in chosen]
+        catalog = {r["code"]: r for r in self.data.get("currency", {}).get("rows", [])}
+        codes = list(dict.fromkeys([*chosen, *catalog, *CURRENCIES]))
+        for code in codes:
+            self.currency_vars[code] = ctk.BooleanVar(value=code in chosen)
+
+        controls = ctk.CTkFrame(parent, fg_color="transparent")
+        controls.pack(anchor="w", pady=3)
+        grid = ctk.CTkFrame(parent, fg_color="transparent")
+        grid.pack(anchor="w")
+        hint = label(parent, "", 10, MUTED, anchor="w", wraplength=176)
+        hint.pack(anchor="w")
+        page = 0
 
         def reset():
             for code, var in self.currency_vars.items():
                 var.set(code in CURRENCIES)
+            render()
 
-        small(parent, "Сбросить", reset).pack(anchor="w", pady=3)
-        items = []
-        for item in rows:
-            code = item["code"]
-            name = item.get("en" if lang.current == "en" else "name") or ""
-            var, box = check(parent, f"{code}  {name[:22]}", code in chosen)
-            box.pack(anchor="w", pady=2)
-            self.currency_vars[code] = var
-            words = f"{code} {item.get('name', '')} {item.get('en', '')}".lower()
-            items.append((words, box))
+        def render(offset=0):
+            nonlocal page
+            query = search.get().strip().casefold()
+            matches = [code for code in codes if query in " ".join(
+                [code, catalog.get(code, {}).get("name") or "",
+                 catalog.get(code, {}).get("en") or ""]).casefold()]
+            last = max(0, (len(matches) - 1) // 9)
+            page = min(last, max(0, page + offset))
+            count.configure(text=f"{page + 1}/{last + 1}" if matches else "0/0")
+            prev.configure(state="normal" if page else "disabled")
+            nxt.configure(state="normal" if page < last else "disabled")
+            hint.configure(text="")
+            for child in grid.winfo_children():
+                child.destroy()
+            for i, code in enumerate(matches[page * 9:page * 9 + 9]):
+                row = catalog.get(code, {})
+                name = row.get("en" if lang.current == "en" else "name") or code
+                box = ctk.CTkCheckBox(grid, text=code, variable=self.currency_vars[code],
+                                      width=60, height=21, checkbox_width=15, checkbox_height=15,
+                                      font=(FONT, 11), fg_color=ACCENT, text_color=TEXT,
+                                      hover_color=ACTIVE_HOVER, checkmark_color=BG)
+                box.grid(row=i // 3, column=i % 3, sticky="w")
+                box.bind("<Enter>", lambda e, title=name: hint.configure(text=title))
 
-        def filter_list(_event):
-            query = search.get().strip().lower()
-            for _, box in items:
-                box.pack_forget()
-            for words, box in items:
-                if query in words:
-                    box.pack(anchor="w", pady=2)
+        small(controls, "Сбросить", reset).pack(side="left")
+        prev = ctk.CTkButton(controls, text="‹", width=25, height=24, fg_color=LINE,
+                             text_color=TEXT, hover_color=HOVER, command=lambda: render(-1))
+        prev.pack(side="left", padx=(4, 0))
+        count = label(controls, "", 10, MUTED, width=42)
+        count.pack(side="left")
+        nxt = ctk.CTkButton(controls, text="›", width=25, height=24, fg_color=LINE,
+                            text_color=TEXT, hover_color=HOVER, command=lambda: render(1))
+        nxt.pack(side="left")
 
-        search.bind("<KeyRelease>", filter_list)
+        def filter_list(*_):
+            nonlocal page
+            page = 0
+            render()
 
-    def _restore_size(self):
-        self.win_w, self.win_h = self.saved_size
+        query_var = tk.StringVar(master=search)
+        search.configure(textvariable=query_var)
+        search.bind("<Button-1>", lambda e: search.focus_force(), add="+")
+        query_var.trace_add("write", filter_list)
+        render()
 
     def _cancel_settings(self):
-        self._restore_size()
         self.show_main()
 
     def _save_settings(self):

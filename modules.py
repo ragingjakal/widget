@@ -1,6 +1,7 @@
 """Модули «Задачи», «Система» и «Таймер»."""
 import json, os, subprocess, sys, threading, time
 import customtkinter as ctk
+import lang
 from lang import tr
 try:
     import psutil
@@ -130,7 +131,7 @@ def draw_system(app, page):
         page.grid_rowconfigure(i, weight=1)
         label(page, METRICS[key], 12, TEXT, True).grid(
             row=i, column=0, sticky="w", padx=(10, 6))
-        bar = ctk.CTkProgressBar(page, progress_color=VIOLET, fg_color=BG,
+        bar = ctk.CTkProgressBar(page, progress_color=ACCENT, fg_color=BG,
                                  height=7, width=32)
         bar.grid(row=i, column=1, sticky="ew")
         text = label(page, "", 11, ACCENT, True, width=62, fg_color=BG, corner_radius=6)
@@ -166,16 +167,32 @@ mode = ["Обратный отсчёт"]
 
 
 def draw_timer(app, page):
-    def minutes():
-        return app.config_data.get("minutes", 5)
+    def duration():
+        return app.config_data.get("timer_seconds", app.config_data.get("minutes", 5) * 60)
 
-    def change(delta):
-        app.config_data["minutes"] = max(1, min(999, minutes() + delta))
-        down.__init__()
-        app._save_config()
+    def commit(event=None):
+        if not fields:
+            return True
+        h, m, sec = (int(field.get() or "0") for field in fields)
+        total = h * 3600 + m * 60 + sec
+        if not total:
+            for field in fields:
+                field.configure(border_color=ERROR)
+            return False
+        for field, value in zip(fields, (h, m, sec)):
+            field.configure(border_color=LINE)
+            if field.get() != f"{value:02d}":
+                field.delete(0, "end")
+                field.insert(0, f"{value:02d}")
+        if total != duration():
+            down.__init__()
+            app.config_data["timer_seconds"] = total
+            app.config_data["minutes"] = max(1, total // 60)
+            app._save_config()
+        return True
 
     def alarm():
-        if down.since and down.elapsed() >= minutes() * 60:
+        if down.since and down.elapsed() >= duration():
             down.__init__()
             app.bell()
             app._show()
@@ -186,6 +203,8 @@ def draw_timer(app, page):
 
     def start():
         clock = down if mode[0] == "Обратный отсчёт" else watch
+        if clock is down and not commit():
+            return
         clock.toggle()
         if clock is down and down.since:
             alarm()
@@ -203,14 +222,56 @@ def draw_timer(app, page):
                                     font=("Segoe UI", 12), corner_radius=10)
     switch.set(tr(mode[0]))
     switch.pack(pady=(8, 0))
-    face = label(page, "", 40, ACCENT, True)
+    face = label(page, "", 32, ACCENT, True)
     face.pack(expand=True)
+    fields = []
     if mode[0] == "Обратный отсчёт":
         adjust = ctk.CTkFrame(page, fg_color="transparent")
         adjust.pack()
-        for delta in (-5, -1, 1, 5):
-            button(adjust, f"{delta:+d} {tr('мин')}", lambda d=delta: change(d),
-                   width=54, font=("Segoe UI", 11)).pack(side="left", padx=2)
+
+        def step(index, delta):
+            field = fields[index]
+            limit = 99 if index == 0 else 59
+            value = max(0, min(limit, int(field.get() or "0") + delta))
+            field.delete(0, "end")
+            field.insert(0, str(value))
+            commit()
+            return "break"
+
+        def finish(event):
+            if commit():
+                app.focus_set()
+            return "break"
+
+        def leave():
+            if page.winfo_exists() and app.focus_get() not in [f._entry for f in fields]:
+                commit()
+
+        hours, remainder = divmod(duration(), 3600)
+        units = ("h", "m", "s") if lang.current == "en" else ("ч", "мин", "с")
+        for i, value in enumerate((hours, remainder // 60, remainder % 60)):
+            limit = 99 if i == 0 else 59
+
+            def valid(text, maximum=limit):
+                return not text or (len(text) <= 2 and text.isascii()
+                                    and text.isdigit() and int(text) <= maximum)
+
+            field = ctk.CTkEntry(adjust, width=42, height=26, justify="center",
+                                 font=("Segoe UI", 14, "bold"), fg_color=BG,
+                                 border_color=LINE, text_color=TEXT, validate="key",
+                                 validatecommand=(adjust.register(valid), "%P"))
+            fields.append(field)
+            field.insert(0, f"{value:02d}")
+            field.pack(side="left", padx=(4, 2))
+            label(adjust, units[i], 11, MUTED).pack(side="left", padx=(0, 4))
+            field.bind("<Button-1>", lambda e: e.widget.focus_force(), add="+")
+            field.bind("<FocusIn>", lambda e: e.widget.selection_range(0, "end"))
+            field.bind("<ButtonRelease-1>", lambda e: e.widget.selection_range(0, "end"))
+            field.bind("<Up>", lambda e, j=i: step(j, 1))
+            field.bind("<Down>", lambda e, j=i: step(j, -1))
+            field.bind("<Return>", finish)
+            field.bind("<FocusOut>", lambda e: app.after_idle(leave))
+
     row = ctk.CTkFrame(page, fg_color="transparent")
     row.pack(pady=8)
     go = ctk.CTkButton(row, text="", command=start, width=126, height=28,
@@ -222,10 +283,13 @@ def draw_timer(app, page):
 
     def update():
         clock = down if mode[0] == "Обратный отсчёт" else watch
-        value = (max(0, minutes() * 60 - down.elapsed() + 0.99)
+        value = (max(0, duration() - down.elapsed() + 0.99)
                  if clock is down else watch.elapsed())
         m, s = divmod(int(value), 60)
-        face.configure(text=f"{m:02d}:{s:02d}")
+        if clock is down:
+            face.configure(text=f"{m // 60:02d}:{m % 60:02d}:{s:02d}")
+        else:
+            face.configure(text=f"{m:02d}:{s:02d}")
         go.configure(text=tr("Пауза" if clock.since else "Старт"))
 
     every(app, page, 200, update)
