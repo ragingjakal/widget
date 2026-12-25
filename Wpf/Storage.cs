@@ -44,7 +44,7 @@ internal sealed class Cache
 internal sealed class Preferences
 {
     public static readonly string[] StandardTabs = ["currency","crypto","weather","notes","tasks","system","timer"];
-    public static readonly string[] Tabs = [..StandardTabs, "network", "reminders", "clipboard"];
+    public static readonly string[] Tabs = [..StandardTabs, "network", "reminders", "clipboard", "split"];
     public bool ClipPaused { get; set; }
     public bool HideClips { get; set; } = true;
     public bool Snow { get; set; }

@@ -280,6 +280,7 @@ internal sealed partial class MainWindow : Window
         "currency" => T("Валюты","Rates"), "crypto" => T("Крипто","Crypto"),
         "weather" => T("Погода","Weather"), "notes" => T("Заметки","Notes"),
         "tasks" => T("Задачи","Tasks"), "system" => T("Система","System"),
+        "split" => T("Расчёты","Split bill"),
         "clipboard" => T("Буфер обмена","Clipboard"),
         "network" => T("Сеть","Network"), "reminders" => T("Напоминания","Reminders"),
         "timer" => T("Таймер","Timer"), "cpu" => T("Процессор","CPU"),
@@ -291,7 +292,7 @@ internal sealed partial class MainWindow : Window
     {
         "currency" => "\uE9D2", "crypto" => "\uE8C7", "weather" => "\uE706",
         "notes" => "\uE70B", "tasks" => "\uE9D5", "system" => "\uE9D9",
-        "clipboard" => "\uE77F", "network" => "\uE839", "reminders" => "\uE7ED", "timer" => "\uE916", _ => "\uE713"
+        "split" => "\uE8EF", "clipboard" => "\uE77F", "network" => "\uE839", "reminders" => "\uE7ED", "timer" => "\uE916", _ => "\uE713"
     };
 
     static Brush B(string key) => (Brush)Application.Current.Resources[key];
@@ -481,6 +482,7 @@ internal sealed partial class MainWindow : Window
             "currency" when chart != null => ChartView(chart),
             "currency" => RatesView(), "crypto" => CryptoView(),
             "weather" => WeatherView(), "notes" => NotesView(),
+            "split" => QuickMathView(),
             "clipboard" => ClipboardView(),
             "network" => NetworkView(), "reminders" => RemindersView(),
             "tasks" => TasksView(), "system" => SystemView(), _ => TimerView()

@@ -85,7 +85,8 @@ internal static class Checks
                 started = true;
                 try
                 {
-                    if (args.Contains("--smoke")) await window.Smoke();
+                    if (args.Contains("--split")) window.CheckSplit();
+                    else if (args.Contains("--smoke")) await window.Smoke();
                     else await window.Verify(args.Contains("--screens"),args.Contains("--windows"));
                     if (args.Contains("--network")) await Live();
                     Console.WriteLine($"PASS {checks}");
@@ -133,6 +134,19 @@ internal sealed partial class MainWindow
         Directory.CreateDirectory("screens");
         using var file = File.Create(Path.Combine("screens",name + ".png"));
         png.Save(file);
+    }
+
+    internal void CheckSplit()
+    {
+        Assert(Split(["120,00","10","3"],true) == (12m,108m,36m),"discount");
+        Assert(Split(["120.00","10","3"],false) == (12m,132m,44m),"tip");
+        Assert(Split(["1","101","2"],true) == null && Split(["100","10","0"],false) == null,"bounds");
+        Pref.Modules = ["split"];
+        active = "split";
+        RenderShell();
+        ShowPage();
+        UpdateLayout();
+        Assert(All<TextBox>(current!).Count() == 3,"fields");
     }
 
     internal async Task Smoke()
