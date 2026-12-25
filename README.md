@@ -3,13 +3,18 @@
 Компактный виджет для рабочего стола Windows с курсами валют и погодой.
 
 <p align="center">
-  <img width="420" alt="Вкладка «Валюты»" src="https://github.com/user-attachments/assets/3af61f59-5073-4518-92c9-ba2ff544d2de" />
-  <img width="420" alt="Вкладка «Погода»" src="https://github.com/user-attachments/assets/93f4b613-ed79-4fbf-b791-3ab09b7c32a5" />
+  <img width="420" alt="Курсы валют" src="screenshots/currency.png" />
+  <img width="420" alt="График курса" src="screenshots/chart.png" />
+  <img width="420" alt="Погода" src="screenshots/weather.png" />
+  <img width="420" alt="Заметки" src="screenshots/notes.png" />
 </p>
 
 ## Возможности
 
 - **Курсы ЦБ РФ:** USD, EUR, CNY, GBP и KZT с изменением относительно предыдущего курса.
+- **График курса** за 30 дней: щёлкните по строке валюты.
+- **Заметки** с автосохранением.
+- **Значок в трее:** показать, скрыть, обновить, выйти.
 - **Погода:** текущая температура, ветер, влажность, давление и прогноз на 3 дня.
 - **Автообновление** каждые 10 минут. Без интернета показываются последние сохранённые данные.
 - **Рабочий стол:** виджет прилегает к краям экрана и не прячется по Win+D.
@@ -22,15 +27,15 @@
 2. Нажмите `Win + R`, введите `cmd` и выполните:
 
    ```bash
-   pip install customtkinter requests
+   pip install customtkinter requests pystray pillow
    ```
 
-3. Скачайте `desktop_widget.pyw` и положите его в отдельную папку, например `C:\DesktopWidget`.
+3. Скачайте `widget.pyw` и положите его в отдельную папку, например `C:\DesktopWidget`.
 4. Запустите файл двойным щелчком и укажите свой город.
 
 ### Автозапуск
 
-Нажмите `Win + R`, введите `shell:startup` и поместите в открывшуюся папку ярлык на `desktop_widget.pyw`.
+Нажмите `Win + R`, введите `shell:startup` и поместите в открывшуюся папку ярлык на `widget.pyw`.
 
 ## Управление
 
@@ -40,8 +45,10 @@
 | Переключить вкладку | Щёлкнуть по вкладке или нажать `←` / `→` |
 | Обновить данные | `↻` или `F5` |
 | Открыть настройки | `⚙` |
-| Закрыть | `✕` |
-| Показать скрытое окно | Запустить `desktop_widget.pyw` ещё раз |
+| Свернуть в трей | `✕` |
+| Выйти | Правый щелчок по значку в трее → «Выход» |
+| График курса | Щёлкнуть по строке валюты |
+| Показать скрытое окно | Щёлкнуть по значку в трее |
 
 ## Изменение дизайна
 
@@ -55,17 +62,24 @@
 ### Стало
 
 <p>
-  <img width="420" alt="Новый дизайн, валюты" src="https://github.com/user-attachments/assets/3af61f59-5073-4518-92c9-ba2ff544d2de" />
-  <img width="420" alt="Новый дизайн, погода" src="https://github.com/user-attachments/assets/93f4b613-ed79-4fbf-b791-3ab09b7c32a5" />
+  <img width="420" alt="Курсы валют" src="screenshots/currency.png" />
+  <img width="420" alt="График курса" src="screenshots/chart.png" />
+  <img width="420" alt="Погода" src="screenshots/weather.png" />
+  <img width="420" alt="Заметки" src="screenshots/notes.png" />
 </p>
+
+### Значок в трее
+
+<img alt="Меню значка в трее" src="https://github.com/user-attachments/assets/1599fc70-0b86-4cb9-91d0-8e34bd8cdcd4" />
 
 ### Вместе
 
-<img width="100%" alt="Сравнение старого и нового дизайна" src="https://github.com/user-attachments/assets/ec34e83d-4721-482a-bacb-b8aa15c87e0f" />
+<img width="100%" alt="Сравнение старого и нового дизайна" src="https://github.com/user-attachments/assets/304f4f7c-860d-4385-a5e8-0df7377499da" />
 
 ## Источники данных
 
 - Курсы валют: [cbr-xml-daily.ru](https://www.cbr-xml-daily.ru)
+- История курсов: [cbr.ru](https://www.cbr.ru)
 - Погода и поиск города: [Open-Meteo](https://open-meteo.com) (бесплатно для некоммерческого использования)
 
-Настройки хранятся в `widget_config.json`, последние данные в `widget_cache.json`. Оба файла создаются рядом с виджетом.
+Настройки хранятся в `widget_config.json`, последние данные в `widget_cache.json`. Заметки лежат в `widget_notes.json`. Все файлы создаются рядом с виджетом.
