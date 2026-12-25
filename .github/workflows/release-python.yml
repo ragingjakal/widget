@@ -17,7 +17,7 @@ jobs:
         run: |
           set -euo pipefail
           revision=7c3cd27e9e1ddb8f73e1282fdb3f0e1a78f25554
-          gh api "repos/$GH_REPO/contents/release/DesktopWidget.zip?ref=$GITHUB_SHA" -H 'Accept: application/vnd.github.raw+json' > DesktopWidget.zip
+          gh api "repos/$GH_REPO/contents/release/DesktopWidget.zip?ref=$GITHUB_SHA" --jq .content | base64 --decode > DesktopWidget.zip
           echo '0c11f194e2878414da27440e636144144a5594b9ae7960f9f7e40fa84452ee24  DesktopWidget.zip' | sha256sum --check
           unzip -t DesktopWidget.zip
           test "$(gh api "repos/$GH_REPO/commits/main" --jq .sha)" = "$revision"
