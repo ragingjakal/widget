@@ -1,0 +1,218 @@
+"""Модули «Задачи», «Система» и «Таймер»."""
+import json, os, subprocess, sys, threading, time
+import customtkinter as ctk
+from lang import tr
+try:
+    import psutil
+except ImportError:
+    psutil = None
+
+TASKS_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "widget_tasks.json")
+METRICS = {"cpu": "Процессор", "gpu": "Видеокарта", "ram": "Память",
+           "disk": "Диск C:", "battery": "Батарея"}
+
+
+def setup(**ui):
+    globals().update(ui)
+
+
+def every(app, page, ms, fn):
+    def run():
+        if page.winfo_exists():
+            fn()
+            app.after(ms, run)
+    run()
+
+
+def button(parent, text, command, **kw):
+    return ctk.CTkButton(parent, text=text, command=command, height=28, fg_color=LINE,
+                         hover_color=BG, text_color=TEXT, **kw)
+
+
+def draw_tasks(app, page):
+    try:
+        with open(TASKS_FILE, encoding="utf-8") as f:
+            tasks = json.load(f)
+    except (OSError, ValueError):
+        tasks = []
+    entry = ctk.CTkEntry(page, placeholder_text=tr("Новая задача, затем Enter"))
+    entry.pack(fill="x", padx=8, pady=(8, 2))
+    entry.bind("<Button-1>", lambda e: entry.focus_force(), add="+")
+    box = ctk.CTkScrollableFrame(page, fg_color="transparent", height=20)
+    box.pack(fill="both", expand=True, padx=2, pady=(0, 6))
+
+    def save():
+        with open(TASKS_FILE, "w", encoding="utf-8") as f:
+            json.dump(tasks, f, ensure_ascii=False)
+
+    def show():
+        for child in box.winfo_children():
+            child.destroy()
+        for task in tasks:
+            row = ctk.CTkFrame(box, fg_color="transparent")
+            row.pack(fill="x", pady=1)
+            done = ctk.BooleanVar(value=task["done"])
+
+            def toggle(t=task, v=done):
+                t["done"] = v.get()
+                save()
+
+            def remove(t=task):
+                tasks.remove(t)
+                save()
+                app.after(0, show)
+
+            button(row, "✕", remove, width=26).pack(side="right")
+            ctk.CTkCheckBox(row, text=task["text"], variable=done, command=toggle,
+                            text_color=TEXT).pack(side="left")
+
+    def add(_event):
+        if entry.get().strip():
+            tasks.append({"text": entry.get().strip(), "done": False})
+            entry.delete(0, "end")
+            save()
+            show()
+
+    entry.bind("<Return>", add)
+    show()
+
+
+gpu = {"value": None, "busy": False, "failed": False}
+
+
+def read_gpu():
+    """Загрузка 3D-движка GPU через счётчики Windows (любой производитель)."""
+    query = ("(Get-CimInstance Win32_PerfFormattedData_GPUPerformanceCounters_GPUEngine "
+             "| Where-Object Name -like '*engtype_3D*' "
+             "| Measure-Object UtilizationPercentage -Sum).Sum")
+    try:
+        out = subprocess.run(["powershell", "-NoProfile", "-Command", query],
+                             capture_output=True, text=True, timeout=10,
+                             creationflags=0x08000000).stdout.strip()
+        gpu.update(value=min(100.0, float(out.replace(",", "."))), failed=False)
+    except (OSError, ValueError, subprocess.SubprocessError):
+        gpu.update(value=None, failed=True)
+    gpu["busy"] = False
+
+
+def read_metric(key):
+    if key == "gpu":
+        if not gpu["busy"]:
+            gpu["busy"] = True
+            threading.Thread(target=read_gpu, daemon=True).start()
+        return gpu["value"]
+    if not psutil:
+        return None
+    if key == "cpu":
+        return psutil.cpu_percent()
+    if key == "ram":
+        return psutil.virtual_memory().percent
+    if key == "disk":
+        return psutil.disk_usage("C:\\" if sys.platform == "win32" else "/").percent
+    battery = psutil.sensors_battery()
+    return battery.percent if battery else None
+
+
+def draw_system(app, page):
+    page.grid_columnconfigure(1, weight=1)
+    rows = []
+    for i, key in enumerate(app.config_data.get("metrics", list(METRICS))):
+        page.grid_rowconfigure(i, weight=1)
+        text = label(page, METRICS[key], 11, anchor="w")
+        text.grid(row=i, column=0, sticky="w", padx=(12, 6))
+        bar = ctk.CTkProgressBar(page, progress_color=ACCENT, fg_color=LINE, width=60)
+        bar.grid(row=i, column=1, sticky="ew", padx=(0, 12))
+        rows.append((key, text, bar))
+
+    def update():
+        for key, text, bar in rows:
+            value = read_metric(key)
+            shown = tr("нет данных") if value is None else f"{value:.0f}%"
+            text.configure(text=f"{tr(METRICS[key])}  {shown}", width=120)
+            bar.set((value or 0) / 100)
+
+    every(app, page, 2000, update)
+
+
+class Clock:
+    def __init__(self):
+        self.total, self.since = 0, None
+
+    def elapsed(self):
+        return self.total + (time.monotonic() - self.since if self.since else 0)
+
+    def toggle(self):
+        if self.since:
+            self.total, self.since = self.elapsed(), None
+        else:
+            self.since = time.monotonic()
+
+
+down, watch = Clock(), Clock()
+mode = ["Обратный отсчёт"]
+
+
+def draw_timer(app, page):
+    def minutes():
+        return app.config_data.get("minutes", 5)
+
+    def change(delta):
+        app.config_data["minutes"] = max(1, min(999, minutes() + delta))
+        down.__init__()
+        app._save_config()
+
+    def alarm():
+        if down.since and down.elapsed() >= minutes() * 60:
+            down.__init__()
+            app.bell()
+            app._show()
+            if app.tray:
+                app.tray.notify(tr("Время вышло"), tr("Таймер"))
+        elif down.since:
+            app.after(200, alarm)
+
+    def start():
+        clock = down if mode[0] == "Обратный отсчёт" else watch
+        clock.toggle()
+        if clock is down and down.since:
+            alarm()
+
+    names = {tr(n): n for n in ("Обратный отсчёт", "Секундомер")}
+
+    def select(title):
+        mode[0] = names[title]
+        app.after(0, app._redraw)
+
+    switch = ctk.CTkSegmentedButton(page, values=list(names), command=select,
+                                    fg_color=LINE, unselected_color=LINE,
+                                    selected_color=BG, selected_hover_color=BG,
+                                    unselected_hover_color=LINE, text_color=TEXT)
+    switch.set(tr(mode[0]))
+    switch.pack(pady=(8, 0))
+    face = label(page, "", 36, TEXT, True)
+    face.pack(expand=True)
+    if mode[0] == "Обратный отсчёт":
+        adjust = ctk.CTkFrame(page, fg_color="transparent")
+        adjust.pack()
+        for delta in (-5, -1, 1, 5):
+            button(adjust, f"{delta:+d} {tr('мин')}", lambda d=delta: change(d),
+                   width=56).pack(side="left", padx=2)
+    row = ctk.CTkFrame(page, fg_color="transparent")
+    row.pack(pady=8)
+    go = button(row, "", start, width=90)
+    go.pack(side="left", padx=3)
+    button(row, tr("Сброс"), lambda: (down if mode[0] == "Обратный отсчёт" else watch).__init__(),
+           width=90).pack(side="left", padx=3)
+
+    def update():
+        clock = down if mode[0] == "Обратный отсчёт" else watch
+        value = (max(0, minutes() * 60 - down.elapsed() + 0.99)
+                 if clock is down else watch.elapsed())
+        m, s = divmod(int(value), 60)
+        face.configure(text=f"{m:02d}:{s:02d}")
+        go.configure(text=tr("Пауза" if clock.since else "Старт"))
+
+    every(app, page, 200, update)
+
+
+DRAW = {"tasks": draw_tasks, "system": draw_system, "timer": draw_timer}
