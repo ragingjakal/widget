@@ -1,0 +1,267 @@
+using System.Diagnostics;
+using System.IO;
+using System.Windows.Media.Imaging;
+using System.Windows.Threading;
+using static DesktopWidget.Checks;
+
+namespace DesktopWidget;
+
+internal static class Checks
+{
+    static int checks;
+    public static void Assert(bool ok, string description)
+    {
+        if (!ok) throw new Exception(description);
+        checks++;
+    }
+
+    static Storage Fixture(string folder)
+    {
+        var old = Directory.CreateDirectory(Path.Combine(folder,"python")).FullName;
+        var store = new Storage(Path.Combine(folder,"wpf"));
+        void Put(string name, string json) => File.WriteAllText(Path.Combine(old,"widget_" + name + ".json"),json);
+        Put("config","""{"modules":["timer","notes","tasks"],"x":120,"y":150,"width":200,"height":700,"minutes":11,"topmost":true,"metrics":["ram"],"lang":"en","theme":"light","currencies":["KZT","CNY"]}""");
+        Put("notes","""{"text":"Привет\nTest!"}""");
+        Put("tasks","""[{"text":"Проверка","done":true},{"text":"Test","done":false}]""");
+        Put("cache","""{"currency":{"date":"2026-01-01","rows":[{"code":"USD","name":"Доллар США","en":"US dollar","id":"R01235","nominal":1,"value":80,"diff":-0.1}]},"crypto":{"rows":[["BTC",94000,1.1]]}}""");
+        var before = Directory.GetFiles(old).ToDictionary(f => f,File.ReadAllText);
+        var original = new Profile { Notes = "local" };
+        store.Save(original);
+        var (data,cache) = Legacy.Import(old,original,new Cache(),1.5);
+        var p = data.Settings;
+        Assert(original.Notes == "local" && original.Tasks.Count == 0,"original kept");
+        Assert(p.X == 80 && p.Y == 100 && p.Width == 280 && p.Height == 460,"geometry");
+        Assert(p.Modules.SequenceEqual(["timer","notes","tasks"]) && p.MetricsShown.SequenceEqual(["ram"]),"modules");
+        Assert(p.Lang == "en" && p.Theme == "light" && p.Topmost && p.TimerSeconds == 660,"preferences");
+        Assert(p.Currencies.SequenceEqual(["KZT","CNY"]),"currency order");
+        Assert(data.Notes == "Привет\nTest!" && data.Tasks[0].Done && !data.Tasks[1].Done,"import");
+        Assert(cache.Currency?.Data.Rows[0].Code == "USD" && cache.Crypto?.Data[0].Value == 94000,"legacy cache");
+        Assert(before.All(pair => File.ReadAllText(pair.Key) == pair.Value),"read only");
+        store.Backup();
+        store.Save(data);
+        Assert(store.Load().Notes == data.Notes && File.Exists(store.StatePath + ".bak"),"save and read");
+        Assert(Directory.GetFiles(store.Folder,"profile-before*.json").Single() is string backup &&
+              File.ReadAllText(backup).Contains("local"),"backup");
+        Put("config","""{"timer_seconds":3661,"minutes":1,"city":"Москва","lat":55.75,"lon":37.62}""");
+        (data,_) = Legacy.Import(old,original,cache,1);
+        Assert(data.Settings.TimerSeconds == 3661,"precise duration");
+        Put("tasks","{");
+        try { Legacy.Import(old,data,cache,1); throw new Exception("malformed file accepted"); }
+        catch (System.Text.Json.JsonException) { Assert(store.Load().Tasks.Count == 2,"no partial writes"); }
+        Put("tasks","[]");
+        Put("cache","""{"currency":{"rows":null}}""");
+        Assert(Legacy.Import(old,data,new Cache(),1).Item2.Currency == null,"corrupt legacy cache");
+        File.WriteAllText(Path.Combine(store.Folder,"cache.json"),"""{"currency":{"data":null},"charts":{"USD":{"data":[]}}}""");
+        var bad = store.LoadCache();
+        Assert(bad.Currency == null && !bad.Charts.Any(),"discard stale invalid data");
+        var when = DateTimeOffset.UtcNow;
+        cache.Currency = new(when,new("2026-01-01",[
+            cache.Currency!.Data.Rows[0],new("EUR","EUR","Евро","Euro",1,95.3,1.2),
+            new("CNY","CNY","Китайский юань","Yuan",1,11.23,-.27),new("GBP","GBP","Фунт стерлингов","Pound",1,111.01,.84),
+            new("KZT","KZT","Тенге","Tenge",100,15.78,.11)]));
+        cache.Charts["USD"] = new(when,Enumerable.Range(1,20).Select(i =>
+            new Sample(new DateOnly(2026,1,i),80 + Math.Sin(i * .6))).ToArray());
+        cache.Weather = new(when,new("Москва",2,-4,-7,4,70,754,Enumerable.Range(1,3)
+            .Select(i => new Day(new DateOnly(2026,1,i),71,2,-7)).ToArray()));
+        store.SaveCache(cache);
+        store.Save(data);
+        return store;
+    }
+
+    [STAThread]
+    public static int Main(string[] args)
+    {
+        var folder = Directory.CreateTempSubdirectory("WidgetChecks-");
+        try
+        {
+            var store = Fixture(folder.FullName);
+            var app = new Application();
+            app.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri("/DesktopWidget;component/Styles.xaml", UriKind.Relative) });
+            var window = new MainWindow(store,offline:true) { ShowActivated = false };
+            bool started = false;
+            window.ContentRendered += async (_,_) =>
+            {
+                if (started) return;
+                started = true;
+                try
+                {
+                    await window.Verify(args.Contains("--screens"),args.Contains("--windows"));
+                    if (args.Contains("--network")) await Live();
+                    Console.WriteLine($"PASS {checks}");
+                    app.Shutdown(0);
+                }
+                catch (Exception e) { Console.Error.WriteLine(e); app.Shutdown(1); }
+            };
+            return app.Run(window);
+        }
+        finally { folder.Delete(recursive:true); }
+    }
+
+    static async Task Live()
+    {
+        async Task Probe(string name, Func<Task<int>> request)
+        {
+            try { Console.WriteLine($"{name}: {await request()}"); }
+            catch (Exception e) { Console.WriteLine($"{name}: FAILED {e.Message}"); }
+        }
+        var city = new Preferences { City = "Москва", Lat = 55.75, Lon = 37.62 };
+        await Task.WhenAll(
+            Probe("rates",async () => (await Feed.Currency(default)).Rows.Length),
+            Probe("chart",async () => (await Feed.History("R01235",default)).Length),
+            Probe("crypto",async () => (await Feed.Crypto(default)).Length),
+            Probe("weather",async () => (await Feed.Forecast(city,default)).Days.Length),
+            Probe("city",async () => await Feed.FindCity(city,default) ? 1 : 0));
+    }
+}
+
+internal sealed partial class MainWindow
+{
+    static IEnumerable<T> All<T>(DependencyObject root) where T : DependencyObject
+    {
+        if (root is T item) yield return item;
+        for (int i = 0; i < VisualTreeHelper.GetChildrenCount(root); i++)
+            foreach (var child in All<T>(VisualTreeHelper.GetChild(root,i))) yield return child;
+    }
+
+    void Capture(string name)
+    {
+        var bitmap = new RenderTargetBitmap((int)ActualWidth,(int)ActualHeight,96,96,PixelFormats.Pbgra32);
+        bitmap.Render(this);
+        var png = new PngBitmapEncoder();
+        png.Frames.Add(BitmapFrame.Create(bitmap));
+        Directory.CreateDirectory("screens");
+        using var file = File.Create(Path.Combine("screens",name + ".png"));
+        png.Save(file);
+    }
+
+    internal async Task Verify(bool screens, bool windows)
+    {
+        void Click(Button b) => b.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Button Labeled(string s) => All<Button>(current!).First(b => b.Content as string == s || b.ToolTip as string == s);
+        Assert(tabs.Count == 7 && active == "currency","seven tabs");
+        var times = new List<double>();
+        for (int i = 0; i < 21; i++)
+        {
+            var key = Preferences.Tabs[(i+1) % 7];
+            var sw = Stopwatch.StartNew();
+            Click(tabs[key]);
+            await Dispatcher.Yield(DispatcherPriority.ContextIdle);
+            times.Add(sw.Elapsed.TotalMilliseconds);
+            Assert(active == key && current!.ActualHeight > 0,"tab " + key);
+            await Task.Delay(300);
+        }
+        times.Sort();
+        Console.WriteLine($"21 switches, dispatch to ContextIdle ms: median={times[10]:F1} p95={times[19]:F1} max={times[20]:F1}");
+        Assert(stage.Children.Count == 1,"animations completed");
+        foreach (var key in Preferences.Tabs) SelectTab(key);
+        await Task.Delay(400);
+        Assert(stage.Children.Count == 1 && current!.Opacity == 1,"rapid switching");
+        foreach (bool dark in new[]{true,false})
+        {
+            Width = dark ? 354 : MinWidth;
+            Height = dark ? 344 : MinHeight;
+            Pref.Lang = dark ? "ru" : "en";
+            Pref.Theme = dark ? "dark" : "light";
+            Theme();
+            RenderShell();
+            foreach (string key in Preferences.Tabs)
+            {
+                SelectTab(key);
+                await Task.Delay(340);
+                Assert(current!.ActualWidth > 200 && current.ActualHeight > 130 && current.Opacity > .99, "visible " + key);
+                if (screens) Capture(key + "-" + Pref.Theme);
+                if (key == "currency")
+                {
+                    Click(All<Button>(current).First());
+                    await Task.Delay(350);
+                    Assert(chart == "USD" && All<System.Windows.Shapes.Polyline>(current!).Any(),"chart");
+                    if (screens) Capture("chart-" + Pref.Theme);
+                    Click(Labeled(T("Назад","Back")));
+                }
+            }
+            OpenSettings();
+            await Task.Delay(350);
+            if (screens) Capture("settings-" + Pref.Theme);
+            var search = All<TextBox>(current!).First();
+            foreach (string query in new[] {"тенге","tenge","kzt"})
+            {
+                search.Text = query;
+                UpdateLayout();
+                Assert(All<CheckBox>(current!).Count(c => c.Content as string == "KZT") == 1 &&
+                      All<CheckBox>(current!).All(c => c.Content as string != "USD"),"filter " + query);
+            }
+            var scroll = All<ScrollViewer>(current!).First();
+            double width = ActualWidth, height = ActualHeight;
+            scroll.RaiseEvent(new System.Windows.Input.MouseWheelEventArgs(System.Windows.Input.Mouse.PrimaryDevice,0,-120)
+                { RoutedEvent = System.Windows.Input.Mouse.MouseWheelEvent });
+            await Dispatcher.Yield(DispatcherPriority.ContextIdle);
+            Assert(scroll.VerticalOffset > 0 && ActualWidth == width && ActualHeight == height,"wheel scroll only");
+            CloseSettings();
+        }
+        await Task.Delay(350);
+        Assert(ValidPart("99",0) && !ValidPart("60",1) && !ValidPart("ab",2) && !ValidPart("100",0),"bounds");
+        foreach (var t in timerInputs!) t.Text = "0";
+        Assert(!CommitDuration(),"zero timer rejected");
+        timerInputs[2].Text = "1";
+        Click(clockAction!);
+        Assert(countdown.IsRunning && timerInputs[0].IsReadOnly,"start");
+        await Task.Delay(130);
+        Click(clockAction!);
+        Assert(!countdown.IsRunning && countdown.ElapsedMilliseconds > 0,"pause");
+        Click(clockAction!);
+        SelectTab("notes");
+        await Task.Delay(1300);
+        Assert(!countdown.IsRunning && countdown.ElapsedTicks == 0,"background alarm");
+        ((TextBox)current!).Text = "Новая запись";
+        await Task.Delay(500);
+        Assert(store.Load().Notes == "Новая запись","autosave");
+        SelectTab("tasks");
+        await Task.Delay(350);
+        All<TextBox>(current!).First().Text = "New";
+        Click(Labeled("Add"));
+        UpdateLayout();
+        Assert(store.Load().Tasks.Last().Text == "New","add");
+        var task = All<CheckBox>(current!).Last();
+        task.IsChecked = true;
+        task.RaiseEvent(new RoutedEventArgs(CheckBox.ClickEvent));
+        Assert(store.Load().Tasks.Last().Done,"complete");
+        Click(All<Button>(current!).Last(b => b.ToolTip as string == "Delete"));
+        Assert(store.Load().Tasks.Count == 2,"remove");
+        SelectTab("timer");
+        await Task.Delay(350);
+        Click(Labeled("Stopwatch"));
+        Click(clockAction!);
+        await Task.Delay(210);
+        Assert(stopwatch.ElapsedMilliseconds >= 180,"stopwatch");
+        Click(clockAction!);
+        UpdateLayout();
+        Click(Labeled("Reset"));
+        Assert(stopwatch.ElapsedTicks == 0 && !clockTimer.IsEnabled,"reset");
+        OpenSettings();
+        await Task.Delay(350);
+        Click(Labeled("Русский"));
+        All<CheckBox>(current!).First(b => b.Content as string == "Light theme").IsChecked = false;
+        Click(Labeled("Save"));
+        Assert(!settings && Pref.Lang == "ru" && store.Load().Settings.Theme == "dark","save theme and language offline");
+        Width = MaxWidth;
+        Height = MaxHeight;
+        await Task.Delay(350);
+        Assert(ActualWidth == 450 && ActualHeight == 460,"max size");
+        if (windows)
+        {
+            AttachWindows();
+            Assert(tray?.Visible == true && tray.ContextMenuStrip?.Items.Count == 4,"Windows tray");
+            Toggle();
+            Assert(!IsVisible,"hide");
+            Reveal();
+            Assert(IsVisible && WindowState == WindowState.Normal,"restore");
+            exiting = true;
+        }
+        using var sensor = new SystemMonitor();
+        sensor.Sample(Preferences.Metrics);
+        await Task.Delay(350);
+        var values = sensor.Sample(Preferences.Metrics);
+        Console.WriteLine("Sensors: " + string.Join(", ", values.Select(x => x.Key + "=" + (x.Value?.ToString("F1") ?? "n/a"))));
+        Assert(values["cpu"] != null && values["ram"] != null && values["disk"] != null,"Windows counters");
+    }
+}

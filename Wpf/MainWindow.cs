@@ -1,0 +1,394 @@
+using System.IO;
+using System.Windows.Automation;
+using System.Windows.Controls.Primitives;
+using System.Windows.Input;
+using System.Windows.Media.Animation;
+using System.Windows.Shell;
+using System.Windows.Threading;
+
+namespace DesktopWidget;
+
+internal sealed partial class MainWindow : Window
+{
+    readonly Storage store;
+    Profile profile;
+    Preferences Pref => profile.Settings;
+    Cache cache;
+    readonly CancellationTokenSource shutdown = new();
+    readonly DispatcherTimer refreshTimer = new() { Interval = TimeSpan.FromMinutes(10) };
+    readonly DispatcherTimer saveTimer = new() { Interval = TimeSpan.FromMilliseconds(350) };
+    readonly DispatcherTimer clockTimer = new() { Interval = TimeSpan.FromMilliseconds(100) };
+    readonly Grid stage = new() { ClipToBounds = true };
+    readonly Grid dock = new();
+    readonly Grid header = new();
+    readonly Border panel = new() { CornerRadius = new(13), Padding = new(8,5,8,5) };
+    readonly TextBlock status = new() { FontSize = 10.5, TextTrimming = TextTrimming.CharacterEllipsis };
+    readonly Dictionary<string,Button> tabs = new();
+    bool shuttingDown, failedSave, settings;
+    string active;
+    string? chart;
+    FrameworkElement? current;
+    int pageVersion;
+    readonly bool offline;
+
+    public MainWindow(Storage store, bool offline = false)
+    {
+        this.store = store;
+        this.offline = offline;
+        profile = store.Load();
+        cache = store.LoadCache();
+        if (cache.Weather?.Data.City != Pref.City) cache.Weather = null;
+        active = Pref.Modules[0];
+        Title = "Desktop Widget";
+        ShowInTaskbar = false;
+        WindowStyle = WindowStyle.None;
+        ResizeMode = ResizeMode.CanResize;
+        WindowChrome.SetWindowChrome(this, new WindowChrome
+        {
+            ResizeBorderThickness = new Thickness(6), GlassFrameThickness = new Thickness(0),
+            CaptionHeight = 0, UseAeroCaptionButtons = false, CornerRadius = new CornerRadius(0)
+        });
+        MinWidth = 280;
+        MinHeight = 260;
+        MaxWidth = 450;
+        MaxHeight = 460;
+        FontFamily = new FontFamily("Segoe UI");
+        FontSize = 12;
+        UseLayoutRounding = true;
+        TextOptions.SetTextFormattingMode(this, TextFormattingMode.Display);
+        ApplyGeometry();
+        var shell = new Grid { Margin = new(9,6,9,8) };
+        shell.RowDefinitions.Add(new RowDefinition { Height = new GridLength(39) });
+        shell.RowDefinitions.Add(new RowDefinition());
+        shell.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        shell.Children.Add(header);
+        panel.Child = stage;
+        Grid.SetRow(panel, 1);
+        shell.Children.Add(panel);
+        Grid.SetRow(dock, 2);
+        dock.Margin = new(0,6,0,0);
+        shell.Children.Add(dock);
+        Content = shell;
+        Theme();
+        SetupHeaderDrag();
+        PreviewKeyDown += Hotkey;
+        SizeChanged += (_, _) => ResizeLayout();
+        saveTimer.Tick += (_, _) => Save();
+        clockTimer.Tick += (_, _) => Tick();
+        refreshTimer.Tick += (_, _) => Refresh();
+        SourceInitialized += (_, _) => { if (!offline) AttachWindows(); };
+        Loaded += (_, _) =>
+        {
+            bool first = !File.Exists(store.StatePath);
+            if (!offline && first && Legacy.Exists(AppContext.BaseDirectory))
+                ImportFolder(AppContext.BaseDirectory);
+            RenderShell();
+            ShowPage();
+            if (first && !offline && Pref.Modules.Contains("weather") && Pref.Lat is null)
+                OpenSettings();
+            KeepOnScreen();
+            if (!offline) { refreshTimer.Start(); Refresh(); }
+        };
+        IsVisibleChanged += (_, _) =>
+        {
+            if (!IsLoaded) return;
+            if (!IsVisible) monitorCts?.Cancel();
+            else if (!settings && active == "system") ShowPage();
+            UpdateClockSchedule();
+        };
+    }
+
+    void ApplyGeometry()
+    {
+        Width = Pref.Width;
+        Height = Pref.Height;
+        Left = Pref.X ?? (SystemParameters.WorkArea.Right - Width - 22);
+        Top = Pref.Y ?? 36;
+        Topmost = Pref.Topmost;
+    }
+
+    void SetupHeaderDrag()
+    {
+        header.Background = Brushes.Transparent;
+        header.MouseLeftButtonDown += (_, e) =>
+        {
+            if (e.LeftButton != MouseButtonState.Pressed) return;
+            DragMove();
+            KeepOnScreen();
+        };
+    }
+
+    void Hotkey(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.F5) { Refresh(); e.Handled = true; return; }
+        if (e.Key == Key.Escape)
+        {
+            if (settings) CloseSettings();
+            else if (chart != null) { chart = null; ShowPage(-1); }
+            return;
+        }
+        if (settings || Keyboard.FocusedElement is TextBox || e.Key is not (Key.Left or Key.Right)) return;
+        int direction = e.Key == Key.Right ? 1 : -1;
+        int count = Pref.Modules.Length;
+        SelectTab(Pref.Modules[(Array.IndexOf(Pref.Modules, active) + count + direction) % count], direction);
+        e.Handled = true;
+    }
+
+    void SaveSoon()
+    {
+        saveTimer.Stop();
+        saveTimer.Start();
+    }
+
+    bool Save()
+    {
+        saveTimer.Stop();
+        try { store.Save(profile); failedSave = false; return true; }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            if (!failedSave)
+                MessageBox.Show(T("Не удалось записать профиль. Проверьте доступ к папке.",
+                    "Could not write your profile. Check folder permissions.") + "\n" + store.Folder, Title);
+            failedSave = true;
+            return false;
+        }
+    }
+
+    string T(string ru, string en) => Pref.Lang == "en" ? en : ru;
+    string NameOf(string key) => key switch
+    {
+        "currency" => T("Валюты","Rates"), "crypto" => T("Крипто","Crypto"),
+        "weather" => T("Погода","Weather"), "notes" => T("Заметки","Notes"),
+        "tasks" => T("Задачи","Tasks"), "system" => T("Система","System"),
+        "timer" => T("Таймер","Timer"), "cpu" => T("Процессор","CPU"),
+        "gpu" => T("Видеокарта","GPU"), "ram" => T("Память","Memory"),
+        "disk" => T("Диск C:","Disk C:"), "battery" => T("Батарея","Battery"),
+        _ => T("Настройки","Settings")
+    };
+    static string Glyph(string key) => key switch
+    {
+        "currency" => "\uE9D2", "crypto" => "\uE8C7", "weather" => "\uE706",
+        "notes" => "\uE70B", "tasks" => "\uE9D5", "system" => "\uE9D9",
+        "timer" => "\uE916", _ => "\uE713"
+    };
+
+    static Brush B(string key) => (Brush)Application.Current.Resources[key];
+    void Theme()
+    {
+        bool dark = Pref.Theme != "light";
+        void Set(string key, string night, string day)
+        {
+            var brush = new SolidColorBrush((Color)ColorConverter.ConvertFromString(dark ? night : day));
+            brush.Freeze();
+            Application.Current.Resources[key] = brush;
+        }
+        Set("Back","#141414","#F3F3F3");
+        Set("Card","#202020","#FFFFFF");
+        Set("Field","#2B2B2B","#F4F4F4");
+        Set("Line","#383838","#DEDEDE");
+        Set("Hover","#414141","#E4E4E4");
+        Set("Ink","#F5F5F5","#1D1D1D");
+        Set("Muted","#B9B9B9","#585858");
+        Set("Gain","#A8DBBB","#19633D");
+        Set("Loss","#FFAAAA","#9F3030");
+        Set("Warning","#F6BD81","#8E4B0A");
+        Background = B("Back");
+        Foreground = B("Ink");
+        panel.Background = B("Card");
+        panel.BorderBrush = B("Line");
+        panel.BorderThickness = new(1);
+    }
+
+    static TextBlock Text(string text, double size = 12, string color = "Ink", bool bold = false) => new()
+    {
+        Text = text, Foreground = B(color), FontSize = size, FontWeight = bold ? FontWeights.SemiBold : FontWeights.Normal,
+        VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis
+    };
+    static TextBlock IconText(string glyph, double size = 15, string color = "Ink")
+    {
+        var t = Text(glyph, size, color);
+        t.FontFamily = new FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets");
+        t.HorizontalAlignment = HorizontalAlignment.Center;
+        return t;
+    }
+    static Button ActionButton(object content, Action? click = null, string? tip = null, bool primary = false)
+    {
+        var button = new Button { Content = content, ToolTip = tip, Background = primary ? B("Ink") : Brushes.Transparent,
+            Foreground = primary ? B("Back") : B("Ink"), HorizontalContentAlignment = HorizontalAlignment.Center };
+        if (tip != null) AutomationProperties.SetName(button, tip);
+        if (click != null) button.Click += (_, _) => click();
+        return button;
+    }
+    static Button Tool(string glyph, string name, Action action)
+    {
+        var b = ActionButton(IconText(glyph, 14, "Muted"), action, name);
+        b.Width = 29;
+        b.Height = 28;
+        return b;
+    }
+    static Border Card(UIElement content, string color = "Field", double padding = 6) =>
+        new() { Background = B(color), Child = content, CornerRadius = new(8), Padding = new(padding) };
+    static ScrollViewer Scroll(UIElement content) => new()
+    {
+        Content = content, VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+        HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled, CanContentScroll = false,
+        PanningMode = PanningMode.VerticalOnly
+    };
+    static Grid Columns(params double[] sizes)
+    {
+        var grid = new Grid();
+        foreach (var size in sizes)
+            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = size < 0 ?
+                new GridLength(-size, GridUnitType.Star) : size == 0 ? GridLength.Auto : new GridLength(size) });
+        return grid;
+    }
+    static void Add(Grid grid, UIElement child, int col, int row = 0)
+    {
+        Grid.SetColumn(child, col);
+        Grid.SetRow(child, row);
+        grid.Children.Add(child);
+    }
+    static void Dock(DockPanel parent, UIElement child, Dock side)
+    {
+        DockPanel.SetDock(child, side);
+        parent.Children.Add(child);
+    }
+
+    void RenderShell()
+    {
+        if (status.Parent is Panel oldCaption) oldCaption.Children.Remove(status);
+        header.Children.Clear();
+        header.ColumnDefinitions.Clear();
+        header.ColumnDefinitions.Add(new ColumnDefinition());
+        header.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        var caption = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new(4,0,0,4) };
+        heading = Text(NameOf(settings ? "settings" : active), 16, bold:true);
+        caption.Children.Add(heading);
+        caption.Children.Add(status);
+        Add(header, caption, 0);
+        var tools = new StackPanel { Orientation = Orientation.Horizontal };
+        tools.Children.Add(Tool("\uE72C", T("Обновить (F5)","Refresh (F5)"), Refresh));
+        tools.Children.Add(Tool(settings ? "\uE72B" : Glyph("settings"),
+            settings ? T("Назад","Back") : NameOf("settings"), () => { if (settings) CloseSettings(); else OpenSettings(); }));
+        tools.Children.Add(Tool("\uE711", tray == null ? T("Выход","Quit") : T("Скрыть","Hide"), Toggle));
+        Add(header, tools, 1);
+        UpdateStatus();
+        dock.Children.Clear();
+        dock.ColumnDefinitions.Clear();
+        tabs.Clear();
+        dock.Visibility = settings ? Visibility.Collapsed : Visibility.Visible;
+        if (settings) return;
+        foreach (string key in Pref.Modules)
+        {
+            var button = ActionButton("", () => SelectTab(key), NameOf(key));
+            button.Height = 32;
+            button.Padding = new(1);
+            button.Margin = new(1,0,1,0);
+            dock.ColumnDefinitions.Add(new ColumnDefinition());
+            Add(dock, button, tabs.Count);
+            tabs[key] = button;
+        }
+        ResizeLayout();
+    }
+
+    TextBlock? heading;
+    bool captions;
+    void ResizeLayout()
+    {
+        if (settings || tabs.Count == 0) return;
+        bool wide = (ActualWidth - 20) / tabs.Count >= 98;
+        if (wide == captions && tabs.Values.First().Content is StackPanel) return;
+        captions = wide;
+        foreach (var (key,b) in tabs)
+        {
+            bool on = key == active;
+            string fg = on ? "Back" : "Muted";
+            var row = new StackPanel { Orientation = Orientation.Horizontal };
+            row.Children.Add(IconText(Glyph(key), 15, fg));
+            if (wide)
+            {
+                var name = Text(NameOf(key), 11, fg, true);
+                name.Margin = new(5,0,0,0);
+                row.Children.Add(name);
+            }
+            b.Background = on ? B("Ink") : Brushes.Transparent;
+            b.Content = row;
+        }
+    }
+
+    void SelectTab(string key, int direction = 0)
+    {
+        if (key == active || settings) return;
+        if (direction == 0) direction = Array.IndexOf(Pref.Modules, key) > Array.IndexOf(Pref.Modules, active) ? 1 : -1;
+        var previous = active;
+        active = key;
+        chart = null;
+        if (heading != null) heading.Text = NameOf(active);
+        // Меняем только две кнопки, не пересоздавая панель при каждом щелчке.
+        foreach (var id in new[] { previous, active })
+        {
+            var b = tabs[id];
+            b.Background = id == key ? B("Ink") : Brushes.Transparent;
+            foreach (TextBlock label in ((StackPanel)b.Content).Children)
+                label.Foreground = B(id == key ? "Back" : "Muted");
+        }
+        ShowPage(direction);
+    }
+
+    void ShowPage(int direction = 0)
+    {
+        if (Keyboard.FocusedElement is TextBox) Keyboard.ClearFocus();
+        pageVersion++;
+        monitorCts?.Cancel();
+        monitorCts = null;
+        clockFace = null;
+        clockAction = null;
+        timerInputs = null;
+        FrameworkElement next = settings ? SettingsView() : active switch
+        {
+            "currency" when chart != null => ChartView(chart),
+            "currency" => RatesView(), "crypto" => CryptoView(),
+            "weather" => WeatherView(), "notes" => NotesView(),
+            "tasks" => TasksView(), "system" => SystemView(), _ => TimerView()
+        };
+        var old = current;
+        current = next;
+        // Выходящий элемент остаётся в дереве на время анимации.
+        for (int i = stage.Children.Count - 1; i >= 0; i--)
+            if (stage.Children[i] != old) stage.Children.RemoveAt(i);
+        if (old == null || direction == 0 || !SystemParameters.ClientAreaAnimation)
+        {
+            stage.Children.Clear();
+            stage.Children.Add(next);
+        }
+        else
+        {
+            // RenderTransform не запускает пересчёт компоновки на каждом кадре.
+            old.IsHitTestVisible = false;
+            stage.Children.Add(next);
+            var length = TimeSpan.FromMilliseconds(235);
+            var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
+            DoubleAnimation Motion(double from, double to) => new(from, to, length)
+                { EasingFunction = ease, FillBehavior = FillBehavior.HoldEnd };
+            var outgoing = new TranslateTransform();
+            double start = (old.RenderTransform as TranslateTransform)?.X ?? 0;
+            old.RenderTransform = outgoing;
+            outgoing.BeginAnimation(TranslateTransform.XProperty, Motion(start, -direction * 36));
+            old.BeginAnimation(OpacityProperty, Motion(old.Opacity, 0));
+            var incoming = new TranslateTransform();
+            next.RenderTransform = incoming;
+            var slide = Motion(direction * 44, 0);
+            slide.Completed += (_, _) =>
+            {
+                if (current != next) return;
+                stage.Children.Remove(old);
+                next.BeginAnimation(OpacityProperty, null);
+                next.RenderTransform = Transform.Identity;
+            };
+            incoming.BeginAnimation(TranslateTransform.XProperty, slide);
+            next.BeginAnimation(OpacityProperty, Motion(0, 1));
+        }
+        UpdateStatus();
+        UpdateClockSchedule();
+    }
+}

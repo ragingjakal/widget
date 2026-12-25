@@ -1,0 +1,5 @@
+Wpf/** text eol=lf
+Wpf/widget.ico binary
+Wpf.Tests/** text eol=lf
+.gitignore text eol=lf
+.gitattributes text eol=lf

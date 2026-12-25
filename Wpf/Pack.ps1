@@ -1,0 +1,56 @@
+param([string]$Destination = (Join-Path $PSScriptRoot '..\dist'))
+
+$ErrorActionPreference = 'Stop'
+$dist = [IO.Directory]::CreateDirectory($Destination).FullName
+$publish = Join-Path $dist 'app'
+$project = Join-Path $PSScriptRoot 'DesktopWidget.csproj'
+dotnet publish $project -c Release -r win-x64 --self-contained true -o $publish -p:UseSharedCompilation=false
+if ($LASTEXITCODE -ne 0) { throw 'Ошибка сборки Desktop Widget' }
+
+$assets = Get-Content -Raw (Join-Path $PSScriptRoot 'obj/project.assets.json') | ConvertFrom-Json
+$packages = $assets.packageFolders.PSObject.Properties.Name | Select-Object -First 1
+$config = Get-Content -Raw (Join-Path $PSScriptRoot 'bin/Release/net10.0-windows/win-x64/DesktopWidget.runtimeconfig.json') | ConvertFrom-Json
+$versions = @{}
+foreach ($item in $config.runtimeOptions.includedFrameworks) { $versions[$item.name] = $item.version }
+$core = Join-Path $packages ('microsoft.netcore.app.runtime.win-x64/' + $versions['Microsoft.NETCore.App'])
+$desktop = Join-Path $packages ('microsoft.windowsdesktop.app.runtime.win-x64/' + $versions['Microsoft.WindowsDesktop.App'])
+
+# Содержимое задано явно. Даже при повторной сборке профиль и кеш не попадут в ZIP.
+$files = [ordered]@{
+    'DesktopWidget.exe' = Join-Path $publish 'DesktopWidget.exe'
+    'START.txt' = Join-Path $PSScriptRoot 'START.txt'
+    'licenses/dotnet.txt' = Join-Path $core 'LICENSE.TXT'
+    'licenses/windowsdesktop.txt' = Join-Path $desktop 'LICENSE'
+    'licenses/third-party-notices.txt' = Join-Path $core 'THIRD-PARTY-NOTICES.TXT'
+}
+$zip = Join-Path $dist 'DesktopWidget-WPF-win-x64.zip'
+$tmp = $zip + '.' + [Guid]::NewGuid().ToString('N') + '.tmp'
+try {
+    $archive = [IO.Compression.ZipFile]::Open($tmp, [IO.Compression.ZipArchiveMode]::Create)
+    try {
+        foreach ($file in $files.GetEnumerator()) {
+            $entry = $archive.CreateEntry($file.Key, [IO.Compression.CompressionLevel]::Optimal)
+            $entry.LastWriteTime = [DateTimeOffset]::new(2000,1,1,0,0,0,[TimeSpan]::Zero)
+            $entry.ExternalAttributes = 0
+            $source = [IO.File]::OpenRead($file.Value)
+            try {
+                $target = $entry.Open()
+                try { $source.CopyTo($target) }
+                finally { $target.Dispose() }
+            } finally { $source.Dispose() }
+        }
+    } finally { $archive.Dispose() }
+    $check = [IO.Compression.ZipFile]::OpenRead($tmp)
+    try {
+        if ($check.Entries.Count -ne $files.Count) { throw 'Неверный состав архива' }
+        foreach ($entry in $check.Entries) {
+            $stream = $entry.Open()
+            try { $actual = (Get-FileHash -InputStream $stream).Hash }
+            finally { $stream.Dispose() }
+            if ($actual -ne (Get-FileHash -LiteralPath $files[$entry.FullName]).Hash) { throw $entry.FullName }
+        }
+    } finally { $check.Dispose() }
+    [IO.File]::Move($tmp,$zip,$true)
+} finally { if (Test-Path -LiteralPath $tmp) { Remove-Item -LiteralPath $tmp } }
+
+Get-FileHash -LiteralPath $files['DesktopWidget.exe'], $zip | Format-List

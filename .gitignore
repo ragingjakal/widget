@@ -1,0 +1,15 @@
+**/bin/
+**/obj/
+.vs/
+*.user
+screens/
+dist/
+**/Data/
+__pycache__/
+*.pyc
+widget_*.json
+profile*.json*
+cache.json
+*.tmp
+.env
+*.zip
