@@ -1,0 +1,58 @@
+name: Выпустить Desktop Widget для Windows x64
+on:
+  push:
+    branches: [release/wpf-v1.2.0]
+    paths: ['.github/workflows/release-wpf.yml']
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: windows-latest
+    timeout-minutes: 12
+    env:
+      REVISION: 668c24fa32ebc85c555eb7bf82335aaa8a388a28
+      DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+    steps:
+      - name: Получить исходный код WPF
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ env.REVISION }}
+          persist-credentials: false
+      - name: Подготовить SDK .NET 10
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.405'
+      - name: Собрать архив по списку разрешённых файлов
+        shell: pwsh
+        run: |
+          '{"sdk":{"version":"10.0.405","rollForward":"disable"}}' | Set-Content global.json -Encoding utf8
+          foreach ($file in 'Wpf/CHANGES.txt','Wpf/START.txt') {
+            $s = [IO.File]::ReadAllText($file).ReplaceLineEndings([Environment]::NewLine)
+            [IO.File]::WriteAllText($file,$s,[Text.UTF8Encoding]::new($false))
+          }
+          ./Wpf/Pack.ps1
+          if ((Get-FileHash dist/DesktopWidget-WPF-win-x64.zip).Hash -ne 'e4848c8182ebe4c40c12d6560777f446c813bf7d17650ca52c0068ad5618959f') { throw 'Архив отличается от одобренной сборки Winter Preview 3' }
+      - name: Опубликовать ZIP в GitHub Releases
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $notes = @'
+          Опубликована одобренная сборка Winter Preview 3 для Windows x64. Распакуйте DesktopWidget-WPF-win-x64.zip и запустите DesktopWidget.exe. Python и отдельная установка .NET не требуются.
+
+          ### Изменения с версии 1.1.0
+
+          - **Оформление.** К светлой и тёмной темам добавлены тёмно-синяя, AMOLED-чёрная и Liquid Glass. В выпадающем списке есть образцы цветов. Тема применяется после сохранения без перезапуска.
+          - **Liquid Glass.** Единый нейтральный слой с тонким контуром и мягким системным размытием фона. Если прозрачность недоступна, используется светлая матовая подложка.
+          - **Шрифт.** Inter Regular и SemiBold с кириллицей и латиницей встроены в программу. Лицензия входит в архив.
+          - **Погода.** Температура, город, параметры и прогноз выровнены по центру при разных размерах окна.
+          - **Буфер обмена.** Новая отключаемая вкладка хранит до 100 копирований текста, изображений, снимков экрана и путей к файлам в памяти процесса. Общий лимит составляет 128 МиБ. Доступны поиск, предпросмотр, повторное копирование, пауза, скрытие текста и путей, очистка. По умолчанию запись выключена. При отключении модуля и выходе история удаляется.
+          - **Таймер.** У двойного звукового сигнала есть предпросмотр, регулировка громкости и выключатель. Системное уведомление работает отдельно.
+          - **Новогодний режим.** Снежинки различаются размером, прозрачностью, скоростью и направлением дрейфа. Внизу плавно нарастает волнистый сугроб. Проведите по нему курсором, чтобы расчистить снег без снежков. При скрытии окна анимация останавливается. Режим можно выключить в настройках.
+          - **Размер окна.** Тяните левой кнопкой мыши только за верхний левый или верхний правый угол. Сохранены пределы размера, прилипание к рабочей области без Windows Snap и обычная прокрутка колёсиком.
+
+          Перед обновлением завершите предыдущую версию через меню в трее. При использовании `--portable` сохраните папку Data и запускайте программу с тем же ключом.
+
+          SHA-256 архива — `e4848c8182ebe4c40c12d6560777f446c813bf7d17650ca52c0068ad5618959f`
+          '@
+          gh release create wpf-v1.2.0 dist/DesktopWidget-WPF-win-x64.zip --target $env:REVISION --latest --title "Desktop Widget 1.2.0 — Liquid Glass, буфер обмена и зимний режим" --notes $notes
