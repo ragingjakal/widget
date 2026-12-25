@@ -25,8 +25,8 @@ def every(app, page, ms, fn):
 
 
 def button(parent, text, command, **kw):
-    return ctk.CTkButton(parent, text=text, command=command, height=28, fg_color=LINE,
-                         hover_color=BG, text_color=TEXT, **kw)
+    return ctk.CTkButton(parent, text=text, command=command, height=27, corner_radius=9, fg_color=LINE,
+                         hover_color=HOVER, text_color=TEXT, **kw)
 
 
 def draw_tasks(app, page):
@@ -35,7 +35,9 @@ def draw_tasks(app, page):
             tasks = json.load(f)
     except (OSError, ValueError):
         tasks = []
-    entry = ctk.CTkEntry(page, placeholder_text=tr("Новая задача, затем Enter"))
+    entry = ctk.CTkEntry(page, height=32, corner_radius=10, border_width=1,
+                         border_color=LINE, fg_color=BG, text_color=TEXT,
+                         placeholder_text_color=MUTED, placeholder_text=tr("Новая задача, затем Enter"))
     entry.pack(fill="x", padx=8, pady=(8, 2))
     entry.bind("<Button-1>", lambda e: entry.focus_force(), add="+")
     box = ctk.CTkScrollableFrame(page, fg_color="transparent", height=20)
@@ -46,15 +48,18 @@ def draw_tasks(app, page):
             json.dump(tasks, f, ensure_ascii=False)
 
     def show():
+        if not box.winfo_exists():
+            return
         for child in box.winfo_children():
             child.destroy()
         for task in tasks:
-            row = ctk.CTkFrame(box, fg_color="transparent")
+            row = ctk.CTkFrame(box, fg_color=BG, corner_radius=9)
             row.pack(fill="x", pady=1)
             done = ctk.BooleanVar(value=task["done"])
 
             def toggle(t=task, v=done):
                 t["done"] = v.get()
+                app.after_idle(show)
                 save()
 
             def remove(t=task):
@@ -64,7 +69,12 @@ def draw_tasks(app, page):
 
             button(row, "✕", remove, width=26).pack(side="right")
             ctk.CTkCheckBox(row, text=task["text"], variable=done, command=toggle,
-                            text_color=TEXT).pack(side="left")
+                            fg_color=ACCENT, checkmark_color=BG, hover_color=ACTIVE_HOVER,
+                            checkbox_width=17, checkbox_height=17, width=1,
+                            font=ctk.CTkFont(family="Segoe UI", size=12,
+                                             overstrike=task["done"]),
+                            text_color=MUTED if task["done"] else TEXT).pack(
+                                side="left", padx=6, fill="x", expand=True)
 
     def add(_event):
         if entry.get().strip():
@@ -118,17 +128,20 @@ def draw_system(app, page):
     rows = []
     for i, key in enumerate(app.config_data.get("metrics", list(METRICS))):
         page.grid_rowconfigure(i, weight=1)
-        text = label(page, METRICS[key], 11, anchor="w")
-        text.grid(row=i, column=0, sticky="w", padx=(12, 6))
-        bar = ctk.CTkProgressBar(page, progress_color=ACCENT, fg_color=LINE, width=60)
-        bar.grid(row=i, column=1, sticky="ew", padx=(0, 12))
+        label(page, METRICS[key], 12, TEXT, True).grid(
+            row=i, column=0, sticky="w", padx=(10, 6))
+        bar = ctk.CTkProgressBar(page, progress_color=VIOLET, fg_color=BG,
+                                 height=7, width=32)
+        bar.grid(row=i, column=1, sticky="ew")
+        text = label(page, "", 11, ACCENT, True, width=62, fg_color=BG, corner_radius=6)
+        text.grid(row=i, column=2, padx=8)
         rows.append((key, text, bar))
 
     def update():
         for key, text, bar in rows:
             value = read_metric(key)
             shown = tr("нет данных") if value is None else f"{value:.0f}%"
-            text.configure(text=f"{tr(METRICS[key])}  {shown}", width=120)
+            text.configure(text=shown, text_color=MUTED if value is None else ACCENT)
             bar.set((value or 0) / 100)
 
     every(app, page, 2000, update)
@@ -185,21 +198,24 @@ def draw_timer(app, page):
 
     switch = ctk.CTkSegmentedButton(page, values=list(names), command=select,
                                     fg_color=LINE, unselected_color=LINE,
-                                    selected_color=BG, selected_hover_color=BG,
-                                    unselected_hover_color=LINE, text_color=TEXT)
+                                    selected_color=TINT, selected_hover_color=HOVER,
+                                    unselected_hover_color=HOVER, text_color=TEXT,
+                                    font=("Segoe UI", 12), corner_radius=10)
     switch.set(tr(mode[0]))
     switch.pack(pady=(8, 0))
-    face = label(page, "", 36, TEXT, True)
+    face = label(page, "", 40, ACCENT, True)
     face.pack(expand=True)
     if mode[0] == "Обратный отсчёт":
         adjust = ctk.CTkFrame(page, fg_color="transparent")
         adjust.pack()
         for delta in (-5, -1, 1, 5):
             button(adjust, f"{delta:+d} {tr('мин')}", lambda d=delta: change(d),
-                   width=56).pack(side="left", padx=2)
+                   width=54, font=("Segoe UI", 11)).pack(side="left", padx=2)
     row = ctk.CTkFrame(page, fg_color="transparent")
     row.pack(pady=8)
-    go = button(row, "", start, width=90)
+    go = ctk.CTkButton(row, text="", command=start, width=126, height=28,
+                       corner_radius=10, fg_color=ACCENT, text_color=BG,
+                       hover_color=ACTIVE_HOVER, font=("Segoe UI", 13, "bold"))
     go.pack(side="left", padx=3)
     button(row, tr("Сброс"), lambda: (down if mode[0] == "Обратный отсчёт" else watch).__init__(),
            width=90).pack(side="left", padx=3)
