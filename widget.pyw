@@ -30,9 +30,19 @@ REFRESH_MS = 10 * 60 * 1000
 IS_WINDOWS = sys.platform == "win32"
 GAP = 0   # отступ от краёв экрана и панели задач
 
-BG, CARD, LINE = "#14181f", "#1e2530", "#2c3543"
-TEXT, MUTED, ACCENT = "#eef2f7", "#8b97a8", "#6cb6ff"
-UP, DOWN, ERROR = "#5fd38d", "#ff7b72", "#ffb454"
+# цвета: (светлая тема, тёмная тема)
+BG, CARD = ("#eef1f5", "#14181f"), ("#ffffff", "#1e2530")
+LINE, TEXT = ("#dfe5ec", "#2c3543"), ("#17202b", "#eef2f7")
+MUTED, ACCENT = ("#5d6879", "#8b97a8"), ("#1667c1", "#6cb6ff")
+UP, DOWN = ("#13803f", "#5fd38d"), ("#c5352b", "#ff7b72")
+ERROR = ("#a35d00", "#ffb454")
+
+
+def pick(color):
+    """Один цвет под текущую тему: для Canvas, который не понимает пары."""
+    return color[ctk.get_appearance_mode() == "Dark"]
+
+
 FONT = "Segoe UI"
 
 MIN_W, MIN_H, MAX_W, MAX_H = 280, 260, 450, 460
@@ -181,6 +191,7 @@ class DesktopWidget(ctk.CTk):
     def __init__(self):
         super().__init__(fg_color=BG)
         self.config_data = read_json(CONFIG_FILE)
+        ctk.set_appearance_mode(self.config_data.get("theme", "dark"))
         self.data = read_json(CACHE_FILE)
         self.errors = {}
         self.results = queue.Queue()
@@ -289,7 +300,7 @@ class DesktopWidget(ctk.CTk):
                 self._clamp(y, top + gap, bottom - height - gap))
 
     def _place(self):
-        height = max(self.win_h, 360) if getattr(self, "in_settings", False) \
+        height = max(self.win_h, 390) if getattr(self, "in_settings", False) \
             else self.win_h
         x, y = self._fit(*self.pos, height)
         self.geometry(f"{self.win_w}x{height}+{x}+{y}")
@@ -325,8 +336,8 @@ class DesktopWidget(ctk.CTk):
     def _start_tray(self):
         image = Image.new("RGBA", (64, 64))
         draw = ImageDraw.Draw(image)
-        draw.rounded_rectangle((0, 0, 63, 63), 14, fill=CARD)
-        draw.line((10, 46, 24, 30, 36, 38, 54, 16), fill=ACCENT, width=7)
+        draw.rounded_rectangle((0, 0, 63, 63), 14, fill=CARD[1])
+        draw.line((10, 46, 24, 30, 36, 38, 54, 16), fill=ACCENT[1], width=7)
 
         def send(command):
             return lambda *_: self.results.put((command, None, None))
@@ -485,6 +496,7 @@ class DesktopWidget(ctk.CTk):
         head = ctk.CTkFrame(page, fg_color="transparent")
         head.pack(fill="x", padx=6, pady=(4, 0))
         ctk.CTkButton(head, text="‹ Назад", width=60, height=22, fg_color=LINE,
+                      text_color=TEXT, hover_color=CARD,
                       command=self._close_chart).pack(side="left")
         label(head, f"{code}, 30 дней", 12, bold=True).pack(side="right", padx=4)
         cached = self.history.get(code)
@@ -493,7 +505,7 @@ class DesktopWidget(ctk.CTk):
             label(page, text, 12, MUTED, wraplength=220).pack(expand=True)
             return
         points = cached[1]
-        canvas = tk.Canvas(page, bg=CARD, highlightthickness=0, height=1)
+        canvas = tk.Canvas(page, bg=pick(CARD), highlightthickness=0, height=1)
         canvas.pack(fill="both", expand=True, padx=8, pady=(2, 6))
 
         def draw(event):
@@ -508,12 +520,12 @@ class DesktopWidget(ctk.CTk):
                 coords.append(pad + i * (w - 2 * pad) / (len(values) - 1))
                 coords.append(top + (high - value) / ((high - low) or 1)
                               * (h - top - bottom))
-            canvas.create_line(*coords, fill=ACCENT, width=2 * scale)
+            canvas.create_line(*coords, fill=pick(ACCENT), width=2 * scale)
             font = (FONT, -int(11 * scale))
 
             def text(x, y, value, anchor, color=MUTED):
                 canvas.create_text(x, y, text=value, anchor=anchor,
-                                   fill=color, font=font)
+                                   fill=pick(color), font=font)
 
             text(pad, 0, f"макс. {high:.2f} ₽", "nw")
             text(w - pad, 0, f"сейчас {values[-1]:.2f} ₽", "ne", TEXT)
@@ -632,7 +644,11 @@ class DesktopWidget(ctk.CTk):
         self.topmost = ctk.BooleanVar(
             value=self.config_data.get("topmost", False))
         ctk.CTkSwitch(frame, text="Поверх всех окон", variable=self.topmost,
-                      font=(FONT, 12)).pack(pady=8)
+                      font=(FONT, 12), text_color=TEXT).pack(pady=(8, 4))
+        self.light = ctk.BooleanVar(
+            value=self.config_data.get("theme") == "light")
+        ctk.CTkSwitch(frame, text="Светлая тема", variable=self.light,
+                      font=(FONT, 12), text_color=TEXT).pack(pady=(0, 4))
         self.settings_status = label(frame, "", 11, ERROR)
         self.settings_status.pack()
 
@@ -643,6 +659,7 @@ class DesktopWidget(ctk.CTk):
         self.save_button.pack(side="left", padx=4)
         if "city" in self.config_data:
             ctk.CTkButton(buttons, text="Назад", width=80, fg_color=LINE,
+                          text_color=TEXT, hover_color=BG,
                           command=self._cancel_settings).pack(side="left", padx=4)
 
     def _restore_size(self):
@@ -665,7 +682,11 @@ class DesktopWidget(ctk.CTk):
     def _apply_settings(self, place):
         if place and place["city"] != self.config_data.get("city"):
             self.data.pop("weather", None)
-        self.config_data.update(place, topmost=self.topmost.get())
+        self.config_data.update(place, topmost=self.topmost.get(),
+                                theme="light" if self.light.get() else "dark")
+        ctk.set_appearance_mode(self.config_data["theme"])
+        if IS_WINDOWS:
+            self.after(300, self._pin_to_desktop)
         self.attributes("-topmost", self.topmost.get())
         self.show_main()
         self._save_config()
