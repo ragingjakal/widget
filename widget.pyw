@@ -16,6 +16,11 @@ import requests
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 
+import lang
+import modules
+from lang import tr
+
+Image = None
 try:  # без этих библиотек виджет работает, но без значка в трее
     import pystray
     from PIL import Image, ImageDraw
@@ -46,7 +51,9 @@ def pick(color):
 FONT = "Segoe UI"
 
 MIN_W, MIN_H, MAX_W, MAX_H = 280, 260, 450, 460
-TABS = {"currency": "Валюты", "weather": "Погода", "notes": "Заметки"}
+TABS = {"currency": "Валюты", "crypto": "Крипто", "weather": "Погода", "notes": "Заметки",
+        "tasks": "Задачи", "system": "Система",
+        "timer": "Таймер"}
 CURRENCIES = ("USD", "EUR", "CNY", "GBP", "KZT")
 WEEKDAYS = ("Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс")
 
@@ -69,9 +76,9 @@ def get_json(url, **params):
         return response.json()
 
 
-def find_city(name):
+def find_city(name, language):
     data = get_json("https://geocoding-api.open-meteo.com/v1/search",
-                    name=name, count=1, language="ru")
+                    name=name, count=1, language=language)
     if not data.get("results"):
         return None
     place = data["results"][0]
@@ -81,10 +88,19 @@ def find_city(name):
 
 def fetch_currency(_config):
     data = get_json("https://www.cbr-xml-daily.ru/daily_json.js")
+    try:  # английские названия из справочника ЦБ
+        with make_session() as session:
+            xml = session.get("https://www.cbr.ru/scripts/XML_valFull.asp",
+                              timeout=(4, 8)).content
+        english = {i.get("ID"): i.findtext("EngName")
+                   for i in ET.fromstring(xml).findall("Item")}
+    except (requests.RequestException, ET.ParseError):
+        english = {}
     rows = []
-    for code in CURRENCIES:
+    for code in sorted(data["Valute"]):
         item = data["Valute"][code]
-        rows.append({"code": code, "id": item["ID"], "nominal": item["Nominal"],
+        rows.append({"code": code, "id": item["ID"], "name": item["Name"],
+                     "en": english.get(item["ID"], code), "nominal": item["Nominal"],
                      "value": item["Value"],
                      "diff": item["Value"] - item["Previous"]})
     return {"rows": rows, "date": data["Date"][:10]}
@@ -106,6 +122,19 @@ def fetch_history(currency_id):
     if len(points) < 2:
         raise ValueError("мало данных для графика")
     return points
+
+
+COINS = {"bitcoin": "BTC", "ethereum": "ETH", "binancecoin": "BNB",
+         "solana": "SOL", "ripple": "XRP", "dogecoin": "DOGE",
+         "the-open-network": "TON"}
+
+
+def fetch_crypto(_config):
+    data = get_json("https://api.coingecko.com/api/v3/simple/price",
+                    ids=",".join(COINS), vs_currencies="usd",
+                    include_24hr_change="true")
+    return {"rows": [(code, data[i]["usd"], data[i].get("usd_24h_change") or 0)
+                     for i, code in COINS.items() if i in data]}
 
 
 def fetch_weather(config):
@@ -161,11 +190,13 @@ def write_json(path, data):
 
 
 def label(parent, text, size=12, color=TEXT, bold=False, **kw):
-    return ctk.CTkLabel(parent, text=text, text_color=color, height=size + 8,
+    return ctk.CTkLabel(parent, text=tr(text), text_color=color, height=size + 8,
                         font=(FONT, size, "bold" if bold else "normal"), **kw)
 
 
 # ---------- Интерфейс ----------
+
+modules.setup(label=label, BG=BG, LINE=LINE, TEXT=TEXT, MUTED=MUTED, ACCENT=ACCENT)
 
 PORT = 47653
 
@@ -191,12 +222,19 @@ class DesktopWidget(ctk.CTk):
     def __init__(self):
         super().__init__(fg_color=BG)
         self.config_data = read_json(CONFIG_FILE)
+        lang.current = self.config_data.get("lang", "ru")
+        metrics = self.config_data.get("metrics")
+        if metrics is not None and not self.config_data.get("gpu_added"):
+            metrics.insert(1, "gpu")
+        self.config_data["gpu_added"] = True
         ctk.set_appearance_mode(self.config_data.get("theme", "dark"))
         self.data = read_json(CACHE_FILE)
+        self.enabled = [k for k in self.config_data.get(
+            "modules", ["currency", "weather", "notes"]) if k in TABS] or ["currency"]
         self.errors = {}
         self.results = queue.Queue()
         self.busy = set()
-        self.tab = "currency"
+        self.tab = self.enabled[0]
         self.page = None
         self.animation = None
         self.in_settings = False
@@ -227,7 +265,7 @@ class DesktopWidget(ctk.CTk):
         if IS_WINDOWS:
             self.after(50, self._setup_window)
 
-        if {"city", "lat", "lon"} <= self.config_data.keys():
+        if "weather" not in self.enabled or "lat" in self.config_data:
             self.show_main()
         else:
             self.show_settings()
@@ -299,9 +337,12 @@ class DesktopWidget(ctk.CTk):
         return (self._clamp(x, left + gap, right - width - gap),
                 self._clamp(y, top + gap, bottom - height - gap))
 
+    def _height(self):
+        return self.win_h
+
     def _place(self):
         height = max(self.win_h, 390) if getattr(self, "in_settings", False) \
-            else self.win_h
+            else self._height()
         x, y = self._fit(*self.pos, height)
         self.geometry(f"{self.win_w}x{height}+{x}+{y}")
 
@@ -316,7 +357,7 @@ class DesktopWidget(ctk.CTk):
 
     def _on_drag(self, event):
         self.pos = self._fit(event.x_root - self._drag[0],
-                             event.y_root - self._drag[1], self.win_h)
+                             event.y_root - self._drag[1], self._height())
         self.geometry("+{}+{}".format(*self.pos))
 
     def _close(self):
@@ -343,9 +384,9 @@ class DesktopWidget(ctk.CTk):
             return lambda *_: self.results.put((command, None, None))
 
         menu = pystray.Menu(
-            pystray.MenuItem("Показать / скрыть", send("toggle"), default=True),
-            pystray.MenuItem("Обновить", send("refresh")),
-            pystray.MenuItem("Выход", send("quit")))
+            pystray.MenuItem(lambda _: tr("Показать / скрыть"), send("toggle"), default=True),
+            pystray.MenuItem(lambda _: tr("Обновить"), send("refresh")),
+            pystray.MenuItem(lambda _: tr("Выход"), send("quit")))
         self.tray = pystray.Icon("widget", image, "Виджет", menu)
         threading.Thread(target=self.tray.run, daemon=True).start()
 
@@ -360,7 +401,7 @@ class DesktopWidget(ctk.CTk):
     def _build_top_bar(self):
         bar = ctk.CTkFrame(self, fg_color="transparent", height=36)
         bar.pack(fill="x", padx=6, pady=2)
-        title = label(bar, "Виджет", 13, bold=True)
+        self.title_label = title = label(bar, "Виджет", 13, bold=True)
         title.pack(side="left", padx=6)
         self._icon_button(bar, "✕", self._hide, hover="#c42b1c")
         self._icon_button(bar, "⚙", self.show_settings)
@@ -385,12 +426,8 @@ class DesktopWidget(ctk.CTk):
         self._clear_body()
         self._place()
 
-        self.tabs = ctk.CTkSegmentedButton(
-            self.body, values=list(TABS.values()), command=self._select_title,
-            fg_color=CARD, unselected_color=CARD, selected_color=LINE,
-            selected_hover_color=LINE, text_color=TEXT, font=(FONT, 12, "bold"))
-        self.tabs.set(TABS[self.tab])
-        self.tabs.pack(fill="x", pady=(0, 4))
+        self.title_label.configure(text=tr("Виджет"))
+        self._build_tabs()
 
         self.status = label(self.body, "", 10, MUTED)
         self.status.pack(side="bottom", fill="x")
@@ -401,26 +438,83 @@ class DesktopWidget(ctk.CTk):
         self.page.place(relx=0, rely=0.02, relwidth=1, relheight=0.96)
         self._update_status()
 
-    def _select_title(self, title):
-        key = next(k for k, v in TABS.items() if v == title)
+    @staticmethod
+    def _icon(key, color):
+        """Значок вкладки, нарисованный линиями (сетка 48x48)."""
+        def draw(value):
+            image = Image.new("RGBA", (48, 48))
+            d = ImageDraw.Draw(image)
+            style = {"fill": value, "width": 5, "joint": "curve"}
+            line = lambda *p: d.line(p, **style)
+            ring = lambda *p: d.ellipse(p, outline=value, width=5)
+            box = lambda *p: d.rounded_rectangle(p, 6, outline=value, width=5)
+            if key == "currency":
+                line(17, 42, 17, 6, 30, 6); d.arc((20, 6, 40, 26), 270, 90, value, 5)
+                line(30, 26, 9, 26); line(9, 34, 30, 34)
+            elif key == "crypto":
+                ring(5, 5, 43, 43); line(24, 13, 34, 24, 24, 35, 14, 24, 24, 13)
+            elif key == "weather":
+                ring(15, 15, 33, 33)
+                for p in ((24, 2, 24, 8), (24, 40, 24, 46), (2, 24, 8, 24), (40, 24, 46, 24),
+                          (8, 8, 13, 13), (35, 35, 40, 40), (40, 8, 35, 13), (13, 35, 8, 40)):
+                    line(*p)
+            elif key == "notes":
+                box(9, 5, 39, 43); line(16, 17, 32, 17); line(16, 26, 32, 26); line(16, 35, 25, 35)
+            elif key == "tasks":
+                box(6, 6, 42, 42); line(14, 25, 21, 32, 34, 16)
+            elif key == "system":
+                box(5, 8, 43, 34); line(24, 34, 24, 42); line(15, 42, 33, 42)
+            else:
+                ring(6, 8, 42, 44); line(24, 16, 24, 27, 32, 31); line(19, 3, 29, 3)
+            return image
+        return ctk.CTkImage(draw(color[0]), draw(color[1]), size=(16, 16))
+
+    def _build_tabs(self):
+        row = ctk.CTkFrame(self.body, fg_color=CARD, corner_radius=17)
+        row.pack(fill="x", pady=(0, 4))
+        self.tab_buttons = {}
+        for key in self.enabled:
+            button = ctk.CTkButton(
+                row, width=28, height=28, corner_radius=14, border_spacing=0,
+                font=(FONT, 11, "bold"), text_color=BG,
+                command=lambda k=key: self._select(k))
+            button.pack(side="left", padx=2, pady=3)
+            self.tab_buttons[key] = button
+        self._mark_tabs()
+
+    def _mark_tabs(self):
+        for key, button in self.tab_buttons.items():
+            on = key == self.tab
+            options = {"text": tr(TABS[key]) if on else "",
+                       "fg_color": ACCENT if on else CARD,
+                       "hover_color": ACCENT if on else LINE}
+            if Image:
+                options["image"] = self._icon(key, BG if on else MUTED)
+            elif not on:
+                options.update(text=tr(TABS[key])[:2], text_color=MUTED)
+            else:
+                options["text_color"] = BG
+            button.configure(**options)
+            button.pack_configure(expand=on, fill="x" if on else "none")
+
+    def _select(self, key):
         if key != self.tab:
-            keys = list(TABS)
-            self._switch(key, 1 if keys.index(key) > keys.index(self.tab) else -1)
+            order = self.enabled.index
+            self._switch(key, 1 if order(key) > order(self.tab) else -1)
 
     def _arrow(self, event, direction):
         if self.in_settings or event.widget.winfo_class() in ("Entry", "Text"):
             return
-        keys = list(TABS)
+        keys = self.enabled
         key = keys[(keys.index(self.tab) + direction) % len(keys)]
         self._switch(key, direction)
 
     def _switch(self, key, direction):
         if self.animation:
-            self.tabs.set(TABS[self.tab])
             return
         self.tab, self.chart = key, None
         self.focus_set()
-        self.tabs.set(TABS[key])
+        self._mark_tabs()
         old, new = self.page, self._make_page()
         self._update_status()
 
@@ -442,11 +536,15 @@ class DesktopWidget(ctk.CTk):
         data = self.data.get(self.tab)
         if self.tab == "notes":
             self._draw_notes(page)
+        elif self.tab in modules.DRAW:
+            modules.DRAW[self.tab](self, page)
         elif self.tab == "currency" and self.chart:
             self._draw_chart(page, self.chart)
         elif not data:
             text = self.errors.get(self.tab, "Загрузка…")
             label(page, text, 12, MUTED, wraplength=220).pack(expand=True)
+        elif self.tab == "crypto":
+            self._draw_crypto(page, data)
         elif self.tab == "currency":
             self._draw_currency(page, data)
         else:
@@ -454,25 +552,44 @@ class DesktopWidget(ctk.CTk):
         return page
 
     def _draw_currency(self, page, data):
+        by_code = {r["code"]: r for r in data["rows"]}
+        rows = [by_code[c] for c in self.config_data.get("currencies", CURRENCIES)
+                if c in by_code]
+        if len(rows) > 5:
+            page_box = ctk.CTkScrollableFrame(page, fg_color="transparent", height=20)
+            page_box.pack(fill="both", expand=True, padx=2, pady=4)
+            page = page_box
         page.grid_columnconfigure(1, weight=1)
-        for row, item in enumerate(data["rows"]):
+        for row, item in enumerate(rows):
             page.grid_rowconfigure(row, weight=1)
-            name = item["code"]
-            if item["nominal"] > 1:
-                name = f"{item['nominal']} {name}"
-            label(page, name, 13, MUTED, True).grid(
-                row=row, column=0, sticky="w", padx=(14, 4))
-            label(page, f"{item['value']:.2f} ₽", 17, TEXT, True).grid(
-                row=row, column=1, sticky="e")
+            code = item["code"]
+            name = item.get("en" if lang.current == "en" else "name") or ""
+            if len(name) > 13:
+                name = name[:12] + "…"
+            unit = f"{item['nominal']} {code}" if item["nominal"] > 1 else code
             diff = round(item["diff"], 2)
             arrow, color = (("▲", UP) if diff > 0 else
                             ("▼", DOWN) if diff < 0 else ("•", MUTED))
-            label(page, f"{arrow} {abs(diff):.2f}", 11, color, width=64,
-                  anchor="e").grid(row=row, column=2, padx=(4, 12))
-            for cell in page.grid_slaves(row=row):
+            cells = (label(page, unit, 12, TEXT, True, anchor="w"),
+                     label(page, name, 10, MUTED, anchor="w"),
+                     label(page, f"{item['value']:.2f} ₽", 14, TEXT, True),
+                     label(page, f"{arrow} {abs(diff):.2f}", 10, color, width=48,
+                           anchor="e"))
+            for column, cell in enumerate(cells):
+                cell.grid(row=row, column=column, padx=(8, 0),
+                          sticky="e" if column > 1 else "w")
                 cell.configure(cursor="hand2")
-                cell.bind("<Button-1>",
-                          lambda e, code=item["code"]: self._open_chart(code))
+                cell.bind("<Button-1>", lambda e, c=code: self._open_chart(c))
+
+    def _draw_crypto(self, page, data):
+        page.grid_columnconfigure(1, weight=1)
+        for row, (code, price, change) in enumerate(data["rows"]):
+            page.grid_rowconfigure(row, weight=1)
+            label(page, code, 12, MUTED, True).grid(row=row, column=0, sticky="w", padx=12)
+            shown = f"${price:,.2f}" if price >= 1 else f"${price:.4f}"
+            label(page, shown, 13, TEXT, True).grid(row=row, column=1, sticky="e")
+            label(page, f"{change:+.1f}%", 11, UP if change >= 0 else DOWN, width=56,
+                  anchor="e").grid(row=row, column=2, padx=(4, 12))
 
     def _open_chart(self, code):
         self.chart = code
@@ -495,10 +612,10 @@ class DesktopWidget(ctk.CTk):
     def _draw_chart(self, page, code):
         head = ctk.CTkFrame(page, fg_color="transparent")
         head.pack(fill="x", padx=6, pady=(4, 0))
-        ctk.CTkButton(head, text="‹ Назад", width=60, height=22, fg_color=LINE,
+        ctk.CTkButton(head, text=tr("‹ Назад"), width=60, height=22, fg_color=LINE,
                       text_color=TEXT, hover_color=CARD,
                       command=self._close_chart).pack(side="left")
-        label(head, f"{code}, 30 дней", 12, bold=True).pack(side="right", padx=4)
+        label(head, f"{code}, {tr('30 дней')}", 12, bold=True).pack(side="right", padx=4)
         cached = self.history.get(code)
         if not cached:
             text = self.errors.get("history:" + code, "Загрузка…")
@@ -527,9 +644,9 @@ class DesktopWidget(ctk.CTk):
                 canvas.create_text(x, y, text=value, anchor=anchor,
                                    fill=pick(color), font=font)
 
-            text(pad, 0, f"макс. {high:.2f} ₽", "nw")
-            text(w - pad, 0, f"сейчас {values[-1]:.2f} ₽", "ne", TEXT)
-            text(pad, h - 15 * scale, f"мин. {low:.2f} ₽", "sw")
+            text(pad, 0, f"{tr('макс.')} {high:.2f} ₽", "nw")
+            text(w - pad, 0, f"{tr('сейчас')} {values[-1]:.2f} ₽", "ne", TEXT)
+            text(pad, h - 15 * scale, f"{tr('мин.')} {low:.2f} ₽", "sw")
             text(pad, h, points[0][0][:5], "sw")
             text(w - pad, h, points[-1][0][:5], "se")
 
@@ -557,12 +674,12 @@ class DesktopWidget(ctk.CTk):
         label(page, data["city"], 11, MUTED).pack()
         label(page, f"{icon}  {round(now['temperature_2m']):+d}°", 28,
               TEXT, True).pack()
-        label(page, f"{text}, ощущается как "
+        label(page, f"{tr(text)}, {tr('ощущается как')} "
               f"{round(now['apparent_temperature']):+d}°", 11).pack()
         pressure = now["surface_pressure"] * 0.750062
-        label(page, f"{now['wind_speed_10m']:.0f} м/с   "
+        label(page, f"{now['wind_speed_10m']:.0f} {tr('м/с')}   "
               f"{now['relative_humidity_2m']}%   "
-              f"{pressure:.0f} мм рт. ст.", 11, MUTED).pack()
+              f"{pressure:.0f} {tr('мм рт. ст.')}", 11, MUTED).pack()
 
         forecast = ctk.CTkFrame(page, fg_color="transparent")
         forecast.pack(side="bottom", fill="x", padx=6, pady=(0, 3))
@@ -571,7 +688,7 @@ class DesktopWidget(ctk.CTk):
             weekday = WEEKDAYS[time.strptime(date, "%Y-%m-%d").tm_wday]
             cell = ctk.CTkFrame(forecast, fg_color=LINE, corner_radius=8)
             cell.grid(row=0, column=column, sticky="ew", padx=2)
-            label(cell, f"{weekday} {describe(code)[0]}", 11, MUTED).pack(
+            label(cell, f"{tr(weekday)} {describe(code)[0]}", 11, MUTED).pack(
                 pady=(3, 0))
             label(cell, f"{round(high):+d}° / {round(low):+d}°", 11).pack(
                 pady=(0, 3))
@@ -589,15 +706,15 @@ class DesktopWidget(ctk.CTk):
         elif self.tab in self.errors:
             text, color = self.errors[self.tab], ERROR
             if stamp:
-                text = f"Нет обновления. Данные от {stamp}"
+                text = f"{tr('Нет обновления. Данные от')} {stamp}"
         elif data:
-            text, color = f"Обновлено {stamp}", MUTED
+            text, color = f"{tr('Обновлено')} {stamp}", MUTED
             if self.tab == "currency":
                 day = ".".join(reversed(data["date"].split("-")))
-                text = f"Курс ЦБ на {day}, получен {stamp[-5:]}"
+                text = f"{tr('Курс ЦБ на')} {day}, {tr('получен')} {stamp[-5:]}"
         else:
             text, color = "", MUTED
-        self.status.configure(text=text, text_color=color)
+        self.status.configure(text=tr(text), text_color=color)
 
     def _redraw(self):
         if self.in_settings or self.animation:
@@ -617,50 +734,128 @@ class DesktopWidget(ctk.CTk):
         self.saved_size = (self.win_w, self.win_h)
         self._place()
 
-        frame = ctk.CTkFrame(self.body, fg_color=CARD, corner_radius=12)
+        buttons = ctk.CTkFrame(self.body, fg_color="transparent")
+        buttons.pack(side="bottom", pady=(4, 0))
+        self.settings_status = label(self.body, "", 11, ERROR)
+        self.settings_status.pack(side="bottom")
+        self.save_button = ctk.CTkButton(
+            buttons, text=tr("Сохранить"), width=100, command=self._save_settings)
+        self.save_button.pack(side="left", padx=4)
+        if {"modules", "city"} & self.config_data.keys():
+            ctk.CTkButton(buttons, text=tr("Назад"), width=80, fg_color=LINE,
+                          text_color=TEXT, hover_color=BG,
+                          command=self._cancel_settings).pack(side="left", padx=4)
+        frame = ctk.CTkScrollableFrame(self.body, fg_color=CARD, height=20)
         frame.pack(fill="both", expand=True)
-        label(frame, "Настройки", 15, bold=True).pack(pady=(10, 6))
-        self.city_entry = ctk.CTkEntry(
-            frame, placeholder_text="Город, например Москва", width=220)
-        self.city_entry.pack()
-        self.city_entry.insert(0, self.config_data.get("city", ""))
-        self.city_entry.bind("<Return>", lambda e: self._save_settings())
 
+        def check(parent, text, on, **kw):
+            var = ctk.BooleanVar(value=on)
+            return var, ctk.CTkCheckBox(parent, text=tr(text), variable=var,
+                                        text_color=TEXT, width=70,
+                                        font=(FONT, 12), **kw)
+
+        def small(parent, text, command):
+            return ctk.CTkButton(parent, text=tr(text), command=command, height=24,
+                                 width=80, fg_color=LINE, hover_color=BG,
+                                 text_color=TEXT)
+
+        self.module_vars, self.currency_vars, self.metric_vars = {}, {}, {}
+        label(frame, "Модули", 14, bold=True).pack(anchor="w")
+        for key, title in TABS.items():
+            holder = ctk.CTkFrame(frame, fg_color="transparent")
+            holder.pack(fill="x")
+            sub = None
+            if key in ("currency", "weather", "system"):
+                sub = ctk.CTkFrame(holder, fg_color="transparent")
+
+            def toggle(k=key, sub=sub):
+                if sub and self.module_vars[k].get():
+                    sub.pack(fill="x", padx=(26, 0))
+                elif sub:
+                    sub.pack_forget()
+
+            var, box = check(holder, title, key in self.enabled, command=toggle)
+            box.pack(anchor="w", pady=3)
+            self.module_vars[key] = var
+            if key == "weather":
+                self.city_entry = ctk.CTkEntry(sub, placeholder_text=tr("Город"), width=180)
+                self.city_entry.insert(0, self.config_data.get("city", ""))
+                self.city_entry.pack(anchor="w")
+
+                def reset_city():
+                    self.city_entry.delete(0, "end")
+                    self.city_entry.insert(0, "Москва")
+
+                small(sub, "Сбросить", reset_city).pack(anchor="w", pady=3)
+            elif key == "system":
+                chosen = self.config_data.get("metrics", modules.METRICS)
+                for code, text in modules.METRICS.items():
+                    var, box = check(sub, text, code in chosen)
+                    box.pack(anchor="w", pady=2)
+                    self.metric_vars[code] = var
+            elif key == "currency":
+                self._currency_picker(sub, check, small)
+            toggle()
+
+        label(frame, "Вид", 14, bold=True).pack(anchor="w", pady=(8, 0))
+        self.lang_switch = ctk.CTkSegmentedButton(frame, values=["Русский", "English"],
+                                                  text_color=TEXT, fg_color=LINE,
+                                                  unselected_color=LINE,
+                                                  selected_color=BG,
+                                                  selected_hover_color=BG)
+        self.lang_switch.set("English" if lang.current == "en" else "Русский")
+        self.lang_switch.pack(pady=4)
         for title, attr, low, high in (("Ширина", "win_w", MIN_W, MAX_W),
                                        ("Высота", "win_h", MIN_H, MAX_H)):
-            caption = label(frame, f"{title}: {getattr(self, attr)}", 11, MUTED)
-            caption.pack(pady=(6, 0))
+            caption = label(frame, f"{tr(title)}: {getattr(self, attr)}", 11, MUTED)
+            caption.pack()
 
             def resize(value, title=title, attr=attr, caption=caption):
                 setattr(self, attr, int(value))
-                caption.configure(text=f"{title}: {int(value)}")
+                caption.configure(text=f"{tr(title)}: {int(value)}")
                 self._place()
 
-            slider = ctk.CTkSlider(frame, from_=low, to=high, width=220,
+            slider = ctk.CTkSlider(frame, from_=low, to=high, width=200,
                                    command=resize)
             slider.set(getattr(self, attr))
             slider.pack()
+        self.topmost, box = check(frame, "Поверх всех окон",
+                                  self.config_data.get("topmost", False))
+        box.pack(anchor="w", pady=4)
+        self.light, box = check(frame, "Светлая тема",
+                                self.config_data.get("theme") == "light")
+        box.pack(anchor="w", pady=4)
 
-        self.topmost = ctk.BooleanVar(
-            value=self.config_data.get("topmost", False))
-        ctk.CTkSwitch(frame, text="Поверх всех окон", variable=self.topmost,
-                      font=(FONT, 12), text_color=TEXT).pack(pady=(8, 4))
-        self.light = ctk.BooleanVar(
-            value=self.config_data.get("theme") == "light")
-        ctk.CTkSwitch(frame, text="Светлая тема", variable=self.light,
-                      font=(FONT, 12), text_color=TEXT).pack(pady=(0, 4))
-        self.settings_status = label(frame, "", 11, ERROR)
-        self.settings_status.pack()
+    def _currency_picker(self, parent, check, small):
+        search = ctk.CTkEntry(parent, placeholder_text=tr("Поиск валюты"), width=180)
+        search.pack(anchor="w")
+        chosen = self.config_data.get("currencies", CURRENCIES)
+        rows = self.data.get("currency", {}).get("rows") or [{"code": c} for c in chosen]
 
-        buttons = ctk.CTkFrame(frame, fg_color="transparent")
-        buttons.pack(pady=4)
-        self.save_button = ctk.CTkButton(
-            buttons, text="Сохранить", width=100, command=self._save_settings)
-        self.save_button.pack(side="left", padx=4)
-        if "city" in self.config_data:
-            ctk.CTkButton(buttons, text="Назад", width=80, fg_color=LINE,
-                          text_color=TEXT, hover_color=BG,
-                          command=self._cancel_settings).pack(side="left", padx=4)
+        def reset():
+            for code, var in self.currency_vars.items():
+                var.set(code in CURRENCIES)
+
+        small(parent, "Сбросить", reset).pack(anchor="w", pady=3)
+        items = []
+        for item in rows:
+            code = item["code"]
+            name = item.get("en" if lang.current == "en" else "name") or ""
+            var, box = check(parent, f"{code}  {name[:22]}", code in chosen)
+            box.pack(anchor="w", pady=2)
+            self.currency_vars[code] = var
+            words = f"{code} {item.get('name', '')} {item.get('en', '')}".lower()
+            items.append((words, box))
+
+        def filter_list(_event):
+            query = search.get().strip().lower()
+            for _, box in items:
+                box.pack_forget()
+            for words, box in items:
+                if query in words:
+                    box.pack(anchor="w", pady=2)
+
+        search.bind("<KeyRelease>", filter_list)
 
     def _restore_size(self):
         self.win_w, self.win_h = self.saved_size
@@ -670,24 +865,50 @@ class DesktopWidget(ctk.CTk):
         self.show_main()
 
     def _save_settings(self):
+        def chosen(store):
+            return [k for k, v in store.items() if v.get()]
+
+        enabled = chosen(self.module_vars)
         name = self.city_entry.get().strip()
-        if not name:
-            self.settings_status.configure(text="Введите название города")
-        elif name == self.config_data.get("city") and "lat" in self.config_data:
+        error = None
+        if not enabled:
+            error = "Включите хотя бы один модуль"
+        elif "weather" in enabled and not name:
+            error = "Введите название города"
+        if error:
+            self.settings_status.configure(text=tr(error))
+            return
+        self.pending = {
+            "modules": enabled,
+            "lang": "en" if self.lang_switch.get() == "English" else "ru",
+            "currencies": chosen(self.currency_vars),
+            "metrics": chosen(self.metric_vars),
+            "topmost": self.topmost.get(),
+            "theme": "light" if self.light.get() else "dark"}
+        same = (name == self.config_data.get("city") and "lat" in self.config_data
+                and self.pending["lang"] == lang.current)
+        if "weather" not in enabled or same:
             self._apply_settings({})
         else:
-            self.save_button.configure(state="disabled", text="Поиск…")
-            self._run("city", lambda: find_city(name))
+            self.save_button.configure(state="disabled", text=tr("Поиск…"))
+            self._run("city", lambda: find_city(name, self.pending["lang"]))
 
     def _apply_settings(self, place):
         if place and place["city"] != self.config_data.get("city"):
             self.data.pop("weather", None)
-        self.config_data.update(place, topmost=self.topmost.get(),
-                                theme="light" if self.light.get() else "dark")
+        self.config_data.update(self.pending)
+        self.config_data.update(place)
+        self.enabled = self.config_data["modules"]
+        lang.current = self.config_data["lang"]
+        if self.tray:
+            self.tray.update_menu()
+        if self.tab not in self.enabled:
+            self.tab = self.enabled[0]
+        self.chart = None
         ctk.set_appearance_mode(self.config_data["theme"])
+        self.attributes("-topmost", self.config_data["topmost"])
         if IS_WINDOWS:
             self.after(300, self._pin_to_desktop)
-        self.attributes("-topmost", self.topmost.get())
         self.show_main()
         self._save_config()
         self.refresh()
@@ -735,6 +956,8 @@ class DesktopWidget(ctk.CTk):
     def refresh(self):
         config = dict(self.config_data)
         self._run("currency", lambda: fetch_currency(config))
+        if "crypto" in self.enabled:
+            self._run("crypto", lambda: fetch_crypto(config))
         if "lat" in config:
             self._run("weather", lambda: fetch_weather(config))
         self._update_status()
@@ -798,9 +1021,9 @@ class DesktopWidget(ctk.CTk):
         if place:
             self._apply_settings(place)
             return
-        self.save_button.configure(state="normal", text="Сохранить")
+        self.save_button.configure(state="normal", text=tr("Сохранить"))
         self.settings_status.configure(
-            text="Нет связи, попробуйте ещё раз" if error else "Город не найден")
+            text=tr("Нет связи, попробуйте ещё раз" if error else "Город не найден"))
 
 
 if __name__ == "__main__":
