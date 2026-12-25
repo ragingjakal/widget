@@ -152,6 +152,8 @@ internal sealed partial class MainWindow
         var probe = Check(T("Пинг шлюза каждые 2 с","Ping gateway every 2 s"), draft.ProbeGateway);
         Section("network", probe);
         Section("timer",AlarmOptions(draft));
+        var taskTools = Check(T("Фильтр и отмена удаления","Filter and undo delete"),draft.TaskTools);
+        Section("tasks",taskTools);
         var privacy = new StackPanel();
         var hide = Check(T("Скрывать текст и пути","Hide text and paths"),draft.HideClips);
         privacy.Children.Add(hide);
@@ -203,6 +205,7 @@ internal sealed partial class MainWindow
             draft.ProbeGateway = probe.IsChecked == true;
             draft.Topmost = top.IsChecked == true;
             draft.Snow = snowMode.IsChecked == true;
+            draft.TaskTools = taskTools.IsChecked == true;
             draft.HideClips = hide.IsChecked == true;
             if (draft.Modules.Contains("weather"))
             {

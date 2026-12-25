@@ -80,6 +80,7 @@ internal sealed partial class MainWindow
         return box;
     }
 
+    bool pendingOnly;
     FrameworkElement TasksView()
     {
         var root = new DockPanel();
@@ -95,8 +96,27 @@ internal sealed partial class MainWindow
         input.TextChanged += (_,_) => hint.Visibility = input.Text.Length == 0 ? Visibility.Visible : Visibility.Hidden;
         var list = new StackPanel();
         var scroll = Scroll(list);
+        var removed = new Stack<(int Index,Todo Item)>();
+        var tools = Columns(-1,0);
+        var filter = Check(T("Только активные","Pending only"),Pref.TaskTools && pendingOnly);
+        var undo = ActionButton(T("Вернуть","Undo"),tip:T("Вернуть удалённую задачу","Restore deleted task"));
+        if (Pref.TaskTools)
+        {
+            filter.Click += (_,_) => { pendingOnly = filter.IsChecked == true; Draw(); };
+            undo.Click += (_,_) =>
+            {
+                if (!removed.TryPop(out var entry)) return;
+                profile.Tasks.Insert(entry.Index,entry.Item);
+                if (entry.Item.Done) { pendingOnly = false; filter.IsChecked = false; }
+                Save();
+                Draw();
+            };
+            Add(tools,filter,0);
+            Add(tools,undo,1);
+        }
         void Draw()
         {
+            undo.Visibility = removed.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
             list.Children.Clear();
             if (profile.Tasks.Count == 0)
                 list.Children.Add(Empty(T("Список пуст","No tasks yet")));
@@ -104,6 +124,7 @@ internal sealed partial class MainWindow
             {
                 int index = i;
                 var todo = profile.Tasks[i];
+                if (Pref.TaskTools && pendingOnly && todo.Done) continue;
                 var row = Columns(-1, 30);
                 var title = Text(todo.Text,12.5);
                 title.TextWrapping = TextWrapping.Wrap;
@@ -120,16 +141,20 @@ internal sealed partial class MainWindow
                     profile.Tasks[index] = todo with { Done = done };
                     StyleTask(done);
                     Save();
+                    if (Pref.TaskTools && pendingOnly) Draw();
                 };
                 Add(row, box, 0);
                 Add(row, Tool("\uE74D", T("Удалить","Delete"), () =>
                 {
+                    if (Pref.TaskTools) removed.Push((index,profile.Tasks[index]));
                     profile.Tasks.RemoveAt(index);
                     Save();
                     Draw();
                 }), 1);
                 list.Children.Add(row);
             }
+            if (list.Children.Count == 0)
+                list.Children.Add(Empty(T("Все задачи выполнены","All tasks completed")));
         }
         void Insert()
         {
@@ -144,6 +169,7 @@ internal sealed partial class MainWindow
         input.KeyDown += (_,e) => { if (e.Key == Key.Enter) { e.Handled = true; Insert(); } };
         Add(head, Tool("\uE710", T("Добавить","Add"), Insert), 1);
         Dock(root, head, Side.Top);
+        if (Pref.TaskTools) Dock(root,tools,Side.Top);
         root.Children.Add(scroll);
         Draw();
         return root;

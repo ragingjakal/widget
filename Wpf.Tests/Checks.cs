@@ -85,7 +85,8 @@ internal static class Checks
                 started = true;
                 try
                 {
-                    if (args.Contains("--split")) window.CheckSplit();
+                    if (args.Contains("--tasks")) window.CheckTasks();
+                    else if (args.Contains("--split")) window.CheckSplit();
                     else if (args.Contains("--smoke")) await window.Smoke();
                     else await window.Verify(args.Contains("--screens"),args.Contains("--windows"));
                     if (args.Contains("--network")) await Live();
@@ -134,6 +135,28 @@ internal sealed partial class MainWindow
         Directory.CreateDirectory("screens");
         using var file = File.Create(Path.Combine("screens",name + ".png"));
         png.Save(file);
+    }
+
+    internal void CheckTasks()
+    {
+        profile.Tasks = [new("same",true),new("same",false),new("next",false)];
+        Pref.TaskTools = true;
+        active = "tasks";
+        RenderShell();
+        ShowPage();
+        UpdateLayout();
+        var filter = All<CheckBox>(current!).First();
+        filter.IsChecked = true;
+        filter.RaiseEvent(new RoutedEventArgs(CheckBox.ClickEvent));
+        UpdateLayout();
+        Assert(All<CheckBox>(current!).Count() == 3,"filter completed");
+        var delete = All<Button>(current!).First(b => b.ToolTip as string == "Удалить");
+        delete.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        UpdateLayout();
+        Assert(store.Load().Tasks[0].Done && profile.Tasks.Count == 2,"delete correct duplicate");
+        var undo = All<Button>(current!).First(b => b.Content as string == "Вернуть");
+        undo.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Assert(store.Load().Tasks[1] == new Todo("same",false),"undo at original index");
     }
 
     internal void CheckSplit()
