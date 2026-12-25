@@ -1,0 +1,42 @@
+name: Выпустить Desktop Widget для Windows x64
+on:
+  push:
+    branches: [release/wpf-v1.0.2]
+    paths: ['.github/workflows/release-wpf.yml']
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: windows-latest
+    timeout-minutes: 12
+    env:
+      REVISION: 2ce1070a4be4e5134a358c0815c70d31d94f4a5c
+      DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+    steps:
+      - name: Получить исходный код WPF
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ env.REVISION }}
+          persist-credentials: false
+      - name: Подготовить SDK .NET 10
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.405'
+      - name: Собрать архив по списку разрешённых файлов
+        shell: pwsh
+        run: |
+          '{"sdk":{"version":"10.0.405","rollForward":"disable"}}' | Set-Content global.json -Encoding utf8
+          ./Wpf/Pack.ps1
+      - name: Опубликовать ZIP в GitHub Releases
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $notes = @'
+          При перемещении и изменении размера окно упирается в границы рабочей области и мягко прилипает к ближайшему краю без зазора. Учитываются панель задач, положение монитора и масштаб DPI.
+
+          Зона захвата, прокрутка и оформление остались прежними.
+
+          Для обновления завершите виджет через меню в трее, распакуйте ZIP и запустите DesktopWidget.exe.
+          '@
+          gh release create wpf-v1.0.2 dist/DesktopWidget-WPF-win-x64.zip --target $env:REVISION --latest --title "Desktop Widget 1.0.2 — прилипание к краям рабочего стола" --notes $notes
