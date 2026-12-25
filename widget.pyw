@@ -237,6 +237,8 @@ class DesktopWidget(ctk.CTk):
         self.tab = self.enabled[0]
         self.page = None
         self.animation = None
+        self._pending_tab = None
+        self._pending_redraw = False
         self.in_settings = False
         self.chart = None
         self.history = {}
@@ -412,6 +414,8 @@ class DesktopWidget(ctk.CTk):
             widget.bind("<ButtonRelease-1>", lambda e: self._save_config())
 
     def _clear_body(self):
+        self._pending_tab = None
+        self._pending_redraw = False
         if self.animation:
             self.after_cancel(self.animation)
             self.animation = None
@@ -498,7 +502,9 @@ class DesktopWidget(ctk.CTk):
             button.pack_configure(expand=on, fill="x" if on else "none")
 
     def _select(self, key):
-        if key != self.tab:
+        if key == self.tab:
+            self._pending_tab = None
+        else:
             order = self.enabled.index
             self._switch(key, 1 if order(key) > order(self.tab) else -1)
 
@@ -506,11 +512,16 @@ class DesktopWidget(ctk.CTk):
         if self.in_settings or event.widget.winfo_class() in ("Entry", "Text"):
             return
         keys = self.enabled
-        key = keys[(keys.index(self.tab) + direction) % len(keys)]
-        self._switch(key, direction)
+        current = self._pending_tab[0] if self._pending_tab else self.tab
+        key = keys[(keys.index(current) + direction) % len(keys)]
+        if key == self.tab:
+            self._pending_tab = None
+        else:
+            self._switch(key, direction)
 
     def _switch(self, key, direction):
         if self.animation:
+            self._pending_tab = (key, direction)
             return
         self.tab, self.chart = key, None
         self.focus_set()
@@ -518,18 +529,31 @@ class DesktopWidget(ctk.CTk):
         old, new = self.page, self._make_page()
         self._update_status()
 
-        def animate(step=1, steps=12):
-            progress = 1 - (1 - step / steps) ** 3
-            old.place(relx=-direction * progress)
-            new.place(relx=direction * (1 - progress), rely=0.02,
-                      relwidth=1, relheight=0.96)
-            if step < steps:
-                self.animation = self.after(14, animate, step + 1)
-            else:
-                old.destroy()
-                self.page, self.animation = new, None
+        new.place(relx=direction, rely=0.02, relwidth=1, relheight=0.96)
 
-        animate()
+        def animate(start=None):
+            now = time.perf_counter()
+            if start is None:
+                start = now
+            # Плавный разгон и торможение независимо от частоты кадров.
+            t = min(1.0, (now - start) / 0.24)
+            progress = t * t * (3 - 2 * t)
+            old.place(relx=-direction * progress)
+            new.place(relx=direction * (1 - progress))
+            if t < 1:
+                self.animation = self.after(12, animate, start)
+                return
+
+            self.page, self.animation = new, None
+            old.destroy()
+            pending, self._pending_tab = self._pending_tab, None
+            redraw, self._pending_redraw = self._pending_redraw, False
+            if pending:
+                self._switch(*pending)
+            elif redraw:
+                self._redraw()
+
+        self.animation = self.after_idle(animate)
 
     def _make_page(self):
         page = ctk.CTkFrame(self.viewport, fg_color=CARD, corner_radius=12)
@@ -717,7 +741,10 @@ class DesktopWidget(ctk.CTk):
         self.status.configure(text=tr(text), text_color=color)
 
     def _redraw(self):
-        if self.in_settings or self.animation:
+        if self.in_settings:
+            return
+        if self.animation:
+            self._pending_redraw = True
             return
         old, self.page = self.page, self._make_page()
         self.page.place(relx=0, rely=0.02, relwidth=1, relheight=0.96)
