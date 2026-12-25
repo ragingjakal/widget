@@ -1,0 +1,44 @@
+name: Выпустить Desktop Widget для Windows x64
+on:
+  push:
+    branches: [release/wpf-v1.1.0]
+    paths: ['.github/workflows/release-wpf.yml']
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: windows-latest
+    timeout-minutes: 12
+    env:
+      REVISION: 8db04b47707b31f2c8579c65d3d679ae373c2bc0
+      DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+    steps:
+      - name: Получить исходный код WPF
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ env.REVISION }}
+          persist-credentials: false
+      - name: Подготовить SDK .NET 10
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.405'
+      - name: Собрать архив по списку разрешённых файлов
+        shell: pwsh
+        run: |
+          '{"sdk":{"version":"10.0.405","rollForward":"disable"}}' | Set-Content global.json -Encoding utf8
+          ./Wpf/Pack.ps1
+      - name: Опубликовать ZIP в GitHub Releases
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $notes = @'
+          Включите новые вкладки в настройках по желанию. По умолчанию состав панели сохраняется.
+
+          - «Сеть» показывает скорость приёма и отдачи, пиковые значения и объём трафика за сеанс. Отдельно можно включить пинг шлюза и подсчёт запросов без ответа.
+          - «Напоминания» поддерживают местную дату и время, быстрые интервалы и перенос на 10 минут. Уведомления работают в трее и скрывают текст записи.
+          - Размер окна регулируется ЛКМ от 280 × 260 до рабочей области монитора. Перемещение за шапку с прилипанием к границе не запускает Windows Snap. Зона захвата и оформление сохранены.
+
+          Для обновления завершите виджет через меню в трее, распакуйте ZIP и запустите DesktopWidget.exe.
+          '@
+          gh release create wpf-v1.1.0 dist/DesktopWidget-WPF-win-x64.zip --target $env:REVISION --latest --title "Desktop Widget 1.1.0 — сеть, напоминания и свободное изменение размера" --notes $notes
