@@ -7,15 +7,25 @@ import socket
 import sys
 import threading
 import time
+import tkinter as tk
+import xml.etree.ElementTree as ET
+from datetime import date, timedelta
 
 import customtkinter as ctk
 import requests
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 
+try:  # без этих библиотек виджет работает, но без значка в трее
+    import pystray
+    from PIL import Image, ImageDraw
+except ImportError:
+    pystray = None
+
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 CONFIG_FILE = os.path.join(BASE_DIR, "widget_config.json")
 CACHE_FILE = os.path.join(BASE_DIR, "widget_cache.json")
+NOTES_FILE = os.path.join(BASE_DIR, "widget_notes.json")
 REFRESH_MS = 10 * 60 * 1000
 IS_WINDOWS = sys.platform == "win32"
 GAP = 0   # отступ от краёв экрана и панели задач
@@ -26,7 +36,7 @@ UP, DOWN, ERROR = "#5fd38d", "#ff7b72", "#ffb454"
 FONT = "Segoe UI"
 
 MIN_W, MIN_H, MAX_W, MAX_H = 280, 260, 450, 460
-TABS = {"currency": "Валюты", "weather": "Погода"}
+TABS = {"currency": "Валюты", "weather": "Погода", "notes": "Заметки"}
 CURRENCIES = ("USD", "EUR", "CNY", "GBP", "KZT")
 WEEKDAYS = ("Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс")
 
@@ -64,10 +74,28 @@ def fetch_currency(_config):
     rows = []
     for code in CURRENCIES:
         item = data["Valute"][code]
-        rows.append({"code": code, "nominal": item["Nominal"],
+        rows.append({"code": code, "id": item["ID"], "nominal": item["Nominal"],
                      "value": item["Value"],
                      "diff": item["Value"] - item["Previous"]})
     return {"rows": rows, "date": data["Date"][:10]}
+
+
+def fetch_history(currency_id):
+    """Курсы ЦБ за последние 30 дней: [(дата, значение), ...]."""
+    end = date.today() + timedelta(days=1)
+    start = end - timedelta(days=31)
+    with make_session() as session:
+        response = session.get(
+            "https://www.cbr.ru/scripts/XML_dynamic.asp", timeout=(4, 8),
+            params={"date_req1": start.strftime("%d/%m/%Y"),
+                    "date_req2": end.strftime("%d/%m/%Y"),
+                    "VAL_NM_RQ": currency_id})
+        response.raise_for_status()
+    points = [(r.get("Date"), float(r.findtext("Value").replace(",", ".")))
+              for r in ET.fromstring(response.content).findall("Record")]
+    if len(points) < 2:
+        raise ValueError("мало данных для графика")
+    return points
 
 
 def fetch_weather(config):
@@ -161,6 +189,9 @@ class DesktopWidget(ctk.CTk):
         self.page = None
         self.animation = None
         self.in_settings = False
+        self.chart = None
+        self.history = {}
+        self.tray = None
         if self.config_data.get("layout") != 3:  # разовый переход на низкий вид
             self.config_data.update(width=300, height=270, layout=3)
         self.win_w = self._clamp(self.config_data.get("width", 300), MIN_W, MAX_W)
@@ -178,8 +209,8 @@ class DesktopWidget(ctk.CTk):
         self.body = ctk.CTkFrame(self, fg_color="transparent")
         self.body.pack(fill="both", expand=True, padx=10, pady=(0, 8))
 
-        self.bind("<Left>", lambda e: self._arrow(-1))
-        self.bind("<Right>", lambda e: self._arrow(1))
+        self.bind("<Left>", lambda e: self._arrow(e, -1))
+        self.bind("<Right>", lambda e: self._arrow(e, 1))
         self.bind("<F5>", lambda e: self.refresh())
 
         if IS_WINDOWS:
@@ -192,6 +223,8 @@ class DesktopWidget(ctk.CTk):
 
         self.after(100, self._poll_results)
         self._auto_refresh()
+        if pystray:
+            self._start_tray()
 
     # --- окно ---
 
@@ -279,7 +312,31 @@ class DesktopWidget(ctk.CTk):
         if self.in_settings:
             self._restore_size()
         self._save_config()
+        if self.tray:
+            self.tray.stop()
         self.destroy()
+
+    def _hide(self):
+        if self.tray:
+            self.withdraw()
+        else:
+            self._close()
+
+    def _start_tray(self):
+        image = Image.new("RGBA", (64, 64))
+        draw = ImageDraw.Draw(image)
+        draw.rounded_rectangle((0, 0, 63, 63), 14, fill=CARD)
+        draw.line((10, 46, 24, 30, 36, 38, 54, 16), fill=ACCENT, width=7)
+
+        def send(command):
+            return lambda *_: self.results.put((command, None, None))
+
+        menu = pystray.Menu(
+            pystray.MenuItem("Показать / скрыть", send("toggle"), default=True),
+            pystray.MenuItem("Обновить", send("refresh")),
+            pystray.MenuItem("Выход", send("quit")))
+        self.tray = pystray.Icon("widget", image, "Виджет", menu)
+        threading.Thread(target=self.tray.run, daemon=True).start()
 
     def _icon_button(self, parent, text, command, hover=LINE):
         button = ctk.CTkButton(parent, text=text, command=command, width=28,
@@ -294,7 +351,7 @@ class DesktopWidget(ctk.CTk):
         bar.pack(fill="x", padx=6, pady=2)
         title = label(bar, "Виджет", 13, bold=True)
         title.pack(side="left", padx=6)
-        self._icon_button(bar, "✕", self._close, hover="#c42b1c")
+        self._icon_button(bar, "✕", self._hide, hover="#c42b1c")
         self._icon_button(bar, "⚙", self.show_settings)
         self._icon_button(bar, "↻", self.refresh)
         for widget in (bar, title):
@@ -336,10 +393,11 @@ class DesktopWidget(ctk.CTk):
     def _select_title(self, title):
         key = next(k for k, v in TABS.items() if v == title)
         if key != self.tab:
-            self._switch(key, 1 if key == "weather" else -1)
+            keys = list(TABS)
+            self._switch(key, 1 if keys.index(key) > keys.index(self.tab) else -1)
 
-    def _arrow(self, direction):
-        if self.in_settings:
+    def _arrow(self, event, direction):
+        if self.in_settings or event.widget.winfo_class() in ("Entry", "Text"):
             return
         keys = list(TABS)
         key = keys[(keys.index(self.tab) + direction) % len(keys)]
@@ -349,7 +407,8 @@ class DesktopWidget(ctk.CTk):
         if self.animation:
             self.tabs.set(TABS[self.tab])
             return
-        self.tab = key
+        self.tab, self.chart = key, None
+        self.focus_set()
         self.tabs.set(TABS[key])
         old, new = self.page, self._make_page()
         self._update_status()
@@ -370,7 +429,11 @@ class DesktopWidget(ctk.CTk):
     def _make_page(self):
         page = ctk.CTkFrame(self.viewport, fg_color=CARD, corner_radius=12)
         data = self.data.get(self.tab)
-        if not data:
+        if self.tab == "notes":
+            self._draw_notes(page)
+        elif self.tab == "currency" and self.chart:
+            self._draw_chart(page, self.chart)
+        elif not data:
             text = self.errors.get(self.tab, "Загрузка…")
             label(page, text, 12, MUTED, wraplength=220).pack(expand=True)
         elif self.tab == "currency":
@@ -395,6 +458,86 @@ class DesktopWidget(ctk.CTk):
                             ("▼", DOWN) if diff < 0 else ("•", MUTED))
             label(page, f"{arrow} {abs(diff):.2f}", 11, color, width=64,
                   anchor="e").grid(row=row, column=2, padx=(4, 12))
+            for cell in page.grid_slaves(row=row):
+                cell.configure(cursor="hand2")
+                cell.bind("<Button-1>",
+                          lambda e, code=item["code"]: self._open_chart(code))
+
+    def _open_chart(self, code):
+        self.chart = code
+        self._load_history(code)
+        self.after(0, self._redraw)
+
+    def _close_chart(self):
+        self.chart = None
+        self.after(0, self._redraw)
+
+    def _load_history(self, code):
+        rows = self.data.get("currency", {}).get("rows", [])
+        item = next((r for r in rows if r["code"] == code), {})
+        cached = self.history.get(code)
+        fresh = cached and time.time() - cached[0] < 3600
+        if item.get("id") and not fresh:
+            self.errors.pop("history:" + code, None)
+            self._run("history:" + code, lambda: fetch_history(item["id"]))
+
+    def _draw_chart(self, page, code):
+        head = ctk.CTkFrame(page, fg_color="transparent")
+        head.pack(fill="x", padx=6, pady=(4, 0))
+        ctk.CTkButton(head, text="‹ Назад", width=60, height=22, fg_color=LINE,
+                      command=self._close_chart).pack(side="left")
+        label(head, f"{code}, 30 дней", 12, bold=True).pack(side="right", padx=4)
+        cached = self.history.get(code)
+        if not cached:
+            text = self.errors.get("history:" + code, "Загрузка…")
+            label(page, text, 12, MUTED, wraplength=220).pack(expand=True)
+            return
+        points = cached[1]
+        canvas = tk.Canvas(page, bg=CARD, highlightthickness=0, height=1)
+        canvas.pack(fill="both", expand=True, padx=8, pady=(2, 6))
+
+        def draw(event):
+            canvas.delete("all")
+            scale = self._get_window_scaling()
+            w, h, pad = event.width, event.height, 4 * scale
+            top, bottom = 18 * scale, 32 * scale
+            values = [v for _, v in points]
+            low, high = min(values), max(values)
+            coords = []
+            for i, value in enumerate(values):
+                coords.append(pad + i * (w - 2 * pad) / (len(values) - 1))
+                coords.append(top + (high - value) / ((high - low) or 1)
+                              * (h - top - bottom))
+            canvas.create_line(*coords, fill=ACCENT, width=2 * scale)
+            font = (FONT, -int(11 * scale))
+
+            def text(x, y, value, anchor, color=MUTED):
+                canvas.create_text(x, y, text=value, anchor=anchor,
+                                   fill=color, font=font)
+
+            text(pad, 0, f"макс. {high:.2f} ₽", "nw")
+            text(w - pad, 0, f"сейчас {values[-1]:.2f} ₽", "ne", TEXT)
+            text(pad, h - 15 * scale, f"мин. {low:.2f} ₽", "sw")
+            text(pad, h, points[0][0][:5], "sw")
+            text(w - pad, h, points[-1][0][:5], "se")
+
+        canvas.bind("<Configure>", draw)
+
+    def _draw_notes(self, page):
+        box = ctk.CTkTextbox(page, fg_color=CARD, text_color=TEXT,
+                             font=(FONT, 13), wrap="word", height=1)
+        box.pack(fill="both", expand=True, padx=6, pady=6)
+        box.insert("1.0", read_json(NOTES_FILE).get("text", ""))
+        inner = box._textbox
+        inner.edit_modified(False)
+
+        def save(_event):
+            if inner.edit_modified():
+                write_json(NOTES_FILE, {"text": box.get("1.0", "end-1c")})
+                inner.edit_modified(False)
+
+        inner.bind("<<Modified>>", save)
+        inner.bind("<Button-1>", lambda e: inner.focus_force(), add="+")
 
     def _draw_weather(self, page, data):
         now = data["now"]
@@ -583,6 +726,27 @@ class DesktopWidget(ctk.CTk):
         while not self.results.empty():
             key, value, error = self.results.get()
             self.busy.discard(key)
+            if key == "quit":
+                self._close()
+                return
+            if key == "toggle":
+                if self.state() == "withdrawn":
+                    self._show()
+                else:
+                    self.withdraw()
+                continue
+            if key == "refresh":
+                self.refresh()
+                continue
+            if key.startswith("history:"):
+                code = key.split(":")[1]
+                if error:
+                    self.errors[key] = "Не удалось загрузить историю курса"
+                else:
+                    self.history[code] = (time.time(), value)
+                if self.tab == "currency" and self.chart == code:
+                    self._redraw()
+                continue
             if key == "show":
                 self._show()
                 continue
