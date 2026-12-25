@@ -59,7 +59,7 @@ internal sealed partial class MainWindow
         var handle = new WindowInteropHelper(this).Handle;
         source = HwndSource.FromHwnd(handle);
         source?.AddHook(WindowMessage);
-        Backdrop();
+        if (Pref.Theme == "glass") Theme(); else Backdrop();
         int rounded = 2;
         DwmSetWindowAttribute(handle, 33, ref rounded, sizeof(int));
         Pin();

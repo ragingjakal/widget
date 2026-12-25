@@ -50,7 +50,7 @@ internal sealed partial class MainWindow : Window
         });
         MinWidth = 280;
         MinHeight = 260;
-        FontFamily = new FontFamily("Segoe UI");
+        FontFamily = new FontFamily(new Uri("pack://application:,,,/"), "./Fonts/#Inter, Segoe UI");
         FontSize = 12;
         UseLayoutRounding = true;
         TextOptions.SetTextFormattingMode(this, TextFormattingMode.Display);
@@ -67,7 +67,19 @@ internal sealed partial class MainWindow : Window
         dock.Margin = new(0,6,0,0);
         shell.Children.Add(dock);
         Grid.SetRowSpan(snow,3);
+        snow.Margin = new(-9,-6,-9,-8);
         shell.Children.Add(snow);
+        PreviewMouseMove += (_, e) =>
+        {
+            if (Pref.Snow && e.LeftButton == MouseButtonState.Released)
+                snow.Sweep(e.GetPosition(snow));
+            else snow.Release();
+        };
+        MouseLeave += (_,_) => snow.Release();
+        PreviewMouseDown += (_,_) => snow.Release();
+        Grid.SetRowSpan(glassOutline,3);
+        glassOutline.Margin = new(-9,-6,-9,-8);
+        shell.Children.Add(glassOutline);
         Content = shell;
         Theme();
         SetupResize();
@@ -111,13 +123,16 @@ internal sealed partial class MainWindow : Window
         Topmost = Pref.Topmost;
     }
 
-    void SetupResize()
+    (int x, int y) Edge(Point p)
     {
         const double grip = 6;
-        (int x, int y) Edge(Point p) => (
-            p.X < grip ? -1 : p.X >= ActualWidth - grip ? 1 : 0,
-            p.Y < grip ? -1 : p.Y >= ActualHeight - grip ? 1 : 0);
+        if (p.Y < 0 || p.Y >= grip || p.X < 0 || p.X >= ActualWidth) return default;
+        if (p.X < grip) return (-1, -1);
+        return p.X >= ActualWidth - grip ? (1, -1) : default;
+    }
 
+    void SetupResize()
+    {
         (int x, int y) drag = default;
         Point origin = default;
         WindowRect bounds = default;
@@ -164,7 +179,6 @@ internal sealed partial class MainWindow : Window
             if (drag.x < 0) r.Left = Resize(r.Left, r.Right, -1, delta.X, area.Left, MinWidth, dpi.DpiScaleX);
             if (drag.x > 0) r.Right = Resize(r.Right, r.Left, 1, delta.X, area.Right, MinWidth, dpi.DpiScaleX);
             if (drag.y < 0) r.Top = Resize(r.Top, r.Bottom, -1, delta.Y, area.Top, MinHeight, dpi.DpiScaleY);
-            if (drag.y > 0) r.Bottom = Resize(r.Bottom, r.Top, 1, delta.Y, area.Bottom, MinHeight, dpi.DpiScaleY);
             Place(r);
             e.Handled = true;
         };
@@ -296,12 +310,21 @@ internal sealed partial class MainWindow : Window
         Set("Loss","#FFAAAA","#9F3030");
         Set("Warning","#F6BD81","#8E4B0A");
         Backdrop();
+        if (clearGlass)
+        {
+            var shadow = new System.Windows.Media.Effects.DropShadowEffect
+                { Color = Colors.Black, Opacity = .92, BlurRadius = 3, ShadowDepth = .7, Direction = 270 };
+            shadow.Freeze();
+            Application.Current.Resources["GlassText"] = shadow;
+        }
+        else Application.Current.Resources.Remove("GlassText");
         Foreground = B("Ink");
         panel.BorderThickness = new(1);
     }
 
     static TextBlock Text(string text, double size = 12, string color = "Ink", bool bold = false) => new()
     {
+        Effect = Application.Current.Resources["GlassText"] as System.Windows.Media.Effects.Effect,
         Text = text, Foreground = B(color), FontSize = size, FontWeight = bold ? FontWeights.SemiBold : FontWeights.Normal,
         VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis
     };
@@ -327,8 +350,14 @@ internal sealed partial class MainWindow : Window
         b.Height = 28;
         return b;
     }
-    static Border Card(UIElement content, string color = "Field", double padding = 6) =>
-        new() { Background = B(color), Child = content, CornerRadius = new(8), Padding = new(padding) };
+    Border Card(UIElement content, string color = "Field", double padding = 6)
+    {
+        return new Border
+        {
+            Background = Pref.Theme == "glass" && padding > 0 ? Brushes.Transparent : B(color),
+            Child = content, CornerRadius = new(8), Padding = new(padding)
+        };
+    }
     static ScrollViewer Scroll(UIElement content) => new()
     {
         Content = content, VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
@@ -397,7 +426,7 @@ internal sealed partial class MainWindow : Window
     void ResizeLayout()
     {
         if (settings || tabs.Count == 0) return;
-        bool wide = (ActualWidth - 20) / tabs.Count >= 98;
+        bool wide = (ActualWidth - 20) / tabs.Count >= 108;
         if (wide == captions && tabs.Values.First().Content is StackPanel) return;
         captions = wide;
         foreach (var (key,b) in tabs)

@@ -20,6 +20,7 @@ $files = [ordered]@{
     'DesktopWidget.exe' = Join-Path $publish 'DesktopWidget.exe'
     'CHANGES.txt' = Join-Path $PSScriptRoot 'CHANGES.txt'
     'START.txt' = Join-Path $PSScriptRoot 'START.txt'
+    'licenses/Inter-OFL.txt' = Join-Path $PSScriptRoot 'Fonts/OFL.txt'
     'licenses/dotnet.txt' = Join-Path $core 'LICENSE.TXT'
     'licenses/windowsdesktop.txt' = Join-Path $desktop 'LICENSE'
     'licenses/third-party-notices.txt' = Join-Path $core 'THIRD-PARTY-NOTICES.TXT'

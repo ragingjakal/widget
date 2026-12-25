@@ -10,6 +10,7 @@
     <OutputType>Exe</OutputType>
   </PropertyGroup>
   <ItemGroup>
+    <Resource Include="../Wpf/Fonts/*.ttf" Link="Fonts/%(Filename)%(Extension)" />
     <Compile Include="../Wpf/*.cs" />
     <Page Include="../Wpf/Styles.xaml" Link="Styles.xaml" />
   </ItemGroup>

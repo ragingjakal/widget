@@ -148,6 +148,38 @@ internal sealed partial class MainWindow
         foreach (var key in Palettes.Keys) { Pref.Theme = key; Theme(); }
         Pref.Theme = "dark";
         Theme();
+        Width = MinWidth;
+        Height = MinHeight;
+        Pref.Snow = true;
+        Theme();
+        SelectTab("timer");
+        await Task.Delay(420);
+        Assert(snow.ActualHeight == ActualHeight && !snow.IsHitTestVisible,"snow bounds");
+        var fonts = Fonts.GetFontFamilies(new Uri("pack://application:,,,/"), "./Fonts/");
+        Assert(fonts.Any(x => x.FamilyNames.Values.Contains("Inter")),"embedded Inter");
+        Assert(Edge(new(3,3)) == (-1,-1) && Edge(new(ActualWidth-3,3)) == (1,-1),"upper corners");
+        foreach (double x in new[] { 3, ActualWidth/2, ActualWidth-3 })
+            foreach (double y in new[] { 3, ActualHeight/2, ActualHeight-3 })
+                if (y != 3 || x == ActualWidth/2) Assert(Edge(new(x,y)) == default,"inactive edge");
+        Capture("winter-compact");
+        await Task.Delay(4800);
+        for (int i=0;i<34;i++)
+        {
+            snow.Sweep(new Point(18+i*5,ActualHeight-1));
+            await Task.Delay(22);
+        }
+        await Task.Delay(330);
+        Capture("winter-bank");
+        for (int i=0;i<14;i++)
+        {
+            snow.Sweep(new Point(264-i*4,ActualHeight-1));
+            await Task.Delay(22);
+        }
+        snow.Release();
+        await Task.Delay(260);
+        Capture("winter-reverse");
+        Pref.Snow = false;
+        Theme();
         Width = 690;
         Height = 530;
         await Dispatcher.Yield(DispatcherPriority.ContextIdle);

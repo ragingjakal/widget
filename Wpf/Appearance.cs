@@ -12,35 +12,101 @@ internal sealed partial class MainWindow
         ["light"] = ["#F3F3F3","#FFFFFF","#F4F4F4","#DEDEDE","#E4E4E4","#1D1D1D","#585858"],
         ["navy"] = ["#0C1422","#142236","#1E3049","#314766","#3C5270","#F3F7FF","#B5C9E0"],
         ["amoled"] = ["#000000","#080808","#151515","#2B2B2B","#333333","#FFFFFF","#B8B8B8"],
-        ["glass"] = ["#17212D","#A5233042","#B43A495E","#5CDBE9FF","#654F6682","#FFFFFF","#D4E1F2"]
+        ["glass"] = ["#171717","#00000000","#20000000","#63FFFFFF","#42FFFFFF","#FFFFFF","#FAFAFA"]
     };
     static Color Tint(string value) => (Color)ColorConverter.ConvertFromString(value);
-    static LinearGradientBrush Shine(string a,string b) => new(Tint(a),Tint(b),55);
-
     [StructLayout(LayoutKind.Sequential)]
     struct Margins { public int Left, Right, Top, Bottom; }
     [DllImport("dwmapi.dll")]
     static extern int DwmExtendFrameIntoClientArea(IntPtr hwnd,ref Margins margins);
 
+    [StructLayout(LayoutKind.Sequential)]
+    struct Accent { public int State, Flags; public uint Color; public int Animation; }
+    [StructLayout(LayoutKind.Sequential)]
+    struct CompositionData { public int Attribute; public IntPtr Data; public nuint Size; }
+    [DllImport("user32.dll", ExactSpelling = true)]
+    static extern bool SetWindowCompositionAttribute(IntPtr hwnd, ref CompositionData data);
+
+    bool accentActive, clearGlass;
+    bool AccentBlur(bool enable)
+    {
+        if (source == null || !OperatingSystem.IsWindowsVersionAtLeast(10,0,17134)) return false;
+        // WCA_ACCENT_POLICY. Нейтральная тонировка применяется только к подложке.
+        var accent = new Accent { State = enable ? 3 : 0, Color = 0 };
+        int size = Marshal.SizeOf<Accent>();
+        var memory = Marshal.AllocHGlobal(size);
+        try
+        {
+            Marshal.StructureToPtr(accent,memory,false);
+            var data = new CompositionData { Attribute = 19, Data = memory, Size = (nuint)size };
+            return SetWindowCompositionAttribute(source.Handle,ref data);
+        }
+        catch (EntryPointNotFoundException) { return false; }
+        finally { Marshal.FreeHGlobal(memory); }
+    }
+
+    static bool TransparentEffects()
+    {
+        if (SystemParameters.HighContrast) return false;
+        try
+        {
+            return Microsoft.Win32.Registry.GetValue(
+                @"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize",
+                "EnableTransparency",1) is not 0;
+        }
+        catch (Exception) { return false; }
+    }
+
+    readonly Border glassOutline = new()
+    {
+        IsHitTestVisible = false, CornerRadius = new(8), BorderThickness = new(1),
+        Visibility = Visibility.Collapsed
+    };
+
     void Backdrop()
     {
         bool glass = Pref.Theme == "glass";
-        bool blurred = false;
-        if (source != null && OperatingSystem.IsWindowsVersionAtLeast(10,0,22621))
+        bool supported = source != null && OperatingSystem.IsWindowsVersionAtLeast(10,0,22621);
+        if (accentActive) { AccentBlur(false); accentActive = false; }
+        clearGlass = false;
+        if (source != null)
         {
-            int material = glass ? 3 : 1;
-            int night = Pref.Theme == "light" ? 0 : 1;
-            DwmSetWindowAttribute(source.Handle,20,ref night,4);
-            var margins = new Margins { Left = glass ? -1 : 0 };
-            int result = DwmSetWindowAttribute(source.Handle,38,ref material,4);
-            blurred = DwmExtendFrameIntoClientArea(source.Handle,ref margins) == 0 && result == 0 && glass;
+            bool enabled = glass && TransparentEffects();
+            if (supported)
+            {
+                int none = 1, night = Pref.Theme == "light" ? 0 : 1;
+                DwmSetWindowAttribute(source.Handle,20,ref night,4);
+                DwmSetWindowAttribute(source.Handle,38,ref none,4);
+            }
+            if (enabled) clearGlass = accentActive = AccentBlur(true);
+            if (enabled && !clearGlass && supported)
+            {
+                int acrylic = 3;
+                clearGlass = DwmSetWindowAttribute(source.Handle,38,ref acrylic,4) == 0;
+            }
+            if (supported || glass)
+            {
+                var margins = new Margins { Left = clearGlass ? -1 : 0 };
+                DwmExtendFrameIntoClientArea(source.Handle,ref margins);
+            }
             if (source.CompositionTarget != null)
-                source.CompositionTarget.BackgroundColor = blurred ? Colors.Transparent : Tint(Palettes[Pref.Theme][0]);
+                source.CompositionTarget.BackgroundColor = clearGlass ? Colors.Transparent : Tint(Palettes[Pref.Theme][0]);
         }
-        Background = !glass ? B("Back") : blurred ? Shine("#B52C3948","#D5101724") : Shine("#39485B","#101724");
-        panel.Background = glass ? Shine("#B54C5D73","#BA162232") : B("Card");
-        panel.BorderBrush = glass ? Shine("#ACFFFFFF","#224D7695") : B("Line");
-        snow.Light = Pref.Theme == "light";
+        if (glass && !clearGlass)
+        {
+            // Светлая матовая подложка для систем без размытия.
+            string[] keys = ["Back","Card","Field","Line","Hover","Ink","Muted","Gain","Loss","Warning"];
+            string[] colors = ["#F5F5F5","#00000000","#40FFFFFF","#70FFFFFF","#BFFFFFFF","#151515","#323232","#145335","#912B2B","#804000"];
+            for (int i=0;i<keys.Length;i++) Application.Current.Resources[keys[i]] = new SolidColorBrush(Tint(colors[i]));
+        }
+        // Одна равномерная подложка на всё окно. Контур не участвует в компоновке.
+        Background = glass ? new SolidColorBrush(Tint(clearGlass ? "#63000000" : "#E8E8E8")) : B("Back");
+        Foreground = B("Ink");
+        panel.Background = glass ? Brushes.Transparent : B("Card");
+        panel.BorderBrush = glass ? Brushes.Transparent : B("Line");
+        glassOutline.Visibility = glass ? Visibility.Visible : Visibility.Collapsed;
+        glassOutline.BorderBrush = new SolidColorBrush(Tint(clearGlass ? "#35FFFFFF" : "#18000000"));
+        snow.Light = Pref.Theme == "light" || (glass && !clearGlass);
         snow.Enabled = Pref.Snow;
     }
 
@@ -101,40 +167,4 @@ internal sealed partial class MainWindow
     }
 
     readonly SnowLayer snow = new();
-    sealed class SnowLayer : FrameworkElement
-    {
-        readonly DispatcherTimer timer = new(DispatcherPriority.Background) { Interval = TimeSpan.FromMilliseconds(50) };
-        readonly System.Diagnostics.Stopwatch time = new();
-        bool enabled;
-        public bool Light;
-        public bool Enabled { set { enabled = value; Update(); } }
-        public SnowLayer()
-        {
-            ClipToBounds = true;
-            IsHitTestVisible = false;
-            IsVisibleChanged += (_,_) => Update();
-            timer.Tick += (_,_) => InvalidateVisual();
-        }
-        void Update()
-        {
-            if (enabled && IsVisible && SystemParameters.ClientAreaAnimation) { time.Start(); timer.Start(); }
-            else { timer.Stop(); time.Stop(); }
-            InvalidateVisual();
-        }
-        protected override void OnRender(DrawingContext dc)
-        {
-            if (!timer.IsEnabled) return;
-            double seconds = time.Elapsed.TotalSeconds;
-            int count = Math.Clamp((int)(ActualWidth * ActualHeight / 8200),10,44);
-            dc.PushOpacity(.42);
-            for (int i=0;i<count;i++)
-            {
-                double x = (i*.618034 % 1)*ActualWidth + Math.Sin(i + seconds*.65)*8;
-                double y = ((i*.38197 % 1)*ActualHeight + seconds*(12+i%13)) % (ActualHeight+6) - 3;
-                double radius = .75 + (i%4)*.35;
-                dc.DrawEllipse(Light ? Brushes.SlateGray : Brushes.White,null,new Point(x,y),radius,radius);
-            }
-            dc.Pop();
-        }
-    }
 }
