@@ -1,0 +1,26 @@
+name: Выпустить резервную версию Desktop Widget на Python
+on:
+  push:
+    branches: [release/python-v1.0.0]
+    paths: ['.github/workflows/release-python.yml', 'release/DesktopWidget.zip']
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Проверить архив и опубликовать его для исходного коммита main
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          revision=7c3cd27e9e1ddb8f73e1282fdb3f0e1a78f25554
+          gh api "repos/$GH_REPO/contents/release/DesktopWidget.zip?ref=$GITHUB_SHA" -H 'Accept: application/vnd.github.raw+json' > DesktopWidget.zip
+          echo '0c11f194e2878414da27440e636144144a5594b9ae7960f9f7e40fa84452ee24  DesktopWidget.zip' | sha256sum --check
+          unzip -t DesktopWidget.zip
+          test "$(gh api "repos/$GH_REPO/commits/main" --jq .sha)" = "$revision"
+          gh release create python-v1.0.0 DesktopWidget.zip --target "$revision" --latest=false \
+            --title "Desktop Widget для Windows — резервная версия на Python" \
+            --notes "Рабочая версия из main с семью вкладками, компактным выбором валют и таймером с полями часов, минут и секунд. В архиве DesktopWidget.zip есть инструкция и список зависимостей. Настройки, заметки и задачи пользователей не включены."
