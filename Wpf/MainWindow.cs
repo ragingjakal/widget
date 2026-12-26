@@ -266,7 +266,7 @@ internal sealed partial class MainWindow : Window
     {
         saveTimer.Stop();
         try { store.Save(profile); failedSave = false; return true; }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException or System.Text.Json.JsonException)
         {
             if (!failedSave)
                 MessageBox.Show(T("Не удалось записать профиль. Проверьте доступ к папке.",

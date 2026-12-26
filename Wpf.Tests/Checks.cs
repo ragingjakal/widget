@@ -80,6 +80,7 @@ internal static class Checks
                 Console.WriteLine($"PASS {checks}");
                 return 0;
             }
+            if(args.Contains("--migration")) { ProfileChecks.Run(folder.FullName); Console.WriteLine($"PASS {checks}"); return 0; }
             var store = Fixture(folder.FullName);
             var app = new Application();
             app.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri("/DesktopWidget;component/Styles.xaml", UriKind.Relative) });

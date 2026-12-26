@@ -41,10 +41,11 @@ internal sealed class Cache
     }
 }
 
-internal sealed class Preferences
+internal sealed partial class Preferences
 {
     public static readonly string[] StandardTabs = ["currency","crypto","weather","notes","tasks","system","timer"];
     public static readonly string[] Tabs = [..StandardTabs, "network", "reminders", "clipboard", "split", "dota"];
+    public bool CityPromptSeen { get; set; }
     public bool ClipPaused { get; set; }
     public bool TaskTools { get; set; }
     public bool HideClips { get; set; } = true;
@@ -69,7 +70,7 @@ internal sealed class Preferences
     public double Height { get; set; } = 344;
     public double? X { get; set; }
     public double? Y { get; set; }
-    public Preferences Copy() => (Preferences)MemberwiseClone();
+    public Preferences Copy() => JsonSerializer.Deserialize<Preferences>(JsonSerializer.SerializeToUtf8Bytes(this, Storage.Options), Storage.Options)!;
 
     public void Normalize()
     {
@@ -100,51 +101,25 @@ internal sealed class Profile
     public Profile Copy() => new() { Settings = Settings.Copy(), Notes = Notes, Tasks = [..Tasks], Reminders = [..Reminders] };
 }
 
-internal sealed class Storage(string folder)
+internal sealed partial class Storage(string folder)
 {
     internal static readonly JsonSerializerOptions Options = new()
     {
         PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower,
-        DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull
+        AllowDuplicateProperties = false, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull
     };
     public string Folder => folder;
     public string StatePath => Path.Combine(folder, "profile.json");
     string CachePath => Path.Combine(folder, "cache.json");
-    public Profile Load()
-    {
-        if (!File.Exists(StatePath)) return new();
-        var profile = JsonSerializer.Deserialize<Profile>(File.ReadAllBytes(StatePath), Options)
-                      ?? throw new InvalidDataException();
-        if (profile.Settings == null || profile.Tasks?.Any(t => t?.Text == null) == true) throw new InvalidDataException();
-        profile.Settings.Normalize();
-        if (profile.Reminders == null || profile.Reminders.Any(r => r?.Text == null) || profile.Tasks is null || profile.Notes is null) throw new InvalidDataException();
-        return profile;
-    }
-
     public Cache LoadCache()
     {
         try { return JsonSerializer.Deserialize<Cache>(File.ReadAllBytes(CachePath), Options)?.Validate() ?? new(); }
         catch (Exception ex) when (ex is IOException or JsonException or UnauthorizedAccessException) { return new(); }
     }
 
-    public void Save(Profile data) => Write(StatePath, data);
-    public void SaveCache(Cache data) => Write(CachePath, data);
-    public void Backup()
-    {
-        if (File.Exists(StatePath))
-            File.Copy(StatePath, Path.Combine(folder, $"profile-before-import-{DateTime.UtcNow:yyyyMMdd-HHmmssfff}.json"));
-    }
-
-    void Write<T>(string target, T data)
-    {
-        Directory.CreateDirectory(folder);
-        var tmp = target + ".tmp";
-        File.WriteAllBytes(tmp, JsonSerializer.SerializeToUtf8Bytes(data, Options));
-        if (File.Exists(target)) File.Replace(tmp, target, target == StatePath ? target + ".bak" : null);
-        else File.Move(tmp, target);
-    }
+    public void SaveCache(Cache data) => Atomic(CachePath, JsonSerializer.SerializeToUtf8Bytes(data, Options));
+    public void Backup() => File.Copy(StatePath, Path.Combine(Folder, $"profile-before-import-{Guid.NewGuid():N}.json"));
 }
-
 internal static class Legacy
 {
     static readonly string[] Names = ["widget_config.json","widget_notes.json","widget_tasks.json","widget_cache.json"];
