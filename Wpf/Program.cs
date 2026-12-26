@@ -69,6 +69,7 @@ internal sealed partial class MainWindow
             tray = new Forms.NotifyIcon { Icon = icon ?? System.Drawing.SystemIcons.Application,
                 Text = "Desktop Widget", Visible = true };
             tray.MouseClick += (_, e) => { if (e.Button == Forms.MouseButtons.Left) Toggle(); };
+            BindShortcut(Pref.ViewShortcut,()=>true,ViewWarning);
             TrayMenu();
         }
         catch (Exception)
@@ -88,6 +89,19 @@ internal sealed partial class MainWindow
 
     IntPtr WindowMessage(IntPtr hwnd, int message, IntPtr wp, IntPtr lp, ref bool handled)
     {
+        // HwndTarget otherwise strips WS_EX_LAYERED from non-transparent WPF windows.
+        if (changingViewStyle && message==0x007C && wp==ExStyle)
+        {
+            handled=true;
+            return 0;
+        }
+        if (message==0x0312 && hotkeyId!=0 && wp==hotkeyId) // WM_HOTKEY
+        {
+            handled = true;
+            SetViewOnly(!viewOnly);
+        }
+        if (viewOnly && message==0x0021) { handled=true; return 3; } // MA_NOACTIVATE
+        if (viewOnly && message==0x0084) { handled=true; return -1; } // HTTRANSPARENT
         if (message == 0x031D && listening) // WM_CLIPBOARDUPDATE
         {
             uint sequence = GetClipboardSequenceNumber();
@@ -166,9 +180,13 @@ internal sealed partial class MainWindow
     {
         if (tray == null) return;
         var menu = new Forms.ContextMenuStrip();
+        viewItem = new Forms.ToolStripMenuItem(T("Только просмотр","View only") +
+            (registeredKey.Length==0 ? "" : "   "+registeredKey)) { Checked=viewOnly };
+        viewItem.Click += (_,_) => { if (!IsVisible) Reveal(); SetViewOnly(!viewOnly); };
+        menu.Items.Add(viewItem);
         menu.Items.Add(T("Показать / скрыть", "Show / hide"), null, (_, _) => Toggle());
         menu.Items.Add(T("Обновить", "Refresh"), null, (_, _) => Refresh());
-        menu.Items.Add(T("Настройки", "Settings"), null, (_, _) => { Reveal(); OpenSettings(); });
+        menu.Items.Add(T("Настройки", "Settings"), null, (_, _) => { SetViewOnly(false); Reveal(); OpenSettings(); });
         menu.Items.Add(T("Выход", "Quit"), null, (_, _) => { exiting = true; Close(); });
         tray.ContextMenuStrip?.Dispose();
         tray.ContextMenuStrip = menu;
@@ -176,6 +194,7 @@ internal sealed partial class MainWindow
 
     public void Reveal()
     {
+        if (viewOnly) return;
         Show();
         WindowState = WindowState.Normal;
         Pin();
@@ -184,6 +203,7 @@ internal sealed partial class MainWindow
     }
     void Toggle()
     {
+        if (viewOnly) { SetViewOnly(false); return; }
         if (!IsVisible || WindowState == WindowState.Minimized) Reveal();
         else if (tray == null) Close();
         else { SavePosition(); Hide(); }
@@ -194,6 +214,7 @@ internal sealed partial class MainWindow
         if (!exiting && tray != null && !shuttingDown)
         {
             e.Cancel = true;
+            if (viewOnly) return;
             SavePosition();
             Hide();
         }
@@ -203,6 +224,7 @@ internal sealed partial class MainWindow
     protected override void OnClosed(EventArgs e)
     {
         shuttingDown = true;
+        if (hotkeyId!=0 && source!=null) UnregisterHotKey(source.Handle,hotkeyId);
         Listen();
         snow.Enabled = false;
         shutdown.Cancel();

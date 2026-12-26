@@ -44,7 +44,7 @@ internal sealed class Cache
 internal sealed class Preferences
 {
     public static readonly string[] StandardTabs = ["currency","crypto","weather","notes","tasks","system","timer"];
-    public static readonly string[] Tabs = [..StandardTabs, "network", "reminders", "clipboard", "split"];
+    public static readonly string[] Tabs = [..StandardTabs, "network", "reminders", "clipboard", "split", "dota"];
     public bool ClipPaused { get; set; }
     public bool TaskTools { get; set; }
     public bool HideClips { get; set; } = true;
@@ -60,6 +60,7 @@ internal sealed class Preferences
     public string Lang { get; set; } = "ru";
     public string Theme { get; set; } = "dark";
     public bool Topmost { get; set; }
+    public string ViewShortcut { get; set; } = "";
     public string City { get; set; } = "";
     public double? Lat { get; set; }
     public double? Lon { get; set; }
@@ -72,6 +73,7 @@ internal sealed class Preferences
 
     public void Normalize()
     {
+        ViewShortcut ??= "";
         if (Modules == null || Currencies == null || MetricsShown == null || City == null ||
             Currencies.Any(string.IsNullOrWhiteSpace)) throw new InvalidDataException();
         Lang = Lang == "en" ? "en" : "ru";

@@ -86,6 +86,7 @@ internal sealed partial class MainWindow : Window
         SetupHeaderDrag();
         reminderTimer.Tick += (_, _) => CheckReminders();
         PreviewKeyDown += Hotkey;
+        PreviewGotKeyboardFocus += (_,e) => { if (viewOnly) e.Handled = true; };
         SizeChanged += (_, _) => ResizeLayout();
         saveTimer.Tick += (_, _) => Save();
         clockTimer.Tick += (_, _) => Tick();
@@ -240,6 +241,7 @@ internal sealed partial class MainWindow : Window
 
     void Hotkey(object sender, KeyEventArgs e)
     {
+        if (viewOnly) { e.Handled=true; return; }
         if (e.Key == Key.F5) { Refresh(); e.Handled = true; return; }
         if (e.Key == Key.Escape)
         {
@@ -282,6 +284,7 @@ internal sealed partial class MainWindow : Window
         "tasks" => T("Задачи","Tasks"), "system" => T("Система","System"),
         "split" => T("Расчёты","Split bill"),
         "clipboard" => T("Буфер обмена","Clipboard"),
+        "dota" => "Dota 2",
         "network" => T("Сеть","Network"), "reminders" => T("Напоминания","Reminders"),
         "timer" => T("Таймер","Timer"), "cpu" => T("Процессор","CPU"),
         "gpu" => T("Видеокарта","GPU"), "ram" => T("Память","Memory"),
@@ -292,6 +295,7 @@ internal sealed partial class MainWindow : Window
     {
         "currency" => "\uE9D2", "crypto" => "\uE8C7", "weather" => "\uE706",
         "notes" => "\uE70B", "tasks" => "\uE9D5", "system" => "\uE9D9",
+        "dota" => "\uE7FC",
         "split" => "\uE8EF", "clipboard" => "\uE77F", "network" => "\uE839", "reminders" => "\uE7ED", "timer" => "\uE916", _ => "\uE713"
     };
 
@@ -484,6 +488,7 @@ internal sealed partial class MainWindow : Window
             "weather" => WeatherView(), "notes" => NotesView(),
             "split" => QuickMathView(),
             "clipboard" => ClipboardView(),
+            "dota" => DotaView(),
             "network" => NetworkView(), "reminders" => RemindersView(),
             "tasks" => TasksView(), "system" => SystemView(), _ => TimerView()
         };
