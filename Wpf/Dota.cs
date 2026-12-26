@@ -120,8 +120,8 @@ internal sealed partial class MainWindow
             var group=new StackPanel();
             group.Children.Add(Text(title,11,"Muted",true));
             group.Children.Add(content);
-            var card=Card(group);
-            card.Margin=new(0,2,2,2);
+            var card=Card(group,"Field",3);
+            card.Margin=new(0,1,2,1);
             body.Children.Add(card);
         }
         void ListHeroes()
@@ -190,11 +190,14 @@ internal sealed partial class MainWindow
             var guide=data.Current.Heroes[name];
             var mine=data.Mine.Heroes.GetValueOrDefault(name);
             bool own=showMine&&mine!=null;
-            Header(name,T("‹ Герои","‹ Heroes"),ListHeroes);
-            var menu=new WrapPanel();
-            if(mine!=null) menu.Children.Add(Chip(own?T("Рекомендация","Guide"):T("Моя сборка","My build"),()=>{showMine=!own;Detail();}));
-            menu.Children.Add(Chip(mine==null?T("Моя сборка","My build"):T("Редактировать","Edit"),
-                ()=>EditBuild(data,root,name,()=>{showMine=true;Detail();}),true));
+            var menu=Columns(-1,0,0,0);
+            var title=Text(name,12,bold:true);
+            title.TextWrapping=TextWrapping.Wrap;
+            Add(menu,title,0);
+            if(mine!=null) Add(menu,Tool("\uE8AB",own?"Рекомендация":"Моя сборка",()=>{showMine=!own;Detail();}),1);
+            void Edit()=>EditBuild(data,root,name,()=>{showMine=true;Detail();});
+            Add(menu,mine==null?Chip(T("Моя сборка","My build"),Edit,true):Tool("\uE70F","Редактировать",Edit),2);
+            Add(menu,Chip(T("‹ Герои","‹ Heroes"),ListHeroes),3);
             Dock(root,menu,Side.Top);
             root.Children.Add(scroller);
             if(own)
@@ -202,13 +205,12 @@ internal sealed partial class MainWindow
                 Section(T("Личный порядок","My order"),PickList(mine!,true));
                 return;
             }
-            body.Children.Add(Paragraph(guide.Title+"  ·  "+guide.Patch+"  ·  "+guide.Date,"Gain",12));
-            body.Children.Add(Paragraph(T("Рекомендация · ручное обновление","Suggested · manual updates"),"Muted",11));
+            body.Children.Add(Paragraph("Совет · "+guide.Title+" · "+guide.Patch+" · "+guide.Date,"Gain",11));
             var picks=guide.Picks();
             var items=picks.Where(p=>p.Type=="items").Select((p,i)=>p with {
                 Note=(i+1)+" · "+data.Catalog["items"][p.Name].Hint }).ToList();
-            if(items.Count>0) Section("Предметы · ядро по порядку",PickList(items.Take(3),false));
-            if(items.Count>3) Section("Замены по ситуации · выберите нужные",PickList(items.Skip(3),false));
+            if(items.Count>0) Section("Ядро →",PickList(items.Take(3),false));
+            if(items.Count>3) Section("Замены · нажмите для пояснения",PickList(items.Skip(3),false));
             foreach(var t in new[]{"souvenirs","relics","augments"})
             {
                 var filtered=picks.Where(p=>p.Type==t).ToList();
@@ -224,11 +226,37 @@ internal sealed partial class MainWindow
             body.Children.Add(Chip(T("Источники","Sources"),()=>refs.Visibility=refs.IsVisible?Visibility.Collapsed:Visibility.Visible));
             body.Children.Add(refs);
         }
-        StackPanel PickList(IEnumerable<Pick> list,bool category)
+        FrameworkElement PickList(IEnumerable<Pick> list,bool category)
         {
-            var stack=new StackPanel();
-            foreach(var pick in list) stack.Children.Add(PickLine(data,pick,category));
-            return stack;
+            var grid=new System.Windows.Controls.Primitives.UniformGrid { Columns=2 };
+            grid.SizeChanged+=(_,_)=>{
+                int columns=Math.Clamp((int)(grid.ActualWidth/142),grid.ActualWidth<205?1:2,4);
+                grid.Columns=Math.Max(1,Math.Min(grid.Children.Count,columns));
+            };
+            foreach(var pick in list)
+            {
+                var cell=Columns(32,-1);
+                Add(cell,Art(data,pick),0);
+                var label=Text(pick.Name,11.5);
+                label.TextWrapping=TextWrapping.Wrap;
+                Add(cell,label,1);
+                var tile=new StackPanel();
+                string detail=(category?Category(pick.Type)+" ":"")+pick.Note;
+                if(string.IsNullOrEmpty(detail)) tile.Children.Add(cell);
+                else
+                {
+                    var hint=Paragraph(detail,"Muted",11);
+                    hint.Visibility=category?Visibility.Visible:Visibility.Collapsed;
+                    var b=ActionButton(cell,()=>hint.Visibility=hint.IsVisible?Visibility.Collapsed:Visibility.Visible,detail);
+                    b.Padding=new(1);
+                    b.HorizontalContentAlignment=HorizontalAlignment.Stretch;
+                    tile.Children.Add(b);
+                    tile.Children.Add(hint);
+                }
+                tile.Margin=new(0,1,3,1);
+                grid.Children.Add(tile);
+            }
+            return grid;
         }
         void DataPage()
         {

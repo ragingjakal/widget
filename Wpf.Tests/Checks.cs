@@ -164,6 +164,25 @@ internal sealed partial class MainWindow
         ClickUI(card);
         UpdateLayout();
         Assert(All<TextBlock>(current!).Any(t=>t.Text=="Spread Shooter"),"native guide");
+        var savedGuide=midway!.Current.Heroes["Snapfire"];
+        foreach(var width in new[]{280,354,640})
+        foreach(var count in new[]{6,8,9})
+        {
+            Width=width;
+            midway.Current.Heroes["Snapfire"]=savedGuide with {Items=savedGuide.Items.Append("Wind Waker").Take(count).ToArray()};
+            ShowPage();
+            await Dispatcher.Yield(DispatcherPriority.ContextIdle);
+            UpdateLayout();
+            var edit=FindUI("Моя сборка");
+            var view=All<ScrollViewer>(current!).First();
+            Assert(edit.TranslatePoint(new Point(0,edit.ActualHeight),current!).Y<=view.TranslatePoint(new Point(),current!).Y+1,
+                "header outside scroll");
+            Assert(All<System.Windows.Controls.Primitives.UniformGrid>(current!).Take(2).Sum(g=>g.Children.Count)==count,"grid count");
+        }
+        midway.Current.Heroes["Snapfire"]=savedGuide;
+        Width=354;
+        ShowPage();
+        UpdateLayout();
         ClickUI(FindUI("Моя сборка"));
         UpdateLayout();
         var editor=All<TextBox>(current!).Single();
@@ -181,6 +200,7 @@ internal sealed partial class MainWindow
         ClickUI(FindUI("‹ Герои"));
         UpdateLayout();
         search=All<TextBox>(current!).Single();
+        await Task.Delay(600); // Let pending WM_SIZE and WPF rendering settle before toggling styles.
         var hwnd = new System.Windows.Interop.WindowInteropHelper(this).Handle;
         var initial = GetStyle(hwnd,ExStyle);
         source = System.Windows.Interop.HwndSource.FromHwnd(hwnd);
