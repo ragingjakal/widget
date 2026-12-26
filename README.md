@@ -1,5 +1,18 @@
-# Desktop Widget — original Python prototype
+# Desktop Widget — первый прототип на Python
 
-Historical archive `0.1.0-alpha.1`. The first prototype of Desktop Widget, restored from the owner's original three supplied pieces and preserved without feature modifications. It predates the later Python 1.0.0 and C# / WPF versions. This is a source-only archival prerelease, not an update channel or a supported/signed installer.
+**Историческая альфа-версия `0.1.0-alpha.1`.** Именно с этого небольшого виджета началась история проекта Desktop Widget. Первоначальный исходный код восстановлен из трёх фрагментов владельца и сохранён без изменения функциональности. В первой версии были курсы валют, погода, настройки города и размеров окна, а также анимированное переключение экранов. Она предшествует поздней версии Python 1.0.0 и переходу на C# / WPF.
 
-Windows, Python 3, dependencies `customtkinter` and `requests`. To try the prototype in a separate directory: `python -m pip install customtkinter requests`, then `pythonw DesktopWidget.pyw`. The script saves settings in `widget_config.json` beside itself and accesses public exchange-rate, weather and geocoding endpoints. Syntax checked only; runtime and historical third-party API availability have not been verified. Do not replace a current Widget installation with this archive. No private settings or keys are included.
+## Как запустить
+
+Понадобятся Windows, Python 3 и библиотеки `customtkinter` и `requests`. Запускайте прототип в отдельной папке:
+
+```powershell
+python -m pip install customtkinter requests
+pythonw DesktopWidget.pyw
+```
+
+Настройки сохраняются в файле `widget_config.json` рядом со скриптом. Для курсов валют, погоды и поиска города используются публичные интернет-сервисы.
+
+## Статус
+
+Это архивный предварительный выпуск исходного кода, не актуальная версия и не канал автообновления. Синтаксис Python проверен, но запуск приложения и доступность исторических API не проверялись. Не заменяйте этим архивом текущую установленную версию Desktop Widget. Личные настройки и ключи не включены.
