@@ -102,7 +102,6 @@ internal static class Checks
                     else if (args.Contains("--lifecycle")) await window.CheckLifecycle();
                     else if (args.Contains("--game")) await window.CheckGame();
                     else if (args.Contains("--tasks")) window.CheckTasks();
-                    else if (args.Contains("--split")) window.CheckSplit();
                     else if (args.Contains("--smoke")) await window.Smoke();
                     else await window.Verify(args.Contains("--screens"),args.Contains("--windows"));
                     if (args.Contains("--network")) await Live();
@@ -273,19 +272,6 @@ internal sealed partial class MainWindow
         var undo = All<Button>(current!).First(b => b.Content as string == "Вернуть");
         undo.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         Assert(store.Load().Tasks[1] == new Todo("same",false),"undo at original index");
-    }
-
-    internal void CheckSplit()
-    {
-        Assert(Split(["120,00","10","3"],true) == (12m,108m,36m),"discount");
-        Assert(Split(["120.00","10","3"],false) == (12m,132m,44m),"tip");
-        Assert(Split(["1","101","2"],true) == null && Split(["100","10","0"],false) == null,"bounds");
-        Pref.Modules = ["split"];
-        active = "split";
-        RenderShell();
-        ShowPage();
-        UpdateLayout();
-        Assert(All<TextBox>(current!).Count() == 3,"fields");
     }
 
     internal async Task Smoke()

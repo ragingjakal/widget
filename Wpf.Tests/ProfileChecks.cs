@@ -14,6 +14,18 @@ internal static class ProfileChecks
             catch(Exception e) when (e is IOException or InvalidDataException or JsonException)
             { Assert(true,"rejected"); }
         }
+        var removed = new Storage(Directory.CreateDirectory(Path.Combine(root,"legacy")).FullName);
+        File.WriteAllText(removed.StatePath,"""{"settings":{"modules":["split"],"snow":true,"theme":"navy"},"notes":"safe"}""");
+        var migrated = removed.Load();
+        Assert(migrated.Settings.Modules.SequenceEqual(["currency"]) && !migrated.Settings.Snow,"obsolete only");
+        migrated.Settings.Snow = true;
+        migrated.Settings.Modules = ["split","notes","tasks","split"];
+        migrated.Settings.Normalize();
+        Assert(migrated.Settings.Copy().Snow,"session effects survive draft");
+        removed.Save(migrated);
+        var reopened = new Storage(removed.Folder).Load();
+        Assert(!reopened.Settings.Snow && reopened.Settings.Theme=="navy","clean start preserves theme");
+        Assert(reopened.Settings.Modules.SequenceEqual(["notes","tasks"]) && reopened.Notes=="safe","remove only old tab");
         var s = new Storage(root);
         Assert(s.FirstRun,"first run");
         const string old = """{"settings":{"modules":["tasks","notes"],"city":"Тест"},"notes":"original"}""";

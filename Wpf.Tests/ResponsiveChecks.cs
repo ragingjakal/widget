@@ -8,7 +8,7 @@ internal sealed partial class MainWindow
 {
     internal async Task CheckResponsive()
     {
-        Pref.Modules = [..Preferences.Tabs, "extra1","extra2","extra3"];
+        Pref.Modules = [..Preferences.Tabs, "extra0", "extra1","extra2","extra3"];
         Pref.Lat = 55;
         Pref.Lon = 37;
         cache.Weather = new(DateTimeOffset.Now,new("Санкт-Петербург · Saint Petersburg",2,-12,-16,4,70,754,
@@ -26,7 +26,7 @@ internal sealed partial class MainWindow
             Pref.Lang = w%3 == 0 ? "en" : "ru";
             RenderShell();
             await Layout();
-            Assert(tabs.Count==15 && tabs.Values.All(b=>b.ActualWidth>=33),"minimum tab targets");
+            Assert(tabs.Count==Pref.Modules.Length && tabs.Values.All(b=>b.ActualWidth>=33),"minimum tab targets");
             if (w==280)
             {
                 Assert(tabStrip.ScrollableWidth > 200 && scrollRight!.IsVisible,"narrow overflow");
@@ -34,7 +34,7 @@ internal sealed partial class MainWindow
                 await Layout();
                 Assert(tabStrip.HorizontalOffset>0,"last tab reachable");
             }
-            foreach (var key in new[] {"weather","currency","crypto","timer","tasks","notes","split","reminders"})
+            foreach (var key in new[] {"weather","currency","crypto","timer","tasks","notes","clipboard","reminders"})
             {
                 active = key;
                 ShowPage();

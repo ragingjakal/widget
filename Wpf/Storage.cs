@@ -44,12 +44,12 @@ internal sealed class Cache
 internal sealed partial class Preferences
 {
     public static readonly string[] StandardTabs = ["currency","crypto","weather","notes","tasks","system","timer"];
-    public static readonly string[] Tabs = [..StandardTabs, "network", "reminders", "clipboard", "split", "dota"];
+    public static readonly string[] Tabs = [..StandardTabs, "network", "reminders", "clipboard", "dota"];
     public bool CityPromptSeen { get; set; }
     public bool ClipPaused { get; set; }
     public bool TaskTools { get; set; }
     public bool HideClips { get; set; } = true;
-    public bool Snow { get; set; }
+    [JsonIgnore] public bool Snow { get; set; }
     public bool AlarmEnabled { get; set; } = true;
     public int AlarmVolume { get; set; } = 55;
     public bool ProbeGateway { get; set; }
@@ -70,7 +70,12 @@ internal sealed partial class Preferences
     public double Height { get; set; } = 344;
     public double? X { get; set; }
     public double? Y { get; set; }
-    public Preferences Copy() => JsonSerializer.Deserialize<Preferences>(JsonSerializer.SerializeToUtf8Bytes(this, Storage.Options), Storage.Options)!;
+    public Preferences Copy()
+    {
+        var clone = JsonSerializer.Deserialize<Preferences>(JsonSerializer.SerializeToUtf8Bytes(this, Storage.Options), Storage.Options)!;
+        clone.Snow = Snow;
+        return clone;
+    }
 
     public void Normalize()
     {
