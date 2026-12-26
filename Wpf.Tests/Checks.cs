@@ -99,6 +99,7 @@ internal static class Checks
                 try
                 {
                     if (args.Contains("--responsive")) await window.CheckResponsive();
+                    else if (args.Contains("--lifecycle")) await window.CheckLifecycle();
                     else if (args.Contains("--game")) await window.CheckGame();
                     else if (args.Contains("--tasks")) window.CheckTasks();
                     else if (args.Contains("--split")) window.CheckSplit();

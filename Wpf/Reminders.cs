@@ -34,7 +34,7 @@ internal sealed partial class MainWindow
         if (due > 0)
         {
             Save();
-            refreshReminders?.Invoke();
+            if (VisualActive) refreshReminders?.Invoke();
             if (!offline)
             {
                 System.Media.SystemSounds.Exclamation.Play();

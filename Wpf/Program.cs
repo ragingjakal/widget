@@ -105,6 +105,11 @@ internal sealed partial class MainWindow
             handled=true;
             return 0;
         }
+        if (message == 0x0218) // WM_POWERBROADCAST
+        {
+            if (wp == 4) SetSleeping(true); // PBT_APMSUSPEND
+            else if (wp == 18 || wp == 7) SetSleeping(false); // automatic / interactive resume
+        }
         if (message==0x0312 && hotkeyId!=0 && wp==hotkeyId) // WM_HOTKEY
         {
             handled = true;
@@ -236,11 +241,12 @@ internal sealed partial class MainWindow
     protected override void OnClosed(EventArgs e)
     {
         shuttingDown = true;
+        SyncPresentation();
+        deadlineTimer.Stop();
         if (hotkeyId!=0 && source!=null) UnregisterHotKey(source.Handle,hotkeyId);
         Listen();
         snow.Enabled = false;
         shutdown.Cancel();
-        monitorCts?.Cancel();
         reminderTimer.Stop();
         refreshTimer.Stop();
         clockTimer.Stop();

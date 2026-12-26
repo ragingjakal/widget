@@ -212,8 +212,8 @@ internal sealed partial class MainWindow
             list.Children.Add(row);
             bars[key] = (label,progress);
         }
-        monitorCts = new();
-        _ = MonitorLoop(bars, monitorCts.Token);
+        resumeMonitor = token => MonitorLoop(bars,token);
+        StartMonitor();
         return list;
     }
 

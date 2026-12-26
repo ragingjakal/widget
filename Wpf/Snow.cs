@@ -23,7 +23,12 @@ internal sealed partial class MainWindow
         double idle;
         StreamGeometry? bank;
         int count;
-        bool enabled;
+        bool enabled, paused;
+        public bool Paused
+        {
+            set { if (paused != value) { paused = value; Update(); } }
+        }
+        internal bool Running => timer.IsEnabled;
         public bool Light;
         public bool Enabled { set { enabled = value; Update(); } }
 
@@ -56,7 +61,7 @@ internal sealed partial class MainWindow
         double Range(double low,double high) => low + random.NextDouble()*(high-low);
         void Update()
         {
-            if (enabled && IsVisible && SystemParameters.ClientAreaAnimation)
+            if (enabled && !paused && IsVisible && SystemParameters.ClientAreaAnimation)
             {
                 elapsed.Restart();
                 timer.Start();

@@ -12,25 +12,47 @@ internal sealed partial class MainWindow
         { AllowAutoRedirect=false,MaxConnectionsPerServer=3,UseCookies=false })
         {Timeout=TimeSpan.FromSeconds(12),MaxResponseContentBufferSize=131072};
     readonly Dictionary<string,Task<BitmapSource?>> portraitCache=new();
+    readonly HashSet<Action> waitingForImage = new();
+    CancellationTokenSource? pageImages;
+
+    void CancelImages(bool leavingPage)
+    {
+        if (leavingPage) waitingForImage.Clear();
+        if (pageImages == null) return;
+        pageImages.Cancel();
+        pageImages.Dispose();
+        pageImages = null;
+        foreach (var (key,task) in portraitCache.ToArray())
+            if (!task.IsCompletedSuccessfully || task.Result == null) portraitCache.Remove(key);
+    }
+
     string heroQuery="",heroFilter="",selectedHero="";
     bool showMine=true;
     MidwayData? midway;
 
-    async Task<BitmapSource?> FetchIcon(string folder,string asset)
+    async Task<BitmapSource?> FetchIcon(string folder,string asset,CancellationToken cancel)
     {
         try
         {
             var path=Path.Combine(store.Folder,"Midway","icons",folder,asset+".png");
+            cancel.ThrowIfCancellationRequested();
             if(File.Exists(path))
-                try { return Decode(await File.ReadAllBytesAsync(path,shutdown.Token)); }
+                try
+                {
+                    var existing = await File.ReadAllBytesAsync(path,cancel);
+                    cancel.ThrowIfCancellationRequested();
+                    return Decode(existing);
+                }
                 catch(Exception) { /* Re-fetch invalid cache entries. */ }
-            if(offline) return null;
+            if(offline || cancel.IsCancellationRequested) return null;
             var bytes=await portraits.GetByteArrayAsync(
-                $"https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/{folder}/{asset}.png",shutdown.Token);
+                $"https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/{folder}/{asset}.png",cancel);
+            cancel.ThrowIfCancellationRequested();
             var image=Decode(bytes);
             try
             {
                 Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+                // Finish a started cache write. Cancelling halfway could leave a truncated PNG.
                 await File.WriteAllBytesAsync(path,bytes,shutdown.Token);
             }
             catch(Exception) { /* A read-only profile can still display the image. */ }
@@ -49,12 +71,27 @@ internal sealed partial class MainWindow
         {
             var folder=hero?"heroes":pick.Type=="augments"?"abilities":"items";
             if(folder=="abilities") box.ToolTip=T("Значок способности • ","Ability icon • ")+pick.Name;
-            box.Loaded+=async (_,_)=>{
+            int version=pageVersion;
+            async void Load()
+            {
+                if (!VisualActive || version!=pageVersion || !box.IsVisible || box.Child is Image) return;
+                pageImages ??= CancellationTokenSource.CreateLinkedTokenSource(VisualToken);
+                var token=pageImages.Token;
                 string key=folder+"/"+asset;
                 if(!portraitCache.TryGetValue(key,out var pending))
-                    portraitCache[key]=pending=FetchIcon(folder,asset);
-                if(await pending is {} img) box.Child=new Image { Source=img,Stretch=Stretch.Uniform };
+                    portraitCache[key]=pending=FetchIcon(folder,asset,token);
+                var image = await pending;
+                if (token.IsCancellationRequested || version!=pageVersion || !box.IsVisible) return;
+                waitingForImage.Remove(Load);
+                if (image != null) box.Child=new Image { Source=image,Stretch=Stretch.Uniform };
+            }
+            box.Loaded+=(_,_) =>
+            {
+                if (version!=pageVersion || box.Child is Image) return;
+                waitingForImage.Add(Load);
+                if (!resumeTimer.IsEnabled) Load();
             };
+            box.Unloaded+=(_,_)=>waitingForImage.Remove(Load);
         }
         return box;
     }

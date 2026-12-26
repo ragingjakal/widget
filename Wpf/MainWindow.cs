@@ -88,6 +88,8 @@ internal sealed partial class MainWindow : Window
         SizeChanged += (_, _) => ResizeLayout();
         saveTimer.Tick += (_, _) => Save();
         clockTimer.Tick += (_, _) => Tick();
+        deadlineTimer.Tick += (_, _) => CheckDeadline();
+        SetupLifecycle();
         refreshTimer.Tick += (_, _) => Refresh();
         SourceInitialized += (_, _) =>
         {
@@ -96,6 +98,7 @@ internal sealed partial class MainWindow : Window
         };
         Loaded += (_, _) =>
         {
+            SyncPresentation();
             bool first = !File.Exists(store.StatePath);
             if (!offline && first && Legacy.Exists(AppContext.BaseDirectory))
                 ImportFolder(AppContext.BaseDirectory);
@@ -106,14 +109,7 @@ internal sealed partial class MainWindow : Window
             KeepOnScreen();
             Listen();
             CheckReminders();
-            if (!offline) { refreshTimer.Start(); Refresh(); _=CheckChannel(); }
-        };
-        IsVisibleChanged += (_, _) =>
-        {
-            if (!IsLoaded) return;
-            if (!IsVisible) monitorCts?.Cancel();
-            else if (!settings && active is "system" or "network") ShowPage();
-            UpdateClockSchedule();
+            if (!offline) { Refresh(); _=CheckChannel(); }
         };
     }
 
@@ -484,8 +480,9 @@ internal sealed partial class MainWindow : Window
     {
         if (Keyboard.FocusedElement is TextBox) Keyboard.ClearFocus();
         pageVersion++;
-        monitorCts?.Cancel();
-        monitorCts = null;
+        CancelImages(leavingPage:true);
+        StopMonitor();
+        resumeMonitor = null;
         updateHistory = null;
         refreshReminders = null;
         clockFace = null;
@@ -508,7 +505,7 @@ internal sealed partial class MainWindow : Window
         // Выходящий элемент остаётся в дереве на время анимации.
         for (int i = stage.Children.Count - 1; i >= 0; i--)
             if (stage.Children[i] != old) stage.Children.RemoveAt(i);
-        if (old == null || direction == 0 || !SystemParameters.ClientAreaAnimation)
+        if (old == null || direction == 0 || !VisualActive || !SystemParameters.ClientAreaAnimation)
         {
             stage.Children.Clear();
             stage.Children.Add(next);

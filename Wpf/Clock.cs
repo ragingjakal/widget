@@ -1,4 +1,6 @@
 using System.Diagnostics;
+using System.Runtime.InteropServices;
+using System.Windows.Threading;
 using System.Windows.Automation;
 using System.Windows.Input;
 using Side = System.Windows.Controls.Dock;
@@ -7,7 +9,27 @@ namespace DesktopWidget;
 
 internal sealed partial class MainWindow
 {
-    readonly Stopwatch countdown = new(), stopwatch = new();
+    // Interrupt time includes standby and hibernation but never follows manual wall-clock changes.
+    // The stopwatch retains Stopwatch's original high-resolution source.
+    [DllImport("kernel32.dll")]
+    static extern ulong GetTickCount64();
+
+    static long Uptime() => (long)GetTickCount64()*TimeSpan.TicksPerMillisecond;
+
+    sealed class Counter(Func<long> now)
+    {
+        long accumulated, started;
+        public bool IsRunning { get; private set; }
+        public long ElapsedTicks => accumulated + (IsRunning ? Math.Max(0,now()-started) : 0);
+        public TimeSpan Elapsed => TimeSpan.FromTicks(ElapsedTicks);
+        public long ElapsedMilliseconds => ElapsedTicks/TimeSpan.TicksPerMillisecond;
+        public void Start() { if (!IsRunning) { started=now(); IsRunning=true; } }
+        public void Stop() { accumulated=ElapsedTicks; IsRunning=false; }
+        public void Reset() { accumulated=0; IsRunning=false; }
+    }
+
+    readonly Counter countdown = new(Uptime), stopwatch = new(() => Stopwatch.GetElapsedTime(0).Ticks);
+    readonly DispatcherTimer deadlineTimer = new();
     bool watchMode;
     TextBlock? clockFace;
     Button? clockAction;
@@ -16,12 +38,26 @@ internal sealed partial class MainWindow
 
     void UpdateClockSchedule()
     {
-        if (countdown.IsRunning || (stopwatch.IsRunning && clockFace != null && IsVisible))
+        deadlineTimer.Stop();
+        if (countdown.IsRunning && !shuttingDown)
         {
-            clockTimer.Interval = TimeSpan.FromMilliseconds(watchMode && clockFace != null && IsVisible ? 100 : 200);
+            var remaining = TimeSpan.FromSeconds(Pref.TimerSeconds)-countdown.Elapsed;
+            deadlineTimer.Interval = TimeSpan.FromMilliseconds(Math.Max(1,Math.Ceiling(remaining.TotalMilliseconds)));
+            deadlineTimer.Start();
+        }
+        if (VisualActive && clockFace != null && (watchMode ? stopwatch : countdown).IsRunning)
+        {
+            clockTimer.Interval = TimeSpan.FromMilliseconds(watchMode ? 100 : 200);
             clockTimer.Start();
         }
         else clockTimer.Stop();
+    }
+
+    void CheckDeadline()
+    {
+        deadlineTimer.Stop();
+        Tick();
+        if (countdown.IsRunning) UpdateClockSchedule();
     }
 
     void Tick()
@@ -38,7 +74,7 @@ internal sealed partial class MainWindow
             }
             UpdateClockSchedule();
         }
-        if (clockFace == null || clockAction == null) return;
+        if (!VisualActive || clockFace == null || clockAction == null) return;
         var clock = watchMode ? stopwatch : countdown;
         string time;
         if (watchMode)

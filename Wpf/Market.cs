@@ -12,10 +12,11 @@ internal sealed partial class MainWindow
 
     void Refresh()
     {
-        if (offline || shuttingDown) return;
+        if (offline || shuttingDown || !VisualActive) return;
+        lastVisualFetch = Environment.TickCount64;
         var p = Pref.Copy();
         if (p.Modules.Contains("currency") || settings)
-            Fetch("currency", Feed.Currency, v => { cache.Currency = v; refreshCatalog?.Invoke(); });
+            Fetch("currency", Feed.Currency, v => { cache.Currency = v; if (VisualActive) refreshCatalog?.Invoke(); });
         if (p.Modules.Contains("crypto")) Fetch("crypto", Feed.Crypto, v => cache.Crypto = v);
         if (p.Modules.Contains("weather") && p.Lat != null && p.Lon != null)
             Fetch("weather", token => Feed.Forecast(p, token), v => cache.Weather = v);
@@ -42,6 +43,7 @@ internal sealed partial class MainWindow
             errors.Add(key);
         }
         finally { if (version == generation) loading.Remove(key); }
+        if (!VisualActive) { repaintOnReturn = true; return; }
         if (!settings && key == CurrentFeed) ShowPage();
         else UpdateStatus();
     }

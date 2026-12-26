@@ -146,8 +146,8 @@ internal sealed partial class MainWindow
                 info.Text = T("Данные сети недоступны","Network unavailable");
             }
         }
-        monitorCts = new();
-        if (IsVisible) _ = Run(monitorCts.Token);
+        resumeMonitor = Run;
+        StartMonitor();
         return Scroll(list);
     }
 }
