@@ -111,6 +111,7 @@ internal sealed partial class Storage
         var side = Read(Side);
         if (old == null && side != null) throw new InvalidDataException("Missing profile.json.");
         var result = old == null ? new Profile() : Decode(old,side);
+        if (old == null) result.Settings.Normalize();
         loaded = Hash(old);
         loadedSide = Hash(side);
         return result;

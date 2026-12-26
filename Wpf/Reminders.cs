@@ -16,7 +16,7 @@ internal sealed partial class MainWindow
     void CheckReminders()
     {
         reminderTimer.Stop();
-        if (shuttingDown || !Pref.Modules.Contains("reminders")) return;
+        if (shuttingDown) return;
         var now = DateTimeOffset.Now;
         int due = 0;
         DateTimeOffset? next = null;

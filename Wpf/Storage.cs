@@ -46,6 +46,8 @@ internal sealed partial class Preferences
     public static readonly string[] StandardTabs = ["currency","crypto","weather","notes","tasks","system","timer"];
     public static readonly string[] Tabs = [..StandardTabs, "network", "reminders", "clipboard", "dota"];
     public bool CityPromptSeen { get; set; }
+    public bool ClipConsent { get; set; }
+    public bool ClipBackground { get; set; }
     public bool ClipPaused { get; set; }
     public bool TaskTools { get; set; }
     public bool HideClips { get; set; } = true;
@@ -88,6 +90,7 @@ internal sealed partial class Preferences
         if (Lat == null || Lon == null) Lat = Lon = null;
         Modules = Modules.Intersect(Tabs).ToArray();
         if (Modules.Length == 0) Modules = ["currency"];
+        EnsureLayouts();
         MetricsShown = MetricsShown.Intersect(Metrics).ToArray();
         Currencies = Currencies.Select(x => x.ToUpperInvariant()).Distinct().ToArray();
         Width = Math.Max(Width, 280);

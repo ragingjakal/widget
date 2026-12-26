@@ -73,18 +73,12 @@ internal sealed partial class MainWindow
         {
             var t = Text(label, 12.5, bold:true);
             t.Margin = new(2,6,0,4);
+            t.HorizontalAlignment = HorizontalAlignment.Center;
             list.Children.Add(t);
         }
         Heading(T("Модули","Modules"));
-        var modules = new UniformGrid { Columns = 2 };
         var boxes = new Dictionary<string,CheckBox>();
-        foreach (var key in Preferences.Tabs)
-        {
-            var box = Check(NameOf(key),draft.Modules.Contains(key));
-            boxes[key] = box;
-            modules.Children.Add(box);
-        }
-        list.Children.Add(modules);
+        list.Children.Add(Card(ModulePicker(draft,boxes)));
         void Section(string key, FrameworkElement content)
         {
             var block = new StackPanel { Margin = new(0,7,0,1) };
@@ -92,9 +86,13 @@ internal sealed partial class MainWindow
             title.Margin = new(2,0,0,4);
             block.Children.Add(title);
             block.Children.Add(content);
-            list.Children.Add(block);
-            void ToggleSection() => block.Visibility = boxes[key].IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
-            boxes[key].Click += (_, _) => ToggleSection();
+            title.HorizontalAlignment = HorizontalAlignment.Center;
+            var card = Card(block);
+            card.Margin=new(0,5,0,0);
+            list.Children.Add(card);
+            void ToggleSection() => card.Visibility = boxes[key].IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+            boxes[key].Checked += (_, _) => ToggleSection();
+            boxes[key].Unchecked += (_, _) => ToggleSection();
             ToggleSection();
         }
 
@@ -121,13 +119,18 @@ internal sealed partial class MainWindow
         var taskTools = Check(T("Фильтр и отмена удаления","Filter and undo delete"),draft.TaskTools);
         Section("tasks",taskTools);
         var privacy = new StackPanel();
+        var capture=Check(T("Записывать буфер","Capture clipboard"),draft.ClipConsent);
+        var background=Check(T("В трее и при сворачивании","In tray and minimized"),draft.ClipBackground);
+        privacy.Children.Add(capture);
+        privacy.Children.Add(background);
         var hide = Check(T("Скрывать текст и пути","Hide text and paths"),draft.HideClips);
         privacy.Children.Add(hide);
-        var notice = Text(T("До 100 записей в памяти, включая личные данные. Отключение очищает историю. Перед копированием паролей включите паузу.",
-            "Up to 100 items in memory, including private data. Disabling clears history. Pause before copying passwords."),11,"Muted");
+        var notice = Text(T("До 100 записей в памяти, включая личные данные. Сбор не зависит от профиля. Перед копированием паролей включите паузу.",
+            "Up to 100 items in memory, including private data. Capture applies to all profiles. Pause before copying passwords."),11,"Muted");
         notice.TextWrapping = TextWrapping.Wrap;
         privacy.Children.Add(notice);
-        Section("clipboard",privacy);
+        Heading(NameOf("clipboard"));
+        list.Children.Add(Card(privacy));
         Heading(T("Вид и язык","Appearance and language"));
         var snowMode = Check(T("Новогодний снег","Holiday snow"),draft.Snow);
         var top = Check(T("Поверх всех окон","Always on top"), draft.Topmost);
@@ -172,14 +175,17 @@ internal sealed partial class MainWindow
         save.Click += async (_, _) => await SaveDraft();
         async Task<bool> SaveDraft()
         {
-            draft.Modules = Pref.Modules.Concat(Preferences.Tabs).Distinct().Where(k => boxes[k].IsChecked == true).ToArray();
+            draft.Modules = draft.CurrentLayout.Order.Where(k => boxes[k].IsChecked == true).ToArray();
             if (draft.Modules.Length == 0) { Warn(T("Включите хотя бы один модуль","Enable at least one module")); return false; }
+            draft.SetLayout(draft.CurrentLayout.Order,draft.Modules);
             draft.Currencies = currencies.ToArray();
             draft.MetricsShown = sensors.Where(p => p.Value.IsChecked == true).Select(p => p.Key).ToArray();
             draft.ProbeGateway = probe.IsChecked == true;
             draft.Topmost = top.IsChecked == true;
             draft.Snow = snowMode.IsChecked == true;
             draft.TaskTools = taskTools.IsChecked == true;
+            draft.ClipConsent = capture.IsChecked==true;
+            draft.ClipBackground = background.IsChecked==true;
             draft.HideClips = hide.IsChecked == true;
             if (draft.Modules.Contains("weather"))
             {
@@ -255,9 +261,10 @@ internal sealed partial class MainWindow
             refreshCatalog?.Invoke();
         }),1);
         root.Children.Add(line);
-        var grid = new UniformGrid { Columns = 3 };
+        var grid = new UniformGrid { Columns = 3, MaxWidth=360 };
         root.Children.Add(grid);
-        var nav = Columns(28,-1,28);
+        var nav = Columns(30,0,30,0);
+        nav.HorizontalAlignment=HorizontalAlignment.Center;
         int page = 0;
         var prev = Tool("\uE76B",T("Предыдущая","Previous"), () => { page--; refreshCatalog?.Invoke(); });
         var next = Tool("\uE76C",T("Следующая","Next"), () => { page++; refreshCatalog?.Invoke(); });
@@ -266,6 +273,8 @@ internal sealed partial class MainWindow
         Add(nav,prev,0);
         Add(nav,count,1);
         Add(nav,next,2);
+        var total=Text("",11,"Muted");
+        Add(nav,total,3);
         root.Children.Add(nav);
         var order = selected.Concat(Preferences.Defaults).Distinct().ToList();
         void Render()
@@ -281,8 +290,11 @@ internal sealed partial class MainWindow
             int last = Math.Max(0,(matches.Length - 1) / 9);
             page = Math.Clamp(page,0,last);
             grid.Children.Clear();
-            void Count() => count.Text = matches.Length == 0 ? T("Ничего не найдено","No matches") :
-                $"{page + 1} / {last + 1}    ·    " + T("Выбрано ","Selected ") + selected.Count;
+            void Count()
+            {
+                count.Text = matches.Length == 0 ? T("Нет","None") : $"{page+1}/{last+1}";
+                total.Text = "  ·  "+T("Выбрано ","Selected ")+selected.Count;
+            }
             foreach (string code in matches.Skip(page * 9).Take(9))
             {
                 var box = Check(code,selected.Contains(code));

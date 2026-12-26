@@ -30,12 +30,8 @@ internal sealed partial class MainWindow
         if (source != null && listening) RemoveClipboardFormatListener(source.Handle);
         listening = false;
         clipStatus = "";
-        if (!Pref.Modules.Contains("clipboard") || shuttingDown)
-        {
-            history.Clear();
-            return;
-        }
-        if (source == null || Pref.ClipPaused) return;
+        if (!Pref.ClipConsent || source == null || Pref.ClipPaused || shuttingDown || sleeping ||
+            (!VisualActive && (!Pref.ClipBackground || tray?.Visible != true))) return;
         listening = AddClipboardFormatListener(source.Handle);
         if (!listening) clipStatus = T("Нет доступа к буферу","Clipboard unavailable");
     }
@@ -168,7 +164,7 @@ internal sealed partial class MainWindow
             }),1);
         Add(actions,Tool("\uE74D",T("Очистить историю","Clear history"),() =>
         {
-            if (MessageBox.Show(this,T("Очистить историю виджета?","Clear widget history?"),Title,
+            if (MessageBox.Show(this,T("Вы уверены, что хотите очистить историю буфера?","Clear widget history?"),Title,
                 MessageBoxButton.YesNo,MessageBoxImage.Question) != MessageBoxResult.Yes) return;
             recordingSession++;
             history.Clear();
@@ -185,7 +181,7 @@ internal sealed partial class MainWindow
         ClipEntry? preview = null;
         void Draw()
         {
-            statusLine.Text = $"{history.Count}/100 · " + (Pref.ClipPaused ? T("Пауза","Paused") :
+            statusLine.Text = $"{history.Count}/100 · " + (!Pref.ClipConsent ? T("Сбор выключен","Capture off") : Pref.ClipPaused ? T("Пауза","Paused") :
                 clipStatus.Length > 0 ? clipStatus : T("Только этот сеанс","This session only"));
             hint.Visibility = search.Text.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
             list.Children.Clear();

@@ -68,7 +68,8 @@ internal static class Checks
                 started = true;
                 try
                 {
-                    if (args.Contains("--versions")) await window.VersionControls();
+                    if (args.Contains("--layouts")) await window.CheckLayouts();
+                    else if (args.Contains("--versions")) await window.VersionControls();
                     else if (args.Contains("--responsive")) await window.CheckResponsive();
                     else if (args.Contains("--lifecycle")) await window.CheckLifecycle();
                     else if (args.Contains("--game")) await window.CheckGame();
@@ -282,7 +283,7 @@ internal sealed partial class MainWindow
         for (int i=0;i<105;i++) Remember(new ClipEntry($"sample {i}"));
         Assert(history.Count == 100 && history[0].Label == "sample 104","clip limit");
         Listen();
-        Assert(history.Count == 0 && !listening,"inactive history");
+        Assert(history.Count == 100 && !listening,"inactive history retained");
         Assert(AlarmWave(55).Length == 57644 && AlarmWave(0).Skip(44).All(b => b == 0),"alarm");
         foreach (var key in Palettes.Keys) { Pref.Theme = key; Theme(); }
         Pref.Theme = "dark";
@@ -402,7 +403,7 @@ internal sealed partial class MainWindow
             OpenSettings();
             await Task.Delay(350);
             if (screens) Capture("settings-" + Pref.Theme);
-            var search = All<TextBox>(current!).First();
+            var search = All<TextBox>(current!).Single(b=>System.Windows.Automation.AutomationProperties.GetName(b)==T("Код или название","Code or name"));
             foreach (string query in new[] {"тенге","tenge","kzt"})
             {
                 search.Text = query;
