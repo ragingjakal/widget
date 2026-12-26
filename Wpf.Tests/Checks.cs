@@ -74,6 +74,12 @@ internal static class Checks
         var folder = Directory.CreateTempSubdirectory("WidgetChecks-");
         try
         {
+            if(args.Length==2 && args[0]=="--update")
+            {
+                UpdateChecks.CheckUpdate(folder.FullName,args[1]);
+                Console.WriteLine($"PASS {checks}");
+                return 0;
+            }
             var store = Fixture(folder.FullName);
             var app = new Application();
             app.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri("/DesktopWidget;component/Styles.xaml", UriKind.Relative) });

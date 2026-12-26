@@ -110,6 +110,7 @@ internal sealed partial class MainWindow
             list.Children.Add(t);
         }
         Heading(T("Модули","Modules"));
+        list.Children.Add(Text(Title,11,"Muted"));
         var modules = new UniformGrid { Columns = 2 };
         var boxes = new Dictionary<string,CheckBox>();
         foreach (var key in Preferences.Tabs)
@@ -162,6 +163,8 @@ internal sealed partial class MainWindow
         notice.TextWrapping = TextWrapping.Wrap;
         privacy.Children.Add(notice);
         Section("clipboard",privacy);
+        Heading(T("Обновления","Updates"));
+        list.Children.Add(UpdatePanel());
         Heading(T("Вид и язык","Appearance and language"));
         var snowMode = Check(T("Новогодний снег","Holiday snow"),draft.Snow);
         var top = Check(T("Поверх всех окон","Always on top"), draft.Topmost);

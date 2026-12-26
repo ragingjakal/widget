@@ -18,15 +18,25 @@ internal static class Program
     [STAThread]
     public static void Main(string[] args)
     {
+        if (WidgetUpdate.Helper(args)) return;
+        bool portable=args.Contains("--portable");
+        string instance=Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(
+            System.Text.Encoding.UTF8.GetBytes(AppContext.BaseDirectory.ToUpperInvariant())));
+        string folder=portable ? Path.Combine(AppContext.BaseDirectory,"Data") :
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"DesktopWidget.Wpf.Next",instance[..16]);
         using var show = new EventWaitHandle(false, EventResetMode.AutoReset,
-            @"Local\DesktopWidget.Wpf.Show.9b40a761", out bool first);
+            @"Local\DesktopWidget.Wpf."+instance, out bool first);
         if (!first) { show.Set(); return; }
         var app = new Application();
         app.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri("/DesktopWidget;component/Styles.xaml", UriKind.Relative) });
-        var store = new Storage(args.Contains("--portable") ? Path.Combine(AppContext.BaseDirectory, "Data") :
-            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "DesktopWidget.Wpf"));
+        var store = new Storage(folder);
         MainWindow window;
-        try { window = new MainWindow(store); }
+        try
+        {
+            if (!File.Exists(store.StatePath) && WidgetUpdate.Beta && !Legacy.Exists(AppContext.BaseDirectory))
+                store.Save(new Profile { Settings=new Preferences { Modules=["dota",..Preferences.StandardTabs.Where(t=>t!="weather")] } });
+            window = new MainWindow(store);
+        }
         catch (Exception ex)
         {
             MessageBox.Show($"Не удалось открыть виджет. Файлы профиля сохранены.\nCould not open widget. Profile files are intact.\n{ex.Message}",
@@ -67,7 +77,7 @@ internal sealed partial class MainWindow
         {
             icon = System.Drawing.Icon.ExtractAssociatedIcon(Environment.ProcessPath!);
             tray = new Forms.NotifyIcon { Icon = icon ?? System.Drawing.SystemIcons.Application,
-                Text = "Desktop Widget", Visible = true };
+                Text = Title, Visible = true };
             tray.MouseClick += (_, e) => { if (e.Button == Forms.MouseButtons.Left) Toggle(); };
             BindShortcut(Pref.ViewShortcut,()=>true,ViewWarning);
             TrayMenu();

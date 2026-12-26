@@ -4,6 +4,12 @@ $ErrorActionPreference = 'Stop'
 $dist = [IO.Directory]::CreateDirectory($Destination).FullName
 $publish = Join-Path $dist 'app'
 $project = Join-Path $PSScriptRoot 'DesktopWidget.csproj'
+$version=([xml](Get-Content $project -Raw)).Project.PropertyGroup.Version
+if ($version -match '^(\d+\.\d+)\.0-e\.(\d+)$') { $label="$($Matches[1]).e$($Matches[2])" }
+elseif ($version -match '^\d+\.\d+\.\d+$') { $label=$version }
+else { throw "Invalid version $version" }
+$zip=Join-Path $dist "DesktopWidget-$label-win-x64.zip"
+if(Test-Path -LiteralPath $zip){throw "Already exists: $zip"}
 dotnet publish $project -c Release -r win-x64 --self-contained true -o $publish -p:UseSharedCompilation=false
 if ($LASTEXITCODE -ne 0) { throw 'Ошибка сборки Desktop Widget' }
 
@@ -30,7 +36,6 @@ $files = [ordered]@{
     'licenses/windowsdesktop.txt' = Join-Path $desktop 'LICENSE'
     'licenses/third-party-notices.txt' = Join-Path $core 'THIRD-PARTY-NOTICES.TXT'
 }
-$zip = Join-Path $dist 'DesktopWidget-WPF-win-x64.zip'
 $tmp = $zip + '.' + [Guid]::NewGuid().ToString('N') + '.tmp'
 try {
     $archive = [IO.Compression.ZipFile]::Open($tmp, [IO.Compression.ZipArchiveMode]::Create)
@@ -57,7 +62,7 @@ try {
             if ($actual -ne (Get-FileHash -LiteralPath $files[$entry.FullName]).Hash) { throw $entry.FullName }
         }
     } finally { $check.Dispose() }
-    [IO.File]::Move($tmp,$zip,$true)
+    [IO.File]::Move($tmp,$zip,$false)
 } finally { if (Test-Path -LiteralPath $tmp) { Remove-Item -LiteralPath $tmp } }
 
 Get-FileHash -LiteralPath $files['DesktopWidget.exe'], $zip | Format-List

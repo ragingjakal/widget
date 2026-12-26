@@ -39,7 +39,7 @@ internal sealed partial class MainWindow : Window
         cache = store.LoadCache();
         if (cache.Weather?.Data.City != Pref.City) cache.Weather = null;
         active = Pref.Modules[0];
-        Title = "Desktop Widget";
+        Title = "Desktop Widget "+WidgetUpdate.Label;
         ShowInTaskbar = false;
         WindowStyle = WindowStyle.None;
         ResizeMode = ResizeMode.NoResize;
@@ -104,7 +104,7 @@ internal sealed partial class MainWindow : Window
             KeepOnScreen();
             Listen();
             CheckReminders();
-            if (!offline) { refreshTimer.Start(); Refresh(); }
+            if (!offline) { refreshTimer.Start(); Refresh(); _=CheckChannel(); }
         };
         IsVisibleChanged += (_, _) =>
         {
