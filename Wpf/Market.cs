@@ -99,12 +99,29 @@ internal sealed partial class MainWindow
         var description = Text(name, 10.5, "Muted");
         description.Margin = new(6,0,4,0);
         Add(row, description, 1);
-        Add(row, Text(price, 13, bold:true), 2);
+        var amount = Text(price, 13, bold:true);
+        Add(row, amount, 2);
         var change = Text(delta, 11, diff > 0 ? "Gain" : diff < 0 ? "Loss" : "Muted", true);
         change.Margin = new(5,0,0,0);
         change.MinWidth = 48;
         change.TextAlignment = TextAlignment.Right;
         Add(row, change, 3);
+        row.RowDefinitions.Add(new RowDefinition { Height=GridLength.Auto });
+        row.RowDefinitions.Add(new RowDefinition { Height=GridLength.Auto });
+        row.VerticalAlignment = VerticalAlignment.Center;
+        row.ToolTip = $"{code} · {name}  {price}  {delta}";
+        row.SizeChanged += (_,_) =>
+        {
+            bool stacked = row.ActualWidth < 306;
+            Grid.SetRow(description,stacked ? 1 : 0);
+            Grid.SetColumn(description,stacked ? 0 : 1);
+            Grid.SetColumnSpan(description,stacked ? 4 : 1);
+            double size = Math.Clamp(row.ActualWidth/330,1,1.55);
+            ((TextBlock)badge.Child).FontSize = 11*size;
+            description.FontSize = 11*size;
+            amount.FontSize = 14*size;
+            change.FontSize = 11*size;
+        };
         if (click == null) { row.Margin = new(3,0,3,0); return row; }
         var b = ActionButton(row, click, name + " · " + T("30 дней", "30 days"));
         b.Padding = new(3,1,3,1);
@@ -115,9 +132,23 @@ internal sealed partial class MainWindow
     static FrameworkElement Rows(IEnumerable<FrameworkElement> elements, int minHeight)
     {
         var grid = new UniformGrid { Columns = 1 };
-        foreach (var item in elements) grid.Children.Add(item);
-        grid.MinHeight = grid.Children.Count * minHeight;
-        return Scroll(grid);
+        foreach (var item in elements)
+        {
+            item.MinHeight = Math.Max(32,minHeight);
+            item.Margin = new(3,2,3,2);
+            grid.Children.Add(item);
+        }
+        grid.VerticalAlignment = VerticalAlignment.Center;
+        var scroll = Scroll(grid);
+        scroll.SizeChanged += (_,_) =>
+        {
+            int columns = Math.Clamp((int)(scroll.ActualWidth/365),1,Math.Max(1,Math.Min(3,grid.Children.Count/3)));
+            grid.Columns = columns;
+            grid.MaxWidth = 560*columns;
+            int lines = (grid.Children.Count+columns-1)/columns;
+            grid.MinHeight = Math.Min(68*lines, Math.Max(36*lines,scroll.ActualHeight-1));
+        };
+        return scroll;
     }
 
     FrameworkElement RatesView()

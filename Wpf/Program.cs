@@ -122,12 +122,14 @@ internal sealed partial class MainWindow
             Dispatcher.InvokeAsync(KeepOnScreen); // смена мониторов, DPI или рабочей области
         if (message == 0x0232) // WM_EXITSIZEMOVE
             Dispatcher.InvokeAsync(KeepOnScreen);
-        if (message == 0x00A3) handled = true; // WM_NCLBUTTONDBLCLK
+        if (message == 0x00A3 && wp == 2) // WM_NCLBUTTONDBLCLK, HTCAPTION
+        { handled = true; ToggleMaximized(); }
         if (message == 0x0112)
         {
             long cmd = wp.ToInt64() & 0xFFF0;
-            if (cmd == 0xF030 || (cmd == 0xF000 && ((wp.ToInt64() & 15) == 0 ||
-                System.Windows.Input.Mouse.LeftButton != System.Windows.Input.MouseButtonState.Pressed))) handled = true;
+            if (cmd == 0xF030) { handled = true; if (WindowState != WindowState.Maximized) ToggleMaximized(); }
+            if (cmd == 0xF000 && ((wp.ToInt64() & 15) == 0 ||
+                System.Windows.Input.Mouse.LeftButton != System.Windows.Input.MouseButtonState.Pressed)) handled = true;
         }
         return IntPtr.Zero;
     }
@@ -206,7 +208,7 @@ internal sealed partial class MainWindow
     {
         if (viewOnly) return;
         Show();
-        WindowState = WindowState.Normal;
+        if (WindowState == WindowState.Minimized) SystemCommands.RestoreWindow(this);
         Pin();
         Activate();
         KeepOnScreen();

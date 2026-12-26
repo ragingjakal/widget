@@ -23,10 +23,10 @@ internal sealed partial class MainWindow
         if (Pref.Lat == null) return Empty(T("Укажите город","Choose a city"), NameOf("settings"),OpenSettings);
         if (cache.Weather == null) return Waiting();
         var weather = cache.Weather.Data;
-        var root = new Grid { MaxWidth = 540, MaxHeight = 270, VerticalAlignment = VerticalAlignment.Center };
+        var root = new Grid { MaxWidth = 960 };
         root.RowDefinitions.Add(new RowDefinition());
-        root.RowDefinitions.Add(new RowDefinition { Height = new GridLength(27) });
-        root.RowDefinitions.Add(new RowDefinition { Height = new GridLength(51) });
+        root.RowDefinitions.Add(new RowDefinition { Height = new GridLength(.38,GridUnitType.Star), MinHeight=25, MaxHeight=68 });
+        root.RowDefinitions.Add(new RowDefinition { Height = new GridLength(.68,GridUnitType.Star), MinHeight=44, MaxHeight=150 });
         var hero = Columns(0, -1);
         hero.HorizontalAlignment = HorizontalAlignment.Center;
         var temp = Text($"{weather.Temperature:+0;-0;0}°", 32, bold:true);
@@ -62,6 +62,21 @@ internal sealed partial class MainWindow
             forecast.Children.Add(cell);
         }
         Add(root, forecast, 0, 2);
+        // Keep the main reading and forecast proportional on both short and tall screens.
+        root.SizeChanged += (_,_) =>
+        {
+            double scale = Math.Clamp(Math.Min(root.ActualWidth/300,root.ActualHeight/187),1,2.1);
+            temp.FontSize = 32*scale;
+            title.FontSize = 14*scale;
+            details.FontSize = 11*scale;
+            foreach (TextBlock line in city.Children.OfType<TextBlock>().Skip(1)) line.FontSize = 11*scale;
+            foreach (Border cell in forecast.Children)
+            {
+                var lines = ((StackPanel)cell.Child).Children;
+                ((TextBlock)lines[0]).FontSize = 11*scale;
+                ((TextBlock)lines[1]).FontSize = 12*scale;
+            }
+        };
         return root;
     }
 

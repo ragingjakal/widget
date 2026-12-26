@@ -63,9 +63,7 @@ internal sealed partial class MainWindow : Window
         panel.Child = stage;
         Grid.SetRow(panel, 1);
         shell.Children.Add(panel);
-        Grid.SetRow(dock, 2);
-        dock.Margin = new(0,6,0,0);
-        shell.Children.Add(dock);
+        BuildNavigation(shell);
         Grid.SetRowSpan(snow,3);
         snow.Margin = new(-9,-6,-9,-8);
         shell.Children.Add(snow);
@@ -91,7 +89,11 @@ internal sealed partial class MainWindow : Window
         saveTimer.Tick += (_, _) => Save();
         clockTimer.Tick += (_, _) => Tick();
         refreshTimer.Tick += (_, _) => Refresh();
-        SourceInitialized += (_, _) => { if (!offline) AttachWindows(); };
+        SourceInitialized += (_, _) =>
+        {
+            System.Windows.Interop.HwndSource.FromHwnd(new System.Windows.Interop.WindowInteropHelper(this).Handle)?.AddHook(BoundsMessage);
+            if (!offline) AttachWindows();
+        };
         Loaded += (_, _) =>
         {
             bool first = !File.Exists(store.StatePath);
@@ -127,11 +129,10 @@ internal sealed partial class MainWindow : Window
     (int x, int y) Edge(Point p)
     {
         const double grip = 6;
-        if (p.Y < 0 || p.Y >= grip || p.X < 0 || p.X >= ActualWidth) return default;
+        if (WindowState != WindowState.Normal || p.Y < 0 || p.Y >= grip || p.X < 0 || p.X >= ActualWidth) return default;
         if (p.X < grip) return (-1, -1);
         return p.X >= ActualWidth - grip ? (1, -1) : default;
     }
-
     void SetupResize()
     {
         (int x, int y) drag = default;
@@ -180,6 +181,7 @@ internal sealed partial class MainWindow : Window
             if (drag.x < 0) r.Left = Resize(r.Left, r.Right, -1, delta.X, area.Left, MinWidth, dpi.DpiScaleX);
             if (drag.x > 0) r.Right = Resize(r.Right, r.Left, 1, delta.X, area.Right, MinWidth, dpi.DpiScaleX);
             if (drag.y < 0) r.Top = Resize(r.Top, r.Bottom, -1, delta.Y, area.Top, MinHeight, dpi.DpiScaleY);
+            if (drag.y > 0) r.Bottom = Resize(r.Bottom, r.Top, 1, delta.Y, area.Bottom, MinHeight, dpi.DpiScaleY);
             Place(r);
             e.Handled = true;
         };
@@ -205,7 +207,8 @@ internal sealed partial class MainWindow : Window
         Point anchor = default;
         header.MouseLeftButtonDown += (_, e) =>
         {
-            if (e.LeftButton != MouseButtonState.Pressed || !header.CaptureMouse()) return;
+            if (e.ClickCount == 2) { ToggleMaximized(); e.Handled = true; return; }
+            if (WindowState != WindowState.Normal || e.LeftButton != MouseButtonState.Pressed || !header.CaptureMouse()) return;
             anchor = e.GetPosition(this);
             e.Handled = true;
         };
@@ -242,6 +245,8 @@ internal sealed partial class MainWindow : Window
     void Hotkey(object sender, KeyEventArgs e)
     {
         if (viewOnly) { e.Handled=true; return; }
+        if (e.SystemKey == Key.Enter && Keyboard.Modifiers == ModifierKeys.Alt)
+        { ToggleMaximized(); e.Handled = true; return; }
         if (e.Key == Key.F5) { Refresh(); e.Handled = true; return; }
         if (e.Key == Key.Escape)
         {
@@ -400,6 +405,8 @@ internal sealed partial class MainWindow : Window
         heading = Text(NameOf(settings ? "settings" : active), 16, bold:true);
         caption.Children.Add(heading);
         caption.Children.Add(status);
+        caption.ToolTip = T("Двойной щелчок или Alt+Enter — развернуть / восстановить",
+            "Double-click or Alt+Enter to maximize / restore");
         Add(header, caption, 0);
         var tools = new StackPanel { Orientation = Orientation.Horizontal };
         tools.Children.Add(Tool("\uE72C", T("Обновить (F5)","Refresh (F5)"), Refresh));
@@ -411,12 +418,13 @@ internal sealed partial class MainWindow : Window
         dock.Children.Clear();
         dock.ColumnDefinitions.Clear();
         tabs.Clear();
-        dock.Visibility = settings ? Visibility.Collapsed : Visibility.Visible;
+        tabBar.Visibility = settings ? Visibility.Collapsed : Visibility.Visible;
         if (settings) return;
         foreach (string key in Pref.Modules)
         {
             var button = ActionButton("", () => SelectTab(key), NameOf(key));
             button.Height = 32;
+            button.MinWidth = TabPitch - 2;
             button.Padding = new(1);
             button.Margin = new(1,0,1,0);
             dock.ColumnDefinitions.Add(new ColumnDefinition());
@@ -430,8 +438,8 @@ internal sealed partial class MainWindow : Window
     bool captions;
     void ResizeLayout()
     {
+        bool wide = FitNavigation();
         if (settings || tabs.Count == 0) return;
-        bool wide = (ActualWidth - 20) / tabs.Count >= 108;
         if (wide == captions && tabs.Values.First().Content is StackPanel) return;
         captions = wide;
         foreach (var (key,b) in tabs)
@@ -467,6 +475,8 @@ internal sealed partial class MainWindow : Window
             foreach (TextBlock label in ((StackPanel)b.Content).Children)
                 label.Foreground = B(id == key ? "Back" : "Muted");
         }
+        tabs[key].BringIntoView();
+        if (dock.IsKeyboardFocusWithin) tabs[key].Focus();
         ShowPage(direction);
     }
 
@@ -492,6 +502,7 @@ internal sealed partial class MainWindow : Window
             "network" => NetworkView(), "reminders" => RemindersView(),
             "tasks" => TasksView(), "system" => SystemView(), _ => TimerView()
         };
+        if (settings) next.MaxWidth = 680;
         var old = current;
         current = next;
         // Выходящий элемент остаётся в дереве на время анимации.

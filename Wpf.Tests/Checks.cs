@@ -98,7 +98,8 @@ internal static class Checks
                 started = true;
                 try
                 {
-                    if (args.Contains("--game")) await window.CheckGame();
+                    if (args.Contains("--responsive")) await window.CheckResponsive();
+                    else if (args.Contains("--game")) await window.CheckGame();
                     else if (args.Contains("--tasks")) window.CheckTasks();
                     else if (args.Contains("--split")) window.CheckSplit();
                     else if (args.Contains("--smoke")) await window.Smoke();
