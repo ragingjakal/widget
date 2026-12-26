@@ -12,6 +12,7 @@
   <ItemGroup>
     <Resource Include="../Wpf/Fonts/*.ttf" Link="Fonts/%(Filename)%(Extension)" />
     <Compile Include="../Wpf/*.cs" />
+    <Content Include="../Wpf/catalog.json;../Wpf/dota-meta*.json;../docs/DOTA_META_PROMPT.md" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <Page Include="../Wpf/Styles.xaml" Link="Styles.xaml" />
   </ItemGroup>
 </Project>

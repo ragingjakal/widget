@@ -1,0 +1,687 @@
+{
+  "heroes": {
+    "Arc Warden": {
+      "alias": "арк варден",
+      "asset": "arc_warden",
+      "role": "Атака"
+    },
+    "Axe": {
+      "alias": "акс",
+      "asset": "axe",
+      "role": "Фронт"
+    },
+    "Bex & Bogg": {
+      "alias": "бекс и богг",
+      "asset": "bex",
+      "role": "Магия"
+    },
+    "Crystal Maiden": {
+      "alias": "цм кристал мейден",
+      "asset": "crystal_maiden",
+      "role": "Магия"
+    },
+    "Dark Seer": {
+      "alias": "дарк сир",
+      "asset": "dark_seer",
+      "role": "Поддержка"
+    },
+    "Dawnbreaker": {
+      "alias": "даунбрейкер валора",
+      "asset": "dawnbreaker",
+      "role": "Фронт"
+    },
+    "Dazzle": {
+      "alias": "даззл",
+      "asset": "dazzle",
+      "role": "Поддержка"
+    },
+    "Gyrocopter": {
+      "alias": "гиро гирокоптер",
+      "asset": "gyrocopter",
+      "role": "Атака"
+    },
+    "Hoodwink": {
+      "alias": "худвинк белка",
+      "asset": "hoodwink",
+      "role": "Атака"
+    },
+    "Invoker": {
+      "alias": "инвокер",
+      "asset": "invoker",
+      "role": "Магия"
+    },
+    "Keeper of the Light": {
+      "alias": "котл кипер",
+      "asset": "keeper_of_the_light",
+      "role": "Поддержка"
+    },
+    "Kez": {
+      "alias": "кез",
+      "asset": "kez",
+      "role": "Атака"
+    },
+    "Kunkka": {
+      "alias": "кунка капитан",
+      "asset": "kunkka",
+      "role": "Фронт"
+    },
+    "Largo": {
+      "alias": "ларго жаба",
+      "asset": "largo",
+      "role": "Поддержка"
+    },
+    "Legion Commander": {
+      "alias": "лк легионка",
+      "asset": "legion_commander",
+      "role": "Фронт"
+    },
+    "Lina": {
+      "alias": "лина",
+      "asset": "lina",
+      "role": "Атака"
+    },
+    "Marci": {
+      "alias": "марси",
+      "asset": "marci",
+      "role": "Атака"
+    },
+    "Mars": {
+      "alias": "марс",
+      "asset": "mars",
+      "role": "Фронт"
+    },
+    "Mirana": {
+      "alias": "мирана",
+      "asset": "mirana",
+      "role": "Атака"
+    },
+    "Muerta": {
+      "alias": "муэрта",
+      "asset": "muerta",
+      "role": "Атака"
+    },
+    "Oracle": {
+      "alias": "оракл",
+      "asset": "oracle",
+      "role": "Поддержка"
+    },
+    "Snapfire": {
+      "alias": "бабка снапфаер снэпфаер",
+      "asset": "snapfire",
+      "role": "Атака"
+    },
+    "Sniper": {
+      "alias": "снайпер дед",
+      "asset": "sniper",
+      "role": "Атака"
+    },
+    "Spirit Breaker": {
+      "alias": "бара спирит брейкер",
+      "asset": "spirit_breaker",
+      "role": "Фронт"
+    },
+    "Techies": {
+      "alias": "минер минёр течис",
+      "asset": "techies",
+      "role": "Магия"
+    },
+    "Timbersaw": {
+      "alias": "тимбер пила",
+      "asset": "shredder",
+      "role": "Фронт"
+    },
+    "Troll Warlord": {
+      "alias": "тролль трол",
+      "asset": "troll_warlord",
+      "role": "Атака"
+    },
+    "Ursa": {
+      "alias": "урса медведь",
+      "asset": "ursa",
+      "role": "Атака"
+    },
+    "Venomancer": {
+      "alias": "вено веномансер",
+      "asset": "venomancer",
+      "role": "Магия"
+    },
+    "Void Spirit": {
+      "alias": "войд спирит",
+      "asset": "void_spirit",
+      "role": "Магия"
+    },
+    "Windranger": {
+      "alias": "вр виндрангер винда",
+      "asset": "windrunner",
+      "role": "Атака"
+    }
+  },
+  "items": {
+    "Mjollnir": {
+      "alias": "мьелнир молнии мьёльнир мжолнир",
+      "asset": "mjollnir"
+    },
+    "Daedalus": {
+      "alias": "даедалус даедал криты дэдалус",
+      "asset": "greater_crit"
+    },
+    "Satanic": {
+      "alias": "сатаник сатан",
+      "asset": "satanic"
+    },
+    "Shiva's Guard": {
+      "alias": "шива шив guard",
+      "asset": "shivas_guard"
+    },
+    "Assault Cuirass": {
+      "alias": "кираса ребра рёбра ас ac",
+      "asset": "assault"
+    },
+    "Aghanim's Scepter": {
+      "alias": "аганим аганим скипетр аганимс aghs agh",
+      "asset": "ultimate_scepter"
+    },
+    "Kaya and Sange": {
+      "alias": "кая санж кая и санга каясанж kns",
+      "asset": "kaya_and_sange"
+    },
+    "Octarine Core": {
+      "alias": "Octarine oct октарин октарин кор октаринкор окт октаринка oktarin oktarin kor",
+      "asset": "octarine_core"
+    },
+    "Boots of Bearing": {
+      "alias": "барабаны ботинки выносливости боб",
+      "asset": "boots_of_bearing"
+    },
+    "Black King Bar": {
+      "alias": "бкб bkb черный король бар",
+      "asset": "black_king_bar"
+    },
+    "Guardian Greaves": {
+      "alias": "грейвсы гривсы мека guardian",
+      "asset": "guardian_greaves"
+    },
+    "Sange and Yasha": {
+      "alias": "сия сая санж яша sny",
+      "asset": "sange_and_yasha"
+    },
+    "Wind Waker": {
+      "alias": "ветра виндвейкер винд вейкер",
+      "asset": "wind_waker"
+    },
+    "Butterfly": {
+      "alias": "бабочка батерфляй",
+      "asset": "butterfly"
+    },
+    "Crimson Guard": {
+      "alias": "кримсон багровый щит",
+      "asset": "crimson_guard"
+    },
+    "Parasma": {
+      "alias": "паразма парасма",
+      "asset": "parasma"
+    },
+    "Bloodstone": {
+      "alias": "блудстоун бладстоун бс",
+      "asset": "bloodstone"
+    },
+    "Desolator": {
+      "alias": "дезоль дезолятор",
+      "asset": "desolator"
+    },
+    "Sacred Relic": {
+      "alias": "священная реликвия",
+      "asset": "relic"
+    },
+    "Sabatons of Mordiggian": {
+      "alias": "сабатоны мордигиана",
+      "asset": ""
+    }
+  },
+  "relics": {
+    "Ballista": {
+      "alias": "баллиста балиста",
+      "asset": "ballista"
+    },
+    "Havoc Hammer": {
+      "alias": "молот хаоса хавок",
+      "asset": "havoc_hammer"
+    },
+    "Spell Prism": {
+      "alias": "призма заклинаний спелл призм спел призма",
+      "asset": "spell_prism"
+    },
+    "Paladin Sword": {
+      "alias": "меч паладина паладин",
+      "asset": "paladin_sword"
+    },
+    "Watcher's Gaze": {
+      "alias": "взгляд наблюдателя вотчер",
+      "asset": ""
+    },
+    "Minotaur Horn": {
+      "alias": "рог минотавра",
+      "asset": "minotaur_horn"
+    },
+    "Timeless Relic": {
+      "alias": "вечная реликвия таймлес",
+      "asset": "timeless_relic"
+    },
+    "Penta-Edged Sword": {
+      "alias": "пятигранный меч пента",
+      "asset": "penta_edged_sword"
+    },
+    "Treads of Ermacor": {
+      "alias": "ботинки эрмакора",
+      "asset": ""
+    },
+    "Apex": {
+      "alias": "апекс",
+      "asset": "apex"
+    },
+    "Arcanist's Armor": {
+      "alias": "броня арканиста",
+      "asset": "arcanists_armor"
+    }
+  },
+  "souvenirs": {
+    "Double Bubble": {
+      "alias": "двойной пузырь",
+      "asset": ""
+    },
+    "Raging Rotor": {
+      "alias": "яростный ротор",
+      "asset": ""
+    },
+    "Bloated Bilesac": {
+      "alias": "вздутый мешок",
+      "asset": ""
+    },
+    "Arctic Coat": {
+      "alias": "арктическое пальто",
+      "asset": ""
+    },
+    "Ishkafel's Kaleidoscope": {
+      "alias": "калейдоскоп",
+      "asset": ""
+    },
+    "Solar Battery": {
+      "alias": "солнечная батарея",
+      "asset": ""
+    },
+    "Dezun Charm": {
+      "alias": "амулет дезуна",
+      "asset": ""
+    },
+    "Wingman's Badge": {
+      "alias": "значок ведомого",
+      "asset": ""
+    },
+    "Seed Repeater": {
+      "alias": "семенной повторитель",
+      "asset": ""
+    },
+    "Sol Apex Mirror": {
+      "alias": "солнечное зеркало",
+      "asset": ""
+    },
+    "Prayer Beads": {
+      "alias": "молитвенные четки",
+      "asset": ""
+    },
+    "Resonant Uchigatana": {
+      "alias": "резонирующая катана",
+      "asset": ""
+    },
+    "Claddish Cutlass": {
+      "alias": "клинок кладда",
+      "asset": ""
+    },
+    "Stomping Metronome": {
+      "alias": "метроном",
+      "asset": ""
+    },
+    "Commander's Warhorn": {
+      "alias": "рог командира боевой горн",
+      "asset": ""
+    },
+    "Smoldering Soul": {
+      "alias": "тлеющая душа",
+      "asset": ""
+    },
+    "Tempest Wraps": {
+      "alias": "обмотки бури",
+      "asset": ""
+    },
+    "Colosseum": {
+      "alias": "колизей",
+      "asset": ""
+    },
+    "Sunburst Quiver": {
+      "alias": "солнечный колчан",
+      "asset": ""
+    },
+    "Deadeye Flintlocks": {
+      "alias": "кремневые пистолеты",
+      "asset": ""
+    },
+    "False Prophet's Manuscripts": {
+      "alias": "рукописи пророка",
+      "asset": ""
+    },
+    "Spread Shooter": {
+      "alias": "спред шутер веер выстрелов",
+      "asset": ""
+    },
+    "Sawed-off Barrel": {
+      "alias": "обрез",
+      "asset": ""
+    },
+    "Heavy Dice": {
+      "alias": "тяжелые кости",
+      "asset": ""
+    },
+    "Cluster Charge": {
+      "alias": "кассетный заряд",
+      "asset": ""
+    },
+    "Barbed Plate": {
+      "alias": "шипованная пластина",
+      "asset": ""
+    },
+    "Rage Band": {
+      "alias": "повязка ярости",
+      "asset": ""
+    },
+    "Rampage Paws": {
+      "alias": "лапы ярости",
+      "asset": ""
+    },
+    "Spiteblood Gland": {
+      "alias": "железа чумы",
+      "asset": ""
+    },
+    "Aether Echoes": {
+      "alias": "эфирное эхо",
+      "asset": ""
+    },
+    "Bladed Fletchettes": {
+      "alias": "лезвия",
+      "asset": ""
+    },
+    "Curse Whistle": {
+      "alias": "свисток проклятия",
+      "asset": ""
+    },
+    "Frogling Flippers": {
+      "alias": "ласты",
+      "asset": ""
+    },
+    "Training Scope": {
+      "alias": "тренировочный прицел",
+      "asset": ""
+    },
+    "Frenzied Whistle": {
+      "alias": "свисток ярости",
+      "asset": ""
+    },
+    "Autocannon": {
+      "alias": "автопушка",
+      "asset": ""
+    }
+  },
+  "augments": {
+    "Magnetic Field • скорость атаки": {
+      "alias": "Arc Warden арк варден магнитное поле",
+      "asset": "arc_warden_magnetic_field"
+    },
+    "Tempest Double • длительность": {
+      "alias": "Arc Warden арк варден двойник",
+      "asset": "arc_warden_tempest_double"
+    },
+    "Counter Helix • урон": {
+      "alias": "Axe акс вращение крутилка контр хеликс",
+      "asset": "axe_counter_helix"
+    },
+    "Berserker's Call • радиус и длительность": {
+      "alias": "Axe акс агр провокация",
+      "asset": "axe_berserkers_call"
+    },
+    "Cosmic Horrors • урон и радиус удара": {
+      "alias": "Bex & Bogg бекс и богг ужасы космоса",
+      "asset": "bex_cosmic_horrors"
+    },
+    "The Howling Mass • длительность и барьер": {
+      "alias": "Bex & Bogg бекс и богг воющая масса",
+      "asset": ""
+    },
+    "Freezing Field • урон и число взрывов": {
+      "alias": "Crystal Maiden цм кристал мейден ледяное поле фризинг филд",
+      "asset": "crystal_maiden_freezing_field"
+    },
+    "Crystal Nova • радиус и замедление": {
+      "alias": "Crystal Maiden цм кристал мейден нова",
+      "asset": "crystal_maiden_crystal_nova"
+    },
+    "Ion Shell • урон в секунду": {
+      "alias": "Dark Seer дарк сир ионный щит",
+      "asset": "dark_seer_ion_shell"
+    },
+    "Vacuum • радиус": {
+      "alias": "Dark Seer дарк сир вакуум",
+      "asset": "dark_seer_vacuum"
+    },
+    "Luminosity • лечение и радиус": {
+      "alias": "Dawnbreaker даунбрейкер валора сияние",
+      "asset": "dawnbreaker_luminosity"
+    },
+    "Starbreaker • радиус и оглушение": {
+      "alias": "Dawnbreaker даунбрейкер валора старбрейкер",
+      "asset": "dawnbreaker_fire_wreath"
+    },
+    "Shadow Wave • число целей": {
+      "alias": "Dazzle даззл волна тени",
+      "asset": "dazzle_shadow_wave"
+    },
+    "Shallow Grave • длительность": {
+      "alias": "Dazzle даззл крест могила",
+      "asset": "dazzle_shallow_grave"
+    },
+    "Flak Cannon • число атак": {
+      "alias": "Gyrocopter гиро гирокоптер флак пушка",
+      "asset": "gyrocopter_flak_cannon"
+    },
+    "Flak Cannon • дополнительные цели": {
+      "alias": "Gyrocopter гиро гирокоптер флак пушка",
+      "asset": "gyrocopter_flak_cannon"
+    },
+    "Acorn Shot • число отскоков": {
+      "alias": "Hoodwink худвинк белка желудь",
+      "asset": "hoodwink_acorn_shot"
+    },
+    "Acorn Shot • базовый и бонусный урон": {
+      "alias": "Hoodwink худвинк белка желудь",
+      "asset": "hoodwink_acorn_shot"
+    },
+    "Chaos Meteor • основной урон и горение": {
+      "alias": "Invoker инвокер метеор",
+      "asset": "invoker_chaos_meteor"
+    },
+    "Ice Wall • урон и длительность": {
+      "alias": "Invoker инвокер ледяная стена",
+      "asset": "invoker_ice_wall"
+    },
+    "Chakra Magic • сокращение перезарядки": {
+      "alias": "Keeper of the Light котл кипер чакра",
+      "asset": "keeper_of_the_light_chakra_magic"
+    },
+    "Chakra Magic • восстановление маны": {
+      "alias": "Keeper of the Light котл кипер чакра",
+      "asset": "keeper_of_the_light_chakra_magic"
+    },
+    "Echo Slash • урон атаки": {
+      "alias": "Kez кез эхо удар",
+      "asset": "kez_echo_slash"
+    },
+    "Echo Slash / Falcon Rush • откат и мана": {
+      "alias": "Kez кез фалькон эхо",
+      "asset": "kez_echo_slash"
+    },
+    "Tidebringer • урон и рассечение": {
+      "alias": "Kunkka кунка капитан прилив сплеш",
+      "asset": "kunkka_tidebringer"
+    },
+    "Tidebringer • перезарядка": {
+      "alias": "Kunkka кунка капитан прилив сплеш",
+      "asset": "kunkka_tidebringer"
+    },
+    "Frogstomp • урон и число ударов": {
+      "alias": "Largo ларго жаба топот",
+      "asset": "largo_frogstomp"
+    },
+    "Frogstomp • радиус": {
+      "alias": "Largo ларго жаба топот",
+      "asset": "largo_frogstomp"
+    },
+    "Commander's Warhorn • число солдат": {
+      "alias": "Legion Commander лк легионка рог горн",
+      "asset": ""
+    },
+    "Fiery Soul • максимум зарядов": {
+      "alias": "Lina лина огненная душа",
+      "asset": "lina_fiery_soul"
+    },
+    "Fiery Soul • скорость атаки и движения": {
+      "alias": "Lina лина огненная душа",
+      "asset": "lina_fiery_soul"
+    },
+    "Unleash • длительность и удары в серии": {
+      "alias": "Marci марси анлиш ульт",
+      "asset": "marci_unleash"
+    },
+    "Unleash • откат и мана": {
+      "alias": "Marci марси анлиш ульт",
+      "asset": "marci_unleash"
+    },
+    "Arena of Blood • длительность": {
+      "alias": "Mars марс арена",
+      "asset": "mars_arena_of_blood"
+    },
+    "Bulwark • снижение урона спереди и сбоку": {
+      "alias": "Mars марс щит",
+      "asset": "mars_bulwark"
+    },
+    "Leap • скорость движения и атаки": {
+      "alias": "Mirana мирана прыжок лип",
+      "asset": "mirana_leap"
+    },
+    "Leap • заряды": {
+      "alias": "Mirana мирана прыжок лип",
+      "asset": "mirana_leap"
+    },
+    "Gunslinger • шанс": {
+      "alias": "Muerta муэрта стрелок",
+      "asset": "muerta_gunslinger"
+    },
+    "Gunslinger • дополнительный урон": {
+      "alias": "Muerta муэрта стрелок",
+      "asset": "muerta_gunslinger"
+    },
+    "False Promise • перезарядка и мана": {
+      "alias": "Oracle оракл обещание",
+      "asset": "oracle_false_promise"
+    },
+    "Purifying Flames • лечение": {
+      "alias": "Oracle оракл очищающий огонь",
+      "asset": "oracle_purifying_flames"
+    },
+    "Lil' Shredder • число атак": {
+      "alias": "Snapfire бабка снапфаер снэпфаер пулемет шреддер лил шреддер",
+      "asset": "snapfire_lil_shredder"
+    },
+    "Lil' Shredder • урон выстрела": {
+      "alias": "Snapfire бабка снапфаер снэпфаер пулемет шреддер лил шреддер",
+      "asset": "snapfire_lil_shredder"
+    },
+    "Headshot • урон и отталкивание": {
+      "alias": "Sniper снайпер дед хедшот выстрел в голову",
+      "asset": "sniper_headshot"
+    },
+    "Headshot • шанс": {
+      "alias": "Sniper снайпер дед хедшот выстрел в голову",
+      "asset": "sniper_headshot"
+    },
+    "Greater Bash • шанс": {
+      "alias": "Spirit Breaker бара спирит брейкер баш",
+      "asset": "spirit_breaker_greater_bash"
+    },
+    "Greater Bash • доля скорости в уроне": {
+      "alias": "Spirit Breaker бара спирит брейкер баш",
+      "asset": "spirit_breaker_greater_bash"
+    },
+    "Proximity Mines • заряды и мана": {
+      "alias": "Techies минер минёр течис мины",
+      "asset": "techies_land_mines"
+    },
+    "Proximity Mines • урон": {
+      "alias": "Techies минер минёр течис мины",
+      "asset": "techies_land_mines"
+    },
+    "Reactive Armor • броня и регенерация": {
+      "alias": "Timbersaw тимбер пила реактивная броня",
+      "asset": "shredder_reactive_armor"
+    },
+    "Reactive Armor • максимум зарядов": {
+      "alias": "Timbersaw тимбер пила реактивная броня",
+      "asset": "shredder_reactive_armor"
+    },
+    "Fervor • скорость за заряд": {
+      "alias": "Troll Warlord тролль трол рвение",
+      "asset": "troll_warlord_fervor"
+    },
+    "Fervor • максимум зарядов": {
+      "alias": "Troll Warlord тролль трол рвение",
+      "asset": "troll_warlord_fervor"
+    },
+    "Enrage • длительность": {
+      "alias": "Ursa урса медведь ярость",
+      "asset": "ursa_enrage"
+    },
+    "Earthshock • урон": {
+      "alias": "Ursa урса медведь землетрясение",
+      "asset": "ursa_earthshock"
+    },
+    "Fury Swipes • урон за атаку": {
+      "alias": "Ursa урса медведь фури свайпс",
+      "asset": "ursa_fury_swipes"
+    },
+    "Noxious Plague • число распространений": {
+      "alias": "Venomancer вено веномансер чума",
+      "asset": "venomancer_noxious_plague"
+    },
+    "Noxious Plague • начальный и периодический урон": {
+      "alias": "Venomancer вено веномансер чума",
+      "asset": "venomancer_noxious_plague"
+    },
+    "Astral Step • восстановление заряда и мана": {
+      "alias": "Void Spirit войд спирит астрал шаг",
+      "asset": "void_spirit_astral_step"
+    },
+    "Aether Remnant • урон": {
+      "alias": "Void Spirit войд спирит ремнант",
+      "asset": "void_spirit_aether_remnant"
+    },
+    "Focus Fire • длительность": {
+      "alias": "Windranger вр виндрангер винда фокус фаер",
+      "asset": "windrunner_focusfire"
+    },
+    "Windrun • перезарядка и мана": {
+      "alias": "Windranger вр виндрангер винда виндран",
+      "asset": "windrunner_windrun"
+    },
+    "Gladiators, Unite! • радиус и длительность": {
+      "alias": "Legion Commander лк легионка гладиаторы",
+      "asset": ""
+    }
+  }
+}

@@ -1,0 +1,1091 @@
+{
+  "schemaVersion": 1,
+  "heroes": {
+    "Arc Warden": {
+      "patch": "7.42a",
+      "date": "2026-12-26",
+      "title": "Два стрелка",
+      "items": [
+        "Mjollnir",
+        "Daedalus",
+        "Satanic"
+      ],
+      "relics": [
+        "Ballista"
+      ],
+      "souvenirs": [
+        "Double Bubble"
+      ],
+      "augments": [
+        "Magnetic Field • скорость атаки",
+        "Tempest Double • длительность"
+      ],
+      "cogs": "Атака → Выживание → Ресурсы",
+      "early": "Ставь поле под обе копии. Молнии помогают чистить волны, затем усиливай отдельные удары.",
+      "hard": "Не заводи героя и двойника под одну атаку босса.",
+      "uncertainty": "Авторский порядок. Есть победы героя на D5, точное совпадение сборки не проверено.",
+      "sources": [
+        "https://midwaymadness.org/hero",
+        "https://midwaymadness.org/augments",
+        "https://midwaymadness.org/souvenirs",
+        "https://midwaymadness.org/antiques",
+        "https://midwaymadness.org/upgrade-planner",
+        "https://midwaymadness.org/best-heroes",
+        "https://midwaymadness.org/changelog"
+      ],
+      "victory": "",
+      "report": ""
+    },
+    "Axe": {
+      "patch": "7.42a",
+      "date": "2026-12-26",
+      "title": "Ответное вращение",
+      "items": [
+        "Shiva's Guard",
+        "Assault Cuirass",
+        "Aghanim's Scepter"
+      ],
+      "relics": [
+        "Havoc Hammer"
+      ],
+      "souvenirs": [
+        "Raging Rotor"
+      ],
+      "augments": [
+        "Counter Helix • урон",
+        "Berserker's Call • радиус и длительность"
+      ],
+      "cogs": "Выживание → Ресурсы → Атака",
+      "early": "Собирай мелких врагов у капитана и провоцируй всю группу для частых вращений.",
+      "hard": "Сначала броня. Не заходи в следующую группу до восстановления провокации.",
+      "uncertainty": "Авторский порядок. Есть победы героя на D4–6+, точное совпадение сборки не проверено.",
+      "sources": [
+        "https://midwaymadness.org/hero",
+        "https://midwaymadness.org/augments",
+        "https://midwaymadness.org/souvenirs",
+        "https://midwaymadness.org/antiques",
+        "https://midwaymadness.org/upgrade-planner",
+        "https://midwaymadness.org/best-heroes",
+        "https://midwaymadness.org/changelog"
+      ],
+      "victory": "",
+      "report": ""
+    },
+    "Bex & Bogg": {
+      "patch": "7.42a",
+      "date": "2026-12-26",
+      "title": "Взрывающиеся призывы",
+      "items": [
+        "Kaya and Sange",
+        "Octarine Core",
+        "Boots of Bearing"
+      ],
+      "relics": [
+        "Spell Prism"
+      ],
+      "souvenirs": [
+        "Bloated Bilesac"
+      ],
+      "augments": [
+        "Cosmic Horrors • урон и радиус удара",
+        "The Howling Mass • длительность и барьер"
+      ],
+      "cogs": "Заклинания → Сила (примочки) → Выживание",
+      "early": "Призывай существ в узком проходе. Их взрывы после гибели выгоднее в плотной группе.",
+      "hard": "Меняй сувенир на Curse Whistle, если команде не хватает лечения.",
+      "uncertainty": "Авторский порядок. Есть победы героя на D4 / 5 / 6+, точное совпадение сборки не проверено.",
+      "sources": [
+        "https://midwaymadness.org/hero",
+        "https://midwaymadness.org/augments",
+        "https://midwaymadness.org/souvenirs",
+        "https://midwaymadness.org/antiques",
+        "https://midwaymadness.org/upgrade-planner",
+        "https://midwaymadness.org/best-heroes",
+        "https://midwaymadness.org/changelog"
+      ],
+      "victory": "",
+      "report": ""
+    },
+    "Crystal Maiden": {
+      "patch": "7.42a",
+      "date": "2026-12-26",
+      "title": "Ледяное поле",
+      "items": [
+        "Kaya and Sange",
+        "Black King Bar",
+        "Aghanim's Scepter"
+      ],
+      "relics": [
+        "Spell Prism"
+      ],
+      "souvenirs": [
+        "Arctic Coat"
+      ],
+      "augments": [
+        "Freezing Field • урон и число взрывов",
+        "Crystal Nova • радиус и замедление"
+      ],
+      "cogs": "Заклинания → Сила (примочки) → Выживание",
+      "early": "Замедли волну перед полем. Начинай канал после того, как танк стянул врагов.",
+      "hard": "Отложи усиление урона ради защиты от прерываний. Выходи из опасной зоны даже ценой канала.",
+      "uncertainty": "Авторский порядок. Точный победный набор не проверен.",
+      "sources": [
+        "https://midwaymadness.org/hero",
+        "https://midwaymadness.org/augments",
+        "https://midwaymadness.org/souvenirs",
+        "https://midwaymadness.org/antiques",
+        "https://midwaymadness.org/upgrade-planner",
+        "https://midwaymadness.org/best-heroes",
+        "https://midwaymadness.org/changelog"
+      ],
+      "victory": "",
+      "report": ""
+    },
+    "Dark Seer": {
+      "patch": "7.42a",
+      "date": "2026-12-26",
+      "title": "Щит на первой линии",
+      "items": [
+        "Guardian Greaves",
+        "Shiva's Guard",
+        "Octarine Core"
+      ],
+      "relics": [
+        "Spell Prism"
+      ],
+      "souvenirs": [
+        "Ishkafel's Kaleidoscope"
+      ],
+      "augments": [
+        "Ion Shell • урон в секунду",
+        "Vacuum • радиус"
+      ],
+      "cogs": "Заклинания → Ресурсы → Выживание",
+      "early": "Наложи щит на бойца ближнего боя и стягивай к нему волну. Surge оставь для смены позиции.",
+      "hard": "Не стягивай опасных противников к дальним союзникам.",
+      "uncertainty": "Авторский порядок. Точный победный набор не проверен.",
+      "sources": [
+        "https://midwaymadness.org/hero",
+        "https://midwaymadness.org/augments",
+        "https://midwaymadness.org/souvenirs",
+        "https://midwaymadness.org/antiques",
+        "https://midwaymadness.org/upgrade-planner",
+        "https://midwaymadness.org/best-heroes",
+        "https://midwaymadness.org/changelog"
+      ],
+      "victory": "",
+      "report": ""
+    },
+    "Dawnbreaker": {
+      "patch": "7.42a",
+      "date": "2026-12-26",
+      "title": "Удары и лечение",
+      "items": [
+        "Sange and Yasha",
+        "Assault Cuirass",
+        "Satanic"
+      ],
+      "relics": [
+        "Paladin Sword"
+      ],
+      "souvenirs": [
+        "Solar Battery"
+      ],
+      "augments": [
+        "Luminosity • лечение и радиус",
+        "Starbreaker • радиус и оглушение"
+      ],
+      "cogs": "Выживание → Ресурсы → Атака",
+      "early": "Держись в пределах лечения от союзников и направляй серию ударов вдоль волны.",
+      "hard": "Сбереги Solar Guardian для отхода к группе после рывка.",
+      "uncertainty": "Авторский порядок. Есть победы героя на D4 / 5, точное совпадение сборки не проверено.",
+      "sources": [
+        "https://midwaymadness.org/hero",
+        "https://midwaymadness.org/augments",
+        "https://midwaymadness.org/souvenirs",
+        "https://midwaymadness.org/antiques",
+        "https://midwaymadness.org/upgrade-planner",
+        "https://midwaymadness.org/best-heroes",
+        "https://midwaymadness.org/changelog"
+      ],
+      "victory": "",
+      "report": ""
+    },
+    "Dazzle": {
+      "patch": "7.42a",
+      "date": "2026-12-26",
+      "title": "Цепочка лечения",
+      "items": [
+        "Guardian Greaves",
+        "Octarine Core",
+        "Wind Waker"
+      ],
+      "relics": [
+        "Spell Prism"
+      ],
+      "souvenirs": [
+        "Dezun Charm"
+      ],
+      "augments": [
+        "Shadow Wave • число целей",
+        "Shallow Grave • длительность"
+      ],
+      "cogs": "Заклинания → Ресурсы → Выживание",
+      "early": "Держи между собой и танком союзника для передачи волны. Сохраняй Grave для смертельного удара.",
+      "hard": "Ускорь восстановление Grave до покупки второго спасения.",
+      "uncertainty": "Авторский порядок. Есть победы героя на D5, точное совпадение сборки не проверено.",
+      "sources": [
+        "https://midwaymadness.org/hero",
+        "https://midwaymadness.org/augments",
+        "https://midwaymadness.org/souvenirs",
+        "https://midwaymadness.org/antiques",
+        "https://midwaymadness.org/upgrade-planner",
+        "https://midwaymadness.org/best-heroes",
+        "https://midwaymadness.org/changelog"
+      ],
+      "victory": "",
+      "report": ""
+    },
+    "Gyrocopter": {
+      "patch": "7.42a",
+      "date": "2026-12-26",
+      "title": "Огонь по волне",
+      "items": [
+        "Mjollnir",
+        "Daedalus",
+        "Satanic"
+      ],
+      "relics": [
+        "Watcher's Gaze"
+      ],
+      "souvenirs": [
+        "Wingman's Badge"
+      ],
+      "augments": [
+        "Flak Cannon • число атак",
+        "Flak Cannon • дополнительные цели"
+      ],
+      "cogs": "Атака → Выживание → Ресурсы",
+      "early": "Включай залп при подходе подкрепления. Основные атаки направляй в самого живучего врага.",
+      "hard": "Если босс остаётся один, усиливай отдельный удар вместо числа целей.",
+      "uncertainty": "Авторский порядок. Точный победный набор не проверен.",
+      "sources": [
+        "https://midwaymadness.org/hero",
+        "https://midwaymadness.org/augments",
+        "https://midwaymadness.org/souvenirs",
+        "https://midwaymadness.org/antiques",
+        "https://midwaymadness.org/upgrade-planner",
+        "https://midwaymadness.org/best-heroes",
+        "https://midwaymadness.org/changelog"
+      ],
+      "victory": "",
+      "report": ""
+    },
+    "Hoodwink": {
+      "patch": "7.42a",
+      "date": "2026-12-26",
+      "title": "Цепь желудей",
+      "items": [
+        "Mjollnir",
+        "Daedalus",
+        "Butterfly"
+      ],
+      "relics": [
+        "Ballista"
+      ],
+      "souvenirs": [
+        "Seed Repeater"
+      ],
+      "augments": [
+        "Acorn Shot • число отскоков",
+        "Acorn Shot • базовый и бонусный урон"
+      ],
+      "cogs": "Атака → Выживание → Ресурсы",
+      "early": "Целься в капитана, пока рядом ещё есть враги для отскока.",
+      "hard": "На одиночной цели предпочитай урон и дальность дополнительным отскокам.",
+      "uncertainty": "Авторский порядок. Точный победный набор не проверен.",
+      "sources": [
+        "https://midwaymadness.org/hero",
+        "https://midwaymadness.org/augments",
+        "https://midwaymadness.org/souvenirs",
+        "https://midwaymadness.org/antiques",
+        "https://midwaymadness.org/upgrade-planner",
+        "https://midwaymadness.org/best-heroes",
+        "https://midwaymadness.org/changelog"
+      ],
+      "victory": "",
+      "report": ""
+    },
+    "Invoker": {
+      "patch": "7.42a",
+      "date": "2026-12-26",
+      "title": "Огненная дорожка",
+      "items": [
+        "Kaya and Sange",
+        "Octarine Core",
+        "Wind Waker"
+      ],
+      "relics": [
+        "Spell Prism"
+      ],
+      "souvenirs": [
+        "Sol Apex Mirror"
+      ],
+      "augments": [
+        "Chaos Meteor • основной урон и горение",
+        "Ice Wall • урон и длительность"
+      ],
+      "cogs": "Заклинания → Сила (примочки) → Выживание",
+      "early": "Стена задержит волну на пути метеора. Направляй его вдоль коридора.",
+      "hard": "Придержи контроль для подкрепления и усиливай союзника через Alacrity между залпами.",
+      "uncertainty": "Авторский порядок. Есть победы героя на D4 / 5, точное совпадение сборки не проверено.",
+      "sources": [
+        "https://midwaymadness.org/hero",
+        "https://midwaymadness.org/augments",
+        "https://midwaymadness.org/souvenirs",
+        "https://midwaymadness.org/antiques",
+        "https://midwaymadness.org/upgrade-planner",
+        "https://midwaymadness.org/best-heroes",
+        "https://midwaymadness.org/changelog"
+      ],
+      "victory": "",
+      "report": ""
+    },
+    "Keeper of the Light": {
+      "patch": "7.42a",
+      "date": "2026-12-26",
+      "title": "Повторные заклинания",
+      "items": [
+        "Guardian Greaves",
+        "Octarine Core",
+        "Wind Waker"
+      ],
+      "relics": [
+        "Spell Prism"
+      ],
+      "souvenirs": [
+        "Prayer Beads"
+      ],
+      "augments": [
+        "Chakra Magic • сокращение перезарядки",
+        "Chakra Magic • восстановление маны"
+      ],
+      "cogs": "Заклинания → Ресурсы → Выживание",
+      "early": "Давай Chakra после дорогой способности союзника, чтобы вернуть и время, и ману.",
+      "hard": "Заранее выбери получателя Chakra. Для лечения усиливай Spirit Form.",
+      "uncertainty": "Авторский порядок. Есть победы героя на D4 / 5, точное совпадение сборки не проверено.",
+      "sources": [
+        "https://midwaymadness.org/hero",
+        "https://midwaymadness.org/augments",
+        "https://midwaymadness.org/souvenirs",
+        "https://midwaymadness.org/antiques",
+        "https://midwaymadness.org/upgrade-planner",
+        "https://midwaymadness.org/best-heroes",
+        "https://midwaymadness.org/changelog"
+      ],
+      "victory": "",
+      "report": ""
+    },
+    "Kez": {
+      "patch": "7.42a",
+      "date": "2026-12-26",
+      "title": "Повторные удары",
+      "items": [
+        "Mjollnir",
+        "Daedalus",
+        "Satanic"
+      ],
+      "relics": [
+        "Watcher's Gaze"
+      ],
+      "souvenirs": [
+        "Resonant Uchigatana"
+      ],
+      "augments": [
+        "Echo Slash • урон атаки",
+        "Echo Slash / Falcon Rush • откат и мана"
+      ],
+      "cogs": "Атака → Выживание → Ресурсы",
+      "early": "Выстрой врагов в линию под серию ударов, затем добивай капитана обычными атаками.",
+      "hard": "Оставляй ману на выход. Если опасно стоять у босса, атакуй короткими сериями.",
+      "uncertainty": "Авторский порядок. Точный победный набор не проверен.",
+      "sources": [
+        "https://midwaymadness.org/hero",
+        "https://midwaymadness.org/augments",
+        "https://midwaymadness.org/souvenirs",
+        "https://midwaymadness.org/antiques",
+        "https://midwaymadness.org/upgrade-planner",
+        "https://midwaymadness.org/best-heroes",
+        "https://midwaymadness.org/changelog"
+      ],
+      "victory": "",
+      "report": ""
+    },
+    "Kunkka": {
+      "patch": "7.42a",
+      "date": "2026-12-26",
+      "title": "Удар через волну",
+      "items": [
+        "Assault Cuirass",
+        "Daedalus",
+        "Satanic"
+      ],
+      "relics": [
+        "Havoc Hammer"
+      ],
+      "souvenirs": [
+        "Claddish Cutlass"
+      ],
+      "augments": [
+        "Tidebringer • урон и рассечение",
+        "Tidebringer • перезарядка"
+      ],
+      "cogs": "Выживание → Ресурсы → Атака",
+      "early": "Разверни ближнюю цель спиной к остальной группе. Удар по ней должен накрыть капитана.",
+      "hard": "Броню собирай раньше критов. Используй Torrent, пока ждёшь усиленный удар.",
+      "uncertainty": "Авторский порядок. Есть победы героя на D8, точное совпадение сборки не проверено.",
+      "sources": [
+        "https://midwaymadness.org/hero",
+        "https://midwaymadness.org/augments",
+        "https://midwaymadness.org/souvenirs",
+        "https://midwaymadness.org/antiques",
+        "https://midwaymadness.org/upgrade-planner",
+        "https://midwaymadness.org/best-heroes",
+        "https://midwaymadness.org/changelog"
+      ],
+      "victory": "",
+      "report": ""
+    },
+    "Largo": {
+      "patch": "7.42a",
+      "date": "2026-12-26",
+      "title": "Ритм и контроль",
+      "items": [
+        "Guardian Greaves",
+        "Kaya and Sange",
+        "Octarine Core"
+      ],
+      "relics": [
+        "Havoc Hammer"
+      ],
+      "souvenirs": [
+        "Stomping Metronome"
+      ],
+      "augments": [
+        "Frogstomp • урон и число ударов",
+        "Frogstomp • радиус"
+      ],
+      "cogs": "Заклинания → Ресурсы → Выживание",
+      "early": "Играй в ритм рядом с передней линией, чтобы дополнительные удары попадали в группу.",
+      "hard": "Смещайся вместе с танком. Под угрозой гибели меняй приоритет на лечение Island Elixir.",
+      "uncertainty": "Авторский порядок. Точный победный набор не проверен.",
+      "sources": [
+        "https://midwaymadness.org/hero",
+        "https://midwaymadness.org/augments",
+        "https://midwaymadness.org/souvenirs",
+        "https://midwaymadness.org/antiques",
+        "https://midwaymadness.org/upgrade-planner",
+        "https://midwaymadness.org/best-heroes",
+        "https://midwaymadness.org/changelog"
+      ],
+      "victory": "",
+      "report": ""
+    },
+    "Legion Commander": {
+      "patch": "7.42a",
+      "date": "2026-12-26",
+      "title": "Отряд и ауры",
+      "items": [
+        "Assault Cuirass",
+        "Daedalus",
+        "Crimson Guard"
+      ],
+      "relics": [
+        "Minotaur Horn"
+      ],
+      "souvenirs": [
+        "Commander's Warhorn"
+      ],
+      "augments": [
+        "Commander's Warhorn • число солдат",
+        "Gladiators, Unite! • радиус и длительность"
+      ],
+      "cogs": "Выживание → Ресурсы → Атака",
+      "early": "Собирай ауру под солдат и команду. Применяй усиление до гибели группы врагов.",
+      "hard": "Если отряд быстро погибает, перенеси Crimson Guard перед критами.",
+      "uncertainty": "Авторский порядок. Есть победы героя на D8, точное совпадение сборки не проверено.",
+      "sources": [
+        "https://midwaymadness.org/hero",
+        "https://midwaymadness.org/augments",
+        "https://midwaymadness.org/souvenirs",
+        "https://midwaymadness.org/antiques",
+        "https://midwaymadness.org/upgrade-planner",
+        "https://midwaymadness.org/best-heroes",
+        "https://midwaymadness.org/changelog"
+      ],
+      "victory": "D8 · Insanity 3 · 46:04. В отчёте: Commander's Warhorn (+5 солдат), Gladiators, Unite! (радиус и длительность). Финиш: Sacred Relic, Assault Cuirass, Daedalus, Desolator, Crimson Guard, Sabatons of Mordiggian. Это состав на финише, порядок покупки неизвестен.",
+      "report": "https://midwaymadness.org/en/publications/7b1d6acc5f58940045e904d6e2d52eb0/"
+    },
+    "Lina": {
+      "patch": "7.42a",
+      "date": "2026-12-26",
+      "title": "Огонь с руки",
+      "items": [
+        "Mjollnir",
+        "Daedalus",
+        "Black King Bar"
+      ],
+      "relics": [
+        "Timeless Relic"
+      ],
+      "souvenirs": [
+        "Smoldering Soul"
+      ],
+      "augments": [
+        "Fiery Soul • максимум зарядов",
+        "Fiery Soul • скорость атаки и движения"
+      ],
+      "cogs": "Атака → Выживание → Ресурсы",
+      "early": "Чередуй заклинания и выстрелы, чтобы не терять заряды во время длинной волны.",
+      "hard": "Сбереги оглушение для подходящих врагов. Уходи в сторону между атаками.",
+      "uncertainty": "Авторский порядок. Точный победный набор не проверен.",
+      "sources": [
+        "https://midwaymadness.org/hero",
+        "https://midwaymadness.org/augments",
+        "https://midwaymadness.org/souvenirs",
+        "https://midwaymadness.org/antiques",
+        "https://midwaymadness.org/upgrade-planner",
+        "https://midwaymadness.org/best-heroes",
+        "https://midwaymadness.org/changelog"
+      ],
+      "victory": "",
+      "report": ""
+    },
+    "Marci": {
+      "patch": "7.42a",
+      "date": "2026-12-26",
+      "title": "Короткие серии",
+      "items": [
+        "Sange and Yasha",
+        "Daedalus",
+        "Satanic"
+      ],
+      "relics": [
+        "Paladin Sword"
+      ],
+      "souvenirs": [
+        "Tempest Wraps"
+      ],
+      "augments": [
+        "Unleash • длительность и удары в серии",
+        "Unleash • откат и мана"
+      ],
+      "cogs": "Атака → Выживание → Ресурсы",
+      "early": "Начинай серию после перемещения босса, чтобы не тратить время усиления на погоню.",
+      "hard": "Не расходуй Rebound для входа, если нет другого пути назад.",
+      "uncertainty": "Авторский порядок. Точный победный набор не проверен.",
+      "sources": [
+        "https://midwaymadness.org/hero",
+        "https://midwaymadness.org/augments",
+        "https://midwaymadness.org/souvenirs",
+        "https://midwaymadness.org/antiques",
+        "https://midwaymadness.org/upgrade-planner",
+        "https://midwaymadness.org/best-heroes",
+        "https://midwaymadness.org/changelog"
+      ],
+      "victory": "",
+      "report": ""
+    },
+    "Mars": {
+      "patch": "7.42a",
+      "date": "2026-12-26",
+      "title": "Защита арены",
+      "items": [
+        "Shiva's Guard",
+        "Assault Cuirass",
+        "Aghanim's Scepter"
+      ],
+      "relics": [
+        "Penta-Edged Sword"
+      ],
+      "souvenirs": [
+        "Colosseum"
+      ],
+      "augments": [
+        "Arena of Blood • длительность",
+        "Bulwark • снижение урона спереди и сбоку"
+      ],
+      "cogs": "Выживание → Ресурсы → Атака",
+      "early": "Ставь арену между волной и стрелками. Держи щит лицом к основной группе.",
+      "hard": "Сокращай откат арены, если следующая волна приходит раньше её готовности.",
+      "uncertainty": "Авторский порядок. Есть победы героя на D5, точное совпадение сборки не проверено.",
+      "sources": [
+        "https://midwaymadness.org/hero",
+        "https://midwaymadness.org/augments",
+        "https://midwaymadness.org/souvenirs",
+        "https://midwaymadness.org/antiques",
+        "https://midwaymadness.org/upgrade-planner",
+        "https://midwaymadness.org/best-heroes",
+        "https://midwaymadness.org/changelog"
+      ],
+      "victory": "",
+      "report": ""
+    },
+    "Mirana": {
+      "patch": "7.42a",
+      "date": "2026-12-26",
+      "title": "Стрельба после прыжка",
+      "items": [
+        "Mjollnir",
+        "Daedalus",
+        "Butterfly"
+      ],
+      "relics": [
+        "Treads of Ermacor"
+      ],
+      "souvenirs": [
+        "Sunburst Quiver"
+      ],
+      "augments": [
+        "Leap • скорость движения и атаки",
+        "Leap • заряды"
+      ],
+      "cogs": "Атака → Выживание → Ресурсы",
+      "early": "Прыгай поперёк линии атаки, сохраняя дистанцию для непрерывной стрельбы.",
+      "hard": "Последний заряд всегда оставляй на уклонение. При нехватке лечения замени Butterfly на Satanic.",
+      "uncertainty": "Авторский порядок. Точный победный набор не проверен.",
+      "sources": [
+        "https://midwaymadness.org/hero",
+        "https://midwaymadness.org/augments",
+        "https://midwaymadness.org/souvenirs",
+        "https://midwaymadness.org/antiques",
+        "https://midwaymadness.org/upgrade-planner",
+        "https://midwaymadness.org/best-heroes",
+        "https://midwaymadness.org/changelog"
+      ],
+      "victory": "",
+      "report": ""
+    },
+    "Muerta": {
+      "patch": "7.42a",
+      "date": "2026-12-26",
+      "title": "Дополнительные выстрелы",
+      "items": [
+        "Mjollnir",
+        "Daedalus",
+        "Parasma"
+      ],
+      "relics": [
+        "Ballista"
+      ],
+      "souvenirs": [
+        "Deadeye Flintlocks"
+      ],
+      "augments": [
+        "Gunslinger • шанс",
+        "Gunslinger • дополнительный урон"
+      ],
+      "cogs": "Атака → Выживание → Ресурсы",
+      "early": "Чем чаще срабатывает Gunslinger, тем полезнее сувенир. Стреляй по капитану среди мелких целей.",
+      "hard": "Не трать Pierce the Veil перед фазой, когда босс уходит из радиуса.",
+      "uncertainty": "Авторский порядок. Есть победы героя на D4–6+, точное совпадение сборки не проверено.",
+      "sources": [
+        "https://midwaymadness.org/hero",
+        "https://midwaymadness.org/augments",
+        "https://midwaymadness.org/souvenirs",
+        "https://midwaymadness.org/antiques",
+        "https://midwaymadness.org/upgrade-planner",
+        "https://midwaymadness.org/best-heroes",
+        "https://midwaymadness.org/changelog"
+      ],
+      "victory": "",
+      "report": ""
+    },
+    "Oracle": {
+      "patch": "7.42a",
+      "date": "2026-12-26",
+      "title": "Окно спасения",
+      "items": [
+        "Guardian Greaves",
+        "Octarine Core",
+        "Wind Waker"
+      ],
+      "relics": [
+        "Spell Prism"
+      ],
+      "souvenirs": [
+        "False Prophet's Manuscripts"
+      ],
+      "augments": [
+        "False Promise • перезарядка и мана",
+        "Purifying Flames • лечение"
+      ],
+      "cogs": "Заклинания → Ресурсы → Выживание",
+      "early": "Оставь лечение на время действия False Promise. Держи в радиусе того, кто принимает первый удар.",
+      "hard": "Усиль длительность спасения, если не успеваешь восстановить здоровье цели.",
+      "uncertainty": "Авторский порядок. Есть победы героя на D5, точное совпадение сборки не проверено.",
+      "sources": [
+        "https://midwaymadness.org/hero",
+        "https://midwaymadness.org/augments",
+        "https://midwaymadness.org/souvenirs",
+        "https://midwaymadness.org/antiques",
+        "https://midwaymadness.org/upgrade-planner",
+        "https://midwaymadness.org/best-heroes",
+        "https://midwaymadness.org/changelog"
+      ],
+      "victory": "",
+      "report": ""
+    },
+    "Snapfire": {
+      "patch": "7.42a",
+      "date": "2026-12-26",
+      "title": "Залп по группе",
+      "items": [
+        "Mjollnir",
+        "Daedalus",
+        "Satanic"
+      ],
+      "relics": [
+        "Ballista"
+      ],
+      "souvenirs": [
+        "Spread Shooter"
+      ],
+      "augments": [
+        "Lil' Shredder • число атак",
+        "Lil' Shredder • урон выстрела"
+      ],
+      "cogs": "Атака → Выживание → Ресурсы",
+      "early": "Выбери живучую цель рядом с волной. Побочные выстрелы расчистят пространство, пока основной залп идёт в капитана.",
+      "hard": "На одиночном боссе бери откат Lil' Shredder вместо расширения охвата. Держи Cookie для отхода.",
+      "uncertainty": "Авторский порядок. Точный победный набор не проверен.",
+      "sources": [
+        "https://midwaymadness.org/hero",
+        "https://midwaymadness.org/augments",
+        "https://midwaymadness.org/souvenirs",
+        "https://midwaymadness.org/antiques",
+        "https://midwaymadness.org/upgrade-planner",
+        "https://midwaymadness.org/best-heroes",
+        "https://midwaymadness.org/changelog"
+      ],
+      "victory": "",
+      "report": ""
+    },
+    "Sniper": {
+      "patch": "7.42a",
+      "date": "2026-12-26",
+      "title": "Конус дроби",
+      "items": [
+        "Mjollnir",
+        "Daedalus",
+        "Satanic"
+      ],
+      "relics": [
+        "Ballista"
+      ],
+      "souvenirs": [
+        "Sawed-off Barrel"
+      ],
+      "augments": [
+        "Headshot • урон и отталкивание",
+        "Headshot • шанс"
+      ],
+      "cogs": "Атака → Выживание → Ресурсы",
+      "early": "Держи волну в одном секторе перед собой. Стреляй по линии, по которой враги идут к танку.",
+      "hard": "Когда опасно сближаться, переходи на дальний огонь и усиливай Take Aim.",
+      "uncertainty": "Авторский порядок. Есть победы героя на D4–6+, точное совпадение сборки не проверено.",
+      "sources": [
+        "https://midwaymadness.org/hero",
+        "https://midwaymadness.org/augments",
+        "https://midwaymadness.org/souvenirs",
+        "https://midwaymadness.org/antiques",
+        "https://midwaymadness.org/upgrade-planner",
+        "https://midwaymadness.org/best-heroes",
+        "https://midwaymadness.org/changelog"
+      ],
+      "victory": "",
+      "report": ""
+    },
+    "Spirit Breaker": {
+      "patch": "7.42a",
+      "date": "2026-12-26",
+      "title": "Удары на скорости",
+      "items": [
+        "Sange and Yasha",
+        "Assault Cuirass",
+        "Satanic"
+      ],
+      "relics": [
+        "Apex"
+      ],
+      "souvenirs": [
+        "Heavy Dice"
+      ],
+      "augments": [
+        "Greater Bash • шанс",
+        "Greater Bash • доля скорости в уроне"
+      ],
+      "cogs": "Выживание → Ресурсы → Атака",
+      "early": "Ускоряйся до контакта и выбирай короткий путь через волну к союзникам.",
+      "hard": "Для рискованных заходов добавь барьер Bulldoze. Не разрывай дистанцию с лекарем.",
+      "uncertainty": "Авторский порядок. Есть победы героя на D4, точное совпадение сборки не проверено. Доступность Apex для героя требует проверки.",
+      "sources": [
+        "https://midwaymadness.org/hero",
+        "https://midwaymadness.org/augments",
+        "https://midwaymadness.org/souvenirs",
+        "https://midwaymadness.org/antiques",
+        "https://midwaymadness.org/upgrade-planner",
+        "https://midwaymadness.org/best-heroes",
+        "https://midwaymadness.org/changelog"
+      ],
+      "victory": "",
+      "report": ""
+    },
+    "Techies": {
+      "patch": "7.42a",
+      "date": "2026-12-26",
+      "title": "Минный коридор",
+      "items": [
+        "Kaya and Sange",
+        "Octarine Core",
+        "Wind Waker"
+      ],
+      "relics": [
+        "Timeless Relic"
+      ],
+      "souvenirs": [
+        "Cluster Charge"
+      ],
+      "augments": [
+        "Proximity Mines • заряды и мана",
+        "Proximity Mines • урон"
+      ],
+      "cogs": "Заклинания → Сила (примочки) → Выживание",
+      "early": "Клади мины по пути следующей волны. Перекрывай узкие проходы, а не уже пустой центр.",
+      "hard": "Расставляй заряды на пути отхода и оставляй место для манёвра.",
+      "uncertainty": "Авторский порядок. Точный победный набор не проверен.",
+      "sources": [
+        "https://midwaymadness.org/hero",
+        "https://midwaymadness.org/augments",
+        "https://midwaymadness.org/souvenirs",
+        "https://midwaymadness.org/antiques",
+        "https://midwaymadness.org/upgrade-planner",
+        "https://midwaymadness.org/best-heroes",
+        "https://midwaymadness.org/changelog"
+      ],
+      "victory": "",
+      "report": ""
+    },
+    "Timbersaw": {
+      "patch": "7.42a",
+      "date": "2026-12-26",
+      "title": "Долгий контакт",
+      "items": [
+        "Kaya and Sange",
+        "Bloodstone",
+        "Guardian Greaves"
+      ],
+      "relics": [
+        "Arcanist's Armor"
+      ],
+      "souvenirs": [
+        "Barbed Plate"
+      ],
+      "augments": [
+        "Reactive Armor • броня и регенерация",
+        "Reactive Armor • максимум зарядов"
+      ],
+      "cogs": "Выживание → Ресурсы → Атака",
+      "early": "Набери защиту на мелких противниках перед встречей с капитаном и веди волну через Chakram.",
+      "hard": "Заранее выбери дерево для отхода. Не рассчитывай на броню против магических атак.",
+      "uncertainty": "Авторский порядок. Точный победный набор не проверен.",
+      "sources": [
+        "https://midwaymadness.org/hero",
+        "https://midwaymadness.org/augments",
+        "https://midwaymadness.org/souvenirs",
+        "https://midwaymadness.org/antiques",
+        "https://midwaymadness.org/upgrade-planner",
+        "https://midwaymadness.org/best-heroes",
+        "https://midwaymadness.org/changelog"
+      ],
+      "victory": "",
+      "report": ""
+    },
+    "Troll Warlord": {
+      "patch": "7.42a",
+      "date": "2026-12-26",
+      "title": "Накопление скорости",
+      "items": [
+        "Sange and Yasha",
+        "Daedalus",
+        "Satanic"
+      ],
+      "relics": [
+        "Watcher's Gaze"
+      ],
+      "souvenirs": [
+        "Rage Band"
+      ],
+      "augments": [
+        "Fervor • скорость за заряд",
+        "Fervor • максимум зарядов"
+      ],
+      "cogs": "Атака → Выживание → Ресурсы",
+      "early": "Дольше бей одну живучую цель. Сувенир смягчит потерю зарядов при смене цели.",
+      "hard": "Оставь Battle Trance до ответного удара босса и вложись в длительность.",
+      "uncertainty": "Авторский порядок. Есть победы героя на D5 / 6+, точное совпадение сборки не проверено.",
+      "sources": [
+        "https://midwaymadness.org/hero",
+        "https://midwaymadness.org/augments",
+        "https://midwaymadness.org/souvenirs",
+        "https://midwaymadness.org/antiques",
+        "https://midwaymadness.org/upgrade-planner",
+        "https://midwaymadness.org/best-heroes",
+        "https://midwaymadness.org/changelog"
+      ],
+      "victory": "",
+      "report": ""
+    },
+    "Ursa": {
+      "patch": "7.42a",
+      "date": "2026-12-26",
+      "title": "Топот и ярость",
+      "items": [
+        "Sange and Yasha",
+        "Assault Cuirass",
+        "Satanic"
+      ],
+      "relics": [
+        "Penta-Edged Sword"
+      ],
+      "souvenirs": [
+        "Rampage Paws"
+      ],
+      "augments": [
+        "Enrage • длительность",
+        "Earthshock • урон",
+        "Fury Swipes • урон за атаку"
+      ],
+      "cogs": "Атака → Выживание → Ресурсы",
+      "early": "Стой рядом с капитаном во время Enrage, чтобы повторные волны Earthshock задевали его окружение.",
+      "hard": "На боссе подними Fury Swipes на первое место и береги Enrage для опасной серии.",
+      "uncertainty": "Авторский порядок. Есть победы героя на D5, точное совпадение сборки не проверено.",
+      "sources": [
+        "https://midwaymadness.org/hero",
+        "https://midwaymadness.org/augments",
+        "https://midwaymadness.org/souvenirs",
+        "https://midwaymadness.org/antiques",
+        "https://midwaymadness.org/upgrade-planner",
+        "https://midwaymadness.org/best-heroes",
+        "https://midwaymadness.org/changelog"
+      ],
+      "victory": "",
+      "report": ""
+    },
+    "Venomancer": {
+      "patch": "7.42a",
+      "date": "2026-12-26",
+      "title": "Заражение волны",
+      "items": [
+        "Boots of Bearing",
+        "Octarine Core",
+        "Bloodstone"
+      ],
+      "relics": [
+        "Spell Prism"
+      ],
+      "souvenirs": [
+        "Spiteblood Gland"
+      ],
+      "augments": [
+        "Noxious Plague • число распространений",
+        "Noxious Plague • начальный и периодический урон"
+      ],
+      "cogs": "Заклинания → Сила (примочки) → Выживание",
+      "early": "Начинай с цели в центре плотной группы. Отступай за заслон из вардов, пока идёт урон.",
+      "hard": "Без подкреплений боссу опаснее частые применения, чем лишнее распространение.",
+      "uncertainty": "Авторский порядок. Есть победы героя на D4–6+, точное совпадение сборки не проверено.",
+      "sources": [
+        "https://midwaymadness.org/hero",
+        "https://midwaymadness.org/augments",
+        "https://midwaymadness.org/souvenirs",
+        "https://midwaymadness.org/antiques",
+        "https://midwaymadness.org/upgrade-planner",
+        "https://midwaymadness.org/best-heroes",
+        "https://midwaymadness.org/changelog"
+      ],
+      "victory": "",
+      "report": ""
+    },
+    "Void Spirit": {
+      "patch": "7.42a",
+      "date": "2026-12-26",
+      "title": "Следы телепортации",
+      "items": [
+        "Octarine Core",
+        "Kaya and Sange",
+        "Bloodstone"
+      ],
+      "relics": [
+        "Spell Prism"
+      ],
+      "souvenirs": [
+        "Aether Echoes"
+      ],
+      "augments": [
+        "Astral Step • восстановление заряда и мана",
+        "Aether Remnant • урон"
+      ],
+      "cogs": "Заклинания → Сила (примочки) → Выживание",
+      "early": "Прокладывай рывок так, чтобы и начальная, и конечная точки были возле врагов.",
+      "hard": "Один заряд храни для уклонения. Подними барьер Resonant Pulse перед входом.",
+      "uncertainty": "Авторский порядок. Есть победы героя на D8, точное совпадение сборки не проверено.",
+      "sources": [
+        "https://midwaymadness.org/hero",
+        "https://midwaymadness.org/augments",
+        "https://midwaymadness.org/souvenirs",
+        "https://midwaymadness.org/antiques",
+        "https://midwaymadness.org/upgrade-planner",
+        "https://midwaymadness.org/best-heroes",
+        "https://midwaymadness.org/changelog"
+      ],
+      "victory": "",
+      "report": ""
+    },
+    "Windranger": {
+      "patch": "7.42a",
+      "date": "2026-12-26",
+      "title": "Длинный фокус",
+      "items": [
+        "Mjollnir",
+        "Daedalus",
+        "Satanic"
+      ],
+      "relics": [
+        "Ballista"
+      ],
+      "souvenirs": [
+        "Bladed Fletchettes"
+      ],
+      "augments": [
+        "Focus Fire • длительность",
+        "Windrun • перезарядка и мана"
+      ],
+      "cogs": "Атака → Выживание → Ресурсы",
+      "early": "Выбирай цель, которая не исчезнет во время Focus Fire. Меняй позицию, сохраняя линию огня.",
+      "hard": "Береги Windrun для опасной фазы и не преследуй босса через зону урона.",
+      "uncertainty": "Авторский порядок. Есть победы героя на D4 / 5, точное совпадение сборки не проверено.",
+      "sources": [
+        "https://midwaymadness.org/hero",
+        "https://midwaymadness.org/augments",
+        "https://midwaymadness.org/souvenirs",
+        "https://midwaymadness.org/antiques",
+        "https://midwaymadness.org/upgrade-planner",
+        "https://midwaymadness.org/best-heroes",
+        "https://midwaymadness.org/changelog"
+      ],
+      "victory": "",
+      "report": ""
+    }
+  }
+}

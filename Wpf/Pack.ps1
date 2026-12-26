@@ -18,6 +18,11 @@ $desktop = Join-Path $packages ('microsoft.windowsdesktop.app.runtime.win-x64/' 
 # Содержимое задано явно. Даже при повторной сборке профиль и кеш не попадут в ZIP.
 $files = [ordered]@{
     'DesktopWidget.exe' = Join-Path $publish 'DesktopWidget.exe'
+    'catalog.json' = Join-Path $publish 'catalog.json'
+    'dota-meta.json' = Join-Path $publish 'dota-meta.json'
+    'dota-meta.schema.json' = Join-Path $publish 'dota-meta.schema.json'
+    'dota-meta.example.json' = Join-Path $publish 'dota-meta.example.json'
+    'DOTA_META_PROMPT.md' = Join-Path $publish 'DOTA_META_PROMPT.md'
     'CHANGES.txt' = Join-Path $PSScriptRoot 'CHANGES.txt'
     'START.txt' = Join-Path $PSScriptRoot 'START.txt'
     'licenses/Inter-OFL.txt' = Join-Path $PSScriptRoot 'Fonts/OFL.txt'

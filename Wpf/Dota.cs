@@ -1,140 +1,239 @@
-using System.Diagnostics;
 using System.IO;
 using System.Net.Http;
 using System.Windows.Media.Imaging;
-using Side = System.Windows.Controls.Dock;
+using static DesktopWidget.MidwayData;
+using Side=System.Windows.Controls.Dock;
 
 namespace DesktopWidget;
 
 internal sealed partial class MainWindow
 {
-    const string Midway = "https://battlepass.ru/dota2/temnyy-karnaval/balagan-bezumiya/";
-    sealed record Hero(string Name, string Alias, string? Asset = null)
-    {
-        public string Slug => Name.ToLowerInvariant().Replace("&","and").Replace(' ','-');
-        public string Portrait => Asset ?? Slug.Replace('-','_');
-        public bool Matches(string query) => Name.Contains(query,StringComparison.OrdinalIgnoreCase)
-            || Alias.Contains(query,StringComparison.OrdinalIgnoreCase);
-    }
+    static readonly HttpClient portraits=new(new HttpClientHandler
+        { AllowAutoRedirect=false,MaxConnectionsPerServer=3,UseCookies=false })
+        {Timeout=TimeSpan.FromSeconds(12),MaxResponseContentBufferSize=131072};
+    readonly Dictionary<string,Task<BitmapSource?>> portraitCache=new();
+    string heroQuery="",heroFilter="",selectedHero="";
+    bool showMine=true;
+    MidwayData? midway;
 
-    static readonly Hero[] Heroes = [
-        new("Arc Warden","арк варден"), new("Axe","акс"), new("Bex & Bogg","бекс и богг","bex"),
-        new("Crystal Maiden","цм кристал мейден"), new("Dark Seer","дарк сир"),
-        new("Dawnbreaker","даунбрейкер"), new("Dazzle","даззл"), new("Gyrocopter","гирокоптер"),
-        new("Hoodwink","белка худвинк"), new("Invoker","инвокер"), new("Keeper of the Light","котл кипер"),
-        new("Kez","кез"), new("Kunkka","кунка"), new("Largo","ларго"),
-        new("Legion Commander","лк легионка"), new("Lina","лина"), new("Marci","марси"),
-        new("Mars","марс"), new("Mirana","мирана"), new("Muerta","муэрта"), new("Oracle","оракл"),
-        new("Snapfire","бабка снэпфаер снапфаер"), new("Sniper","снайпер"), new("Spirit Breaker","бара"),
-        new("Techies","минёр течис"), new("Timbersaw","тимбер","shredder"),
-        new("Troll Warlord","тролль"), new("Ursa","урса"), new("Venomancer","веномансер"),
-        new("Void Spirit","войд спирит"), new("Windranger","вр виндрангер","windrunner")
-    ];
-
-    // One session-local copy per hero. No game assets shipped with the widget.
-    static readonly HttpClient portraits = new(new HttpClientHandler
-        { AllowAutoRedirect = false, MaxConnectionsPerServer = 3, UseCookies = false })
-        { Timeout = TimeSpan.FromSeconds(15), MaxResponseContentBufferSize = 512 * 1024 };
-    readonly Dictionary<string,Task<BitmapSource?>> portraitCache = new();
-    string heroQuery = "";
-    Hero? lastHero;
-
-    static async Task<BitmapSource?> Portrait(string asset,CancellationToken token)
+    async Task<BitmapSource?> FetchIcon(string folder,string asset)
     {
         try
         {
-            var bytes = await portraits.GetByteArrayAsync(
-                $"https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/{asset}.png",token);
-            using var stream = new MemoryStream(bytes);
-            var image = new BitmapImage();
-            image.BeginInit();
-            image.CacheOption = BitmapCacheOption.OnLoad;
-            image.DecodePixelWidth = 96;
-            image.StreamSource = stream;
-            image.EndInit();
-            image.Freeze();
+            var path=Path.Combine(store.Folder,"Midway","icons",folder,asset+".png");
+            if(File.Exists(path))
+                try { return Decode(await File.ReadAllBytesAsync(path,shutdown.Token)); }
+                catch(Exception) { /* Re-fetch invalid cache entries. */ }
+            if(offline) return null;
+            var bytes=await portraits.GetByteArrayAsync(
+                $"https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/{folder}/{asset}.png",shutdown.Token);
+            var image=Decode(bytes);
+            try
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+                await File.WriteAllBytesAsync(path,bytes,shutdown.Token);
+            }
+            catch(Exception) { /* A read-only profile can still display the image. */ }
             return image;
         }
-        catch (Exception) { return null; }
+        catch(Exception) { return null; }
     }
 
+    Border Art(MidwayData data,Pick pick)
+    {
+        bool hero=pick.Type=="heroes";
+        var box=new Border {Width=hero?42:30,Height=23,CornerRadius=new(4),Background=B("Line"),
+            Child=IconText("\uE91B",12,"Muted"),ToolTip=pick.Name};
+        if(pick.Png!="") box.Child=new Image { Source=Decode(Convert.FromBase64String(pick.Png)) };
+        else if(data.Catalog[pick.Type].GetValueOrDefault(pick.Name)?.Asset is { Length:>0 } asset)
+        {
+            var folder=hero?"heroes":pick.Type=="augments"?"abilities":"items";
+            if(folder=="abilities") box.ToolTip=T("Значок способности • ","Ability icon • ")+pick.Name;
+            box.Loaded+=async (_,_)=>{
+                string key=folder+"/"+asset;
+                if(!portraitCache.TryGetValue(key,out var pending))
+                    portraitCache[key]=pending=FetchIcon(folder,asset);
+                if(await pending is {} img) box.Child=new Image { Source=img,Stretch=Stretch.Uniform };
+            };
+        }
+        return box;
+    }
+    static TextBlock Paragraph(string text,string color="Ink",double size=12)
+    {
+        var line=Text(text,size,color);
+        line.TextWrapping=TextWrapping.Wrap;
+        line.Margin=new(3,3,3,4);
+        return line;
+    }
+    string Category(string type)=>type switch {
+        "items"=>T("Предметы","Items"),"relics"=>T("Реликвии","Antiques"),
+        "souvenirs"=>T("Сувениры","Souvenirs"),"augments"=>T("Примочки","Augments"),_=>T("Все","All")
+    };
+    static Button Chip(string label,Action action,bool on=false)
+    {
+        var b=ActionButton(label,action,primary:on);
+        b.FontSize=11;
+        b.Margin=new(1);
+        if(!on) b.Background=B("Field");
+        return b;
+    }
+    Grid PickLine(MidwayData data,Pick pick,bool category=false)
+    {
+        var line=Columns(pick.Type=="heroes"?48:36,-1);
+        Add(line,Art(data,pick),0);
+        var col=new StackPanel();
+        col.Children.Add(Paragraph(pick.Name));
+        if(category||pick.Note!="") col.Children.Add(Paragraph(
+            (category?Category(pick.Type)+"  ":"")+pick.Note,"Muted",10.5));
+        Add(line,col,1);
+        return line;
+    }
     FrameworkElement DotaView()
     {
-        var root = new DockPanel();
-        var title = Columns(-1,0);
-        Add(title,Text(T("Балаган безумия","Midway of Madness"),13,bold:true),0);
-        var note = Text(T("Сборки и статистика открываются в браузере. Актуальность — на сайте.",
-            "Builds and stats open in your browser. Check freshness on the site."),11,"Muted");
-        note.TextWrapping = TextWrapping.Wrap;
-        void Open(string path)
+        try { midway??=new MidwayData(store.Folder); }
+        catch(Exception e)
         {
-            if (offline) return;
-            try { Process.Start(new ProcessStartInfo(Midway+path) { UseShellExecute = true }); }
-            catch (Exception) { note.Text = T("Не удалось открыть браузер. ","Browser unavailable. ")+Midway+path; }
+            return Scroll(Paragraph(T("Проверьте файлы рядом с EXE и откройте вкладку заново. ",
+                "Check files next to EXE and reopen this tab. ")+e.Message,"Warning"));
         }
-        Add(title,ActionButton("Battlepass.ru ↗",()=>Open("geroi"),Midway+"geroi"),1);
-        Dock(root,title,Side.Top);
-        var search = new TextBox { Text = heroQuery, Height = 27, MaxLength = 48 };
-        var row = Columns(0,-1,0);
-        Add(row,Text(T("Герой  ","Hero  ")),0);
-        Add(row,search,1);
-        Add(row,ActionButton("×",()=>search.Clear(),T("Очистить","Clear")),2);
-        Dock(root,row,Side.Top);
-        var body = new StackPanel();
-        var scroll = Scroll(body);
-        root.Children.Add(scroll);
-        var links = new WrapPanel();
-        void Link(string label,string path)
+        var data=midway;
+        var root=new DockPanel();
+        var body=new StackPanel();
+        var scroller=Scroll(body);
+        var heroes=data.Catalog["heroes"];
+        var index=new MidwaySearch.Index(data,heroes.Keys.Select(n=>new Pick("heroes",n)));
+        void Reset()
         {
-            var b = ActionButton(label,()=>Open(path),Midway+path);
-            b.FontSize = 11;
-            links.Children.Add(b);
+            root.Children.Clear();
+            body.Children.Clear();
+            scroller.ScrollToTop();
         }
-        Link(T("Шестерёнки","Cogs"),"uluchsheniya");
-        Link(T("Реликвии","Relics"),"relikvii");
-        Link(T("Сувениры","Souvenirs"),"suveniry");
-        Link(T("Примочки","Upgrades"),"primochki");
-        Link(T("Предметы","Items"),"predmety");
-        body.Children.Add(links);
-        body.Children.Add(note);
-        var cards = new System.Windows.Controls.Primitives.UniformGrid { Columns=1 };
-        body.Children.Add(cards);
-        cards.SizeChanged += (_,_) => cards.Columns = Math.Max(1,(int)(cards.ActualWidth/204));
-        void Filter()
+        void Header(string title,string action,Action next)
         {
-            cards.Children.Clear();
-            scroll.ScrollToTop();
-            foreach (var hero in Heroes.Where(h=>h.Matches(heroQuery.Trim())).OrderByDescending(h=>h==lastHero))
+            var row=Columns(-1,0);
+            Add(row,Text(title,13,bold:true),0);
+            Add(row,Chip(action,next),1);
+            Dock(root,row,Side.Top);
+        }
+        void Section(string title,UIElement content)
+        {
+            var group=new StackPanel();
+            group.Children.Add(Text(title,11,"Muted",true));
+            group.Children.Add(content);
+            var card=Card(group);
+            card.Margin=new(0,2,2,2);
+            body.Children.Add(card);
+        }
+        void ListHeroes()
+        {
+            Reset();
+            selectedHero="";
+            Header(T("Балаган безумия","Midway of Madness"),T("Данные","Data"),DataPage);
+            var search=new TextBox {Text=heroQuery,MaxLength=60,Height=26};
+            var row=Columns(0,-1,0);
+            Add(row,Text(T("Герой  ","Hero  ")),0);
+            Add(row,search,1);
+            Add(row,ActionButton("×",()=>search.Clear()),2);
+            Dock(root,row,Side.Top);
+            root.Children.Add(scroller);
+            var chips=new WrapPanel();
+            body.Children.Add(chips);
+            var info=Paragraph("","Muted",11);
+            body.Children.Add(info);
+            var grid=new System.Windows.Controls.Primitives.UniformGrid {Columns=1};
+            grid.SizeChanged+=(_,_)=>grid.Columns=Math.Max(1,(int)(grid.ActualWidth/216));
+            body.Children.Add(grid);
+            void Filter()
             {
-                var line = Columns(46,-1,18);
-                var tile = new Border { Width=42, Height=25, Background=B("Line"), CornerRadius=new(4),
-                    Child=IconText("\uE91B",13,"Muted") };
-                if (!offline) tile.Loaded += async (_,_) =>
+                scroller.ScrollToTop();
+                grid.Children.Clear();
+                chips.Children.Clear();
+                foreach(string role in new[]{""}.Concat(heroes.Values.Select(v=>v.Role).Distinct()).Append("★"))
+                    chips.Children.Add(Chip(role==""?Category(""):role,()=>{heroFilter=role;Filter();},role==heroFilter));
+                foreach(var pick in index.Find(heroQuery))
                 {
-                    if (!portraitCache.TryGetValue(hero.Portrait,out var pending))
-                        portraitCache[hero.Portrait] = pending = Portrait(hero.Portrait,shutdown.Token);
-                    if (await pending is {} bitmap) tile.Child = new Image { Source=bitmap };
-                };
-                Add(line,tile,0);
-                Add(line,Text(" "+hero.Name,12,bold:true),1);
-                Add(line,Text("↗",13,"Muted"),2);
-                var path = "geroi/"+hero.Slug;
-                var button = ActionButton(line,()=> { lastHero=hero; Open(path); Filter(); },hero.Name+" · "+Midway+path);
-                button.HorizontalContentAlignment = HorizontalAlignment.Stretch;
-                button.Height = 36;
-                var card = Card(button,hero==lastHero?"Hover":"Field",2);
-                card.Margin = new(2);
-                cards.Children.Add(card);
+                    var name=pick.Name;
+                    bool mine=data.Mine.Heroes.ContainsKey(name);
+                    if(heroFilter=="★"?!mine:heroFilter!=""&&heroes[name].Role!=heroFilter) continue;
+                    var line=Columns(48,-1,16);
+                    Add(line,Art(data,pick),0);
+                    var labels=new StackPanel();
+                    labels.Children.Add(Text(name,12,bold:true));
+                    labels.Children.Add(Text(data.Current.Heroes[name].Title,10.5,"Muted"));
+                    Add(line,labels,1);
+                    Add(line,Text(mine?"★":"›",14,"Muted"),2);
+                    var button=ActionButton(line,()=>{selectedHero=name;showMine=true;Detail();},name);
+                    button.HorizontalContentAlignment=HorizontalAlignment.Stretch;
+                    button.Height=40;
+                    var card=Card(button,"Field",2);
+                    card.Margin=new(1,2,3,1);
+                    grid.Children.Add(card);
+                }
+                var dates=data.Current.Heroes.Values.Select(h=>h.Date).Order().ToArray();
+                info.Text=$"{grid.Children.Count} / {heroes.Count}  ·  "+T("Локальная мета","Local meta")+
+                    "  ·  "+dates[0]+(dates[0]==dates[^1]?"":" – "+dates[^1]);
+                if(grid.Children.Count==0) info.Text=T("Совпадений нет","No matches");
+                if(data.Warning!="") info.Text+="\n"+data.Warning;
             }
-            if (cards.Children.Count == 0) cards.Children.Add(Text(T("Герой не найден","No heroes found")));
+            search.TextChanged+=(_,_)=>{heroQuery=search.Text;Filter();};
+            search.KeyDown+=(_,e)=>{
+                if(e.Key==System.Windows.Input.Key.Enter && grid.Children.Count==1 &&
+                    grid.Children[0] is Border {Child:Button b}) b.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            };
+            Filter();
         }
-        search.TextChanged += (_,_) => { heroQuery=search.Text; Filter(); };
-        search.KeyDown += (_,e) =>
+
+        void Detail()
         {
-            if (e.Key == System.Windows.Input.Key.Enter && cards.Children.Count==1 &&
-                cards.Children[0] is Border { Child: Button b }) b.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-        };
-        Filter();
+            Reset();
+            var name=selectedHero;
+            var guide=data.Current.Heroes[name];
+            var mine=data.Mine.Heroes.GetValueOrDefault(name);
+            bool own=showMine&&mine!=null;
+            Header(name,T("‹ Герои","‹ Heroes"),ListHeroes);
+            var menu=new WrapPanel();
+            if(mine!=null) menu.Children.Add(Chip(own?T("Рекомендация","Guide"):T("Моя сборка","My build"),()=>{showMine=!own;Detail();}));
+            menu.Children.Add(Chip(mine==null?T("Моя сборка","My build"):T("Редактировать","Edit"),
+                ()=>EditBuild(data,root,name,()=>{showMine=true;Detail();}),true));
+            Dock(root,menu,Side.Top);
+            root.Children.Add(scroller);
+            if(own)
+            {
+                Section(T("Личный порядок","My order"),PickList(mine!,true));
+                return;
+            }
+            body.Children.Add(Paragraph(guide.Title+"  ·  "+guide.Patch+"  ·  "+guide.Date,"Gain",12));
+            body.Children.Add(Paragraph(T("Рекомендация · ручное обновление","Suggested · manual updates"),"Muted",11));
+            var picks=guide.Picks();
+            foreach(var t in new[]{"souvenirs","items","relics","augments"})
+            {
+                var filtered=picks.Where(p=>p.Type==t).ToList();
+                Section(Category(t),filtered.Count>0?PickList(filtered,false):Paragraph("— Нет данных","Muted"));
+            }
+            Section(T("Шестерёнки","Cogs"),Paragraph(guide.Cogs==""?"— Нет данных":guide.Cogs));
+            Section("D1–3",Paragraph(guide.Early));
+            Section("D4–5  /  D6+",Paragraph(guide.Hard));
+            Section(T("Что проверено","Evidence"),Paragraph(guide.Uncertainty,"Muted"));
+            if(guide.Victory!="") Section(T("Отдельный отчёт о победе","Separate win report"),Paragraph(guide.Victory+"\n"+guide.Report));
+            var refs=Paragraph(string.Join("\n",guide.Sources),"Muted",11);
+            refs.Visibility=Visibility.Collapsed;
+            body.Children.Add(Chip(T("Источники","Sources"),()=>refs.Visibility=refs.IsVisible?Visibility.Collapsed:Visibility.Visible));
+            body.Children.Add(refs);
+        }
+        StackPanel PickList(IEnumerable<Pick> list,bool category)
+        {
+            var stack=new StackPanel();
+            foreach(var pick in list) stack.Children.Add(PickLine(data,pick,category));
+            return stack;
+        }
+        void DataPage()
+        {
+            Reset();
+            Header(T("Локальные данные","Local data"),T("‹ Герои","‹ Heroes"),ListHeroes);
+            root.Children.Add(scroller);
+            DataTools(data,body,DataPage);
+        }
+        if(selectedHero!=""&&heroes.ContainsKey(selectedHero)) Detail(); else ListHeroes();
         return root;
     }
 }

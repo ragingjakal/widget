@@ -20,6 +20,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Resource Include="Fonts/*.ttf" />
+    <Content Include="catalog.json;dota-meta*.json;../docs/DOTA_META_PROMPT.md" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
     <RuntimeHostConfigurationOption Include="System.GC.ConserveMemory" Value="5" />
   </ItemGroup>
 </Project>

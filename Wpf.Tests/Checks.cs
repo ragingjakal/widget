@@ -141,9 +141,7 @@ internal sealed partial class MainWindow
     internal async Task CheckGame()
     {
         Assert(!Pref.Modules.Contains("dota") && Pref.ViewShortcut=="","opt-in");
-        Assert(Heroes.Length==31 && Heroes.Select(h=>h.Slug).Distinct().Count()==31,"roster");
-        Assert(Heroes.Single(h=>h.Matches("БАБКА")).Slug=="snapfire","alias");
-        Assert(Heroes.Single(h=>h.Matches("bex")).Slug=="bex-and-bogg","hero URL");
+        CheckMidway();
         Assert(ParseShortcut("Ctrl+Alt+W",out var mods,out var key) && mods==3 && key==87,"shortcut");
         Assert(!ParseShortcut("W",out _,out _) && !ParseShortcut("Alt+F12",out _,out _),"reserved");
         Pref.Modules = [..Pref.Modules,"dota"];
@@ -154,7 +152,26 @@ internal sealed partial class MainWindow
         var search = All<TextBox>(current!).Single();
         search.Text="sNaP";
         UpdateLayout();
-        Assert(All<Button>(current!).Count(b=>b.ToolTip?.ToString()?.Contains("/geroi/")==true)==1,"filtered");
+        var card=All<Button>(current!).Single(b=>b.ToolTip as string=="Snapfire");
+        void ClickUI(Button b) => b.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Button FindUI(string label)=>All<Button>(current!).First(b=>b.Content as string==label);
+        ClickUI(card);
+        UpdateLayout();
+        Assert(All<TextBlock>(current!).Any(t=>t.Text=="Spread Shooter"),"native guide");
+        ClickUI(FindUI("Моя сборка"));
+        UpdateLayout();
+        var editor=All<TextBox>(current!).Single();
+        editor.Text="октарин";
+        UpdateLayout();
+        var suggestion=All<Button>(current!).First(b=>b.ToolTip as string=="Octarine Core");
+        Assert(!midway!.Mine.Heroes.ContainsKey("Snapfire"),"no automatic selection");
+        ClickUI(suggestion);
+        ClickUI(FindUI("Сохранить"));
+        UpdateLayout();
+        Assert(midway.Mine.Heroes["Snapfire"].Last().Name=="Octarine Core","save chosen candidate");
+        ClickUI(FindUI("‹ Герои"));
+        UpdateLayout();
+        search=All<TextBox>(current!).Single();
         var hwnd = new System.Windows.Interop.WindowInteropHelper(this).Handle;
         var initial = GetStyle(hwnd,ExStyle);
         source = System.Windows.Interop.HwndSource.FromHwnd(hwnd);
