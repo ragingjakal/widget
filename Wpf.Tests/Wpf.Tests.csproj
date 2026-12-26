@@ -6,7 +6,7 @@
     <ImplicitUsings>disable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <AssemblyName>DesktopWidget</AssemblyName>
-    <Version>1.2.0-e.1</Version>
+    <Version>1.2.0-e.2</Version>
     <StartupObject>DesktopWidget.Checks</StartupObject>
     <OutputType>Exe</OutputType>
   </PropertyGroup>

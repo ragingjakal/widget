@@ -172,9 +172,12 @@ internal sealed partial class MainWindow
         var suggestion=All<Button>(current!).First(b=>b.ToolTip as string=="Octarine Core");
         Assert(!midway!.Mine.Heroes.ContainsKey("Snapfire"),"no automatic selection");
         ClickUI(suggestion);
+        UpdateLayout();
+        ClickUI(All<Button>(current!).First(b=>b.ToolTip as string=="Ниже"));
         ClickUI(FindUI("Сохранить"));
         UpdateLayout();
         Assert(midway.Mine.Heroes["Snapfire"].Last().Name=="Octarine Core","save chosen candidate");
+        Assert(midway.Mine.Heroes["Snapfire"][0].Name=="Daedalus","reorder");
         ClickUI(FindUI("‹ Герои"));
         UpdateLayout();
         search=All<TextBox>(current!).Single();

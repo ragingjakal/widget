@@ -18,7 +18,7 @@ internal static class UpdateChecks
         var bytes=File.ReadAllBytes(Path.Combine(dir,"channel.json"));
         var r=Verify(bytes,Beta?"beta":"stable");
         Checks.Assert(!Available(r),"current version");
-        Checks.Assert(Available(r with {Version="1.2.0-e.2",Channel="beta"}),"e2");
+        Checks.Assert(Available(r with {Version="1.2.0-e.3",Channel="beta"}),"e2");
         Checks.Assert(Available(r with {Version="1.2.0",Channel="stable"}),"stable");
         Reject(()=>Verify(bytes,Beta?"stable":"beta"));
         Reject(()=>Verify(JsonSerializer.SerializeToUtf8Bytes(r with {Sha256=new string('0',64)}),r.Channel));

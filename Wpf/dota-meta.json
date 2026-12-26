@@ -8,13 +8,20 @@
       "items": [
         "Mjollnir",
         "Daedalus",
-        "Satanic"
+        "Satanic",
+        "Butterfly",
+        "Black King Bar",
+        "Desolator",
+        "Assault Cuirass",
+        "Octarine Core"
       ],
       "relics": [
-        "Ballista"
+        "Ballista",
+        "Apex"
       ],
       "souvenirs": [
-        "Double Bubble"
+        "Double Bubble",
+        "Blastfire Wraith"
       ],
       "augments": [
         "Magnetic Field • скорость атаки",
@@ -23,7 +30,7 @@
       "cogs": "Атака → Выживание → Ресурсы",
       "early": "Ставь поле под обе копии. Молнии помогают чистить волны, затем усиливай отдельные удары.",
       "hard": "Не заводи героя и двойника под одну атаку босса.",
-      "uncertainty": "Авторский порядок. Есть победы героя на D5, точное совпадение сборки не проверено.",
+      "uncertainty": "Авторский порядок. Есть победы героя на D5, точное совпадение сборки не проверено. Замены подобраны по механике. Доступность второй реликвии сверяйте по лавке.",
       "sources": [
         "https://midwaymadness.org/hero",
         "https://midwaymadness.org/augments",
@@ -31,7 +38,8 @@
         "https://midwaymadness.org/antiques",
         "https://midwaymadness.org/upgrade-planner",
         "https://midwaymadness.org/best-heroes",
-        "https://midwaymadness.org/changelog"
+        "https://midwaymadness.org/changelog",
+        "https://midwaymadness.org/run-advisor"
       ],
       "victory": "",
       "report": ""
@@ -43,13 +51,20 @@
       "items": [
         "Shiva's Guard",
         "Assault Cuirass",
-        "Aghanim's Scepter"
+        "Aghanim's Scepter",
+        "Crimson Guard",
+        "Kaya and Sange",
+        "Octarine Core",
+        "Black King Bar",
+        "Guardian Greaves"
       ],
       "relics": [
-        "Havoc Hammer"
+        "Havoc Hammer",
+        "Spell Prism"
       ],
       "souvenirs": [
-        "Raging Rotor"
+        "Raging Rotor",
+        "Bloody Banner"
       ],
       "augments": [
         "Counter Helix • урон",
@@ -58,7 +73,7 @@
       "cogs": "Выживание → Ресурсы → Атака",
       "early": "Собирай мелких врагов у капитана и провоцируй всю группу для частых вращений.",
       "hard": "Сначала броня. Не заходи в следующую группу до восстановления провокации.",
-      "uncertainty": "Авторский порядок. Есть победы героя на D4–6+, точное совпадение сборки не проверено.",
+      "uncertainty": "Авторский порядок. Есть победы героя на D4–6+, точное совпадение сборки не проверено. Замены подобраны по механике. Доступность второй реликвии сверяйте по лавке.",
       "sources": [
         "https://midwaymadness.org/hero",
         "https://midwaymadness.org/augments",
@@ -66,7 +81,8 @@
         "https://midwaymadness.org/antiques",
         "https://midwaymadness.org/upgrade-planner",
         "https://midwaymadness.org/best-heroes",
-        "https://midwaymadness.org/changelog"
+        "https://midwaymadness.org/changelog",
+        "https://midwaymadness.org/run-advisor"
       ],
       "victory": "",
       "report": ""
@@ -78,13 +94,20 @@
       "items": [
         "Kaya and Sange",
         "Octarine Core",
-        "Boots of Bearing"
+        "Boots of Bearing",
+        "Aghanim's Scepter",
+        "Guardian Greaves",
+        "Wind Waker",
+        "Bloodstone",
+        "Black King Bar"
       ],
       "relics": [
-        "Spell Prism"
+        "Spell Prism",
+        "Timeless Relic"
       ],
       "souvenirs": [
-        "Bloated Bilesac"
+        "Bloated Bilesac",
+        "Curse Whistle"
       ],
       "augments": [
         "Cosmic Horrors • урон и радиус удара",
@@ -93,7 +116,7 @@
       "cogs": "Заклинания → Сила (примочки) → Выживание",
       "early": "Призывай существ в узком проходе. Их взрывы после гибели выгоднее в плотной группе.",
       "hard": "Меняй сувенир на Curse Whistle, если команде не хватает лечения.",
-      "uncertainty": "Авторский порядок. Есть победы героя на D4 / 5 / 6+, точное совпадение сборки не проверено.",
+      "uncertainty": "Авторский порядок. Есть победы героя на D4 / 5 / 6+, точное совпадение сборки не проверено. Замены подобраны по механике. Доступность второй реликвии сверяйте по лавке.",
       "sources": [
         "https://midwaymadness.org/hero",
         "https://midwaymadness.org/augments",
@@ -101,7 +124,8 @@
         "https://midwaymadness.org/antiques",
         "https://midwaymadness.org/upgrade-planner",
         "https://midwaymadness.org/best-heroes",
-        "https://midwaymadness.org/changelog"
+        "https://midwaymadness.org/changelog",
+        "https://midwaymadness.org/run-advisor"
       ],
       "victory": "",
       "report": ""
@@ -113,13 +137,20 @@
       "items": [
         "Kaya and Sange",
         "Black King Bar",
-        "Aghanim's Scepter"
+        "Aghanim's Scepter",
+        "Octarine Core",
+        "Boots of Bearing",
+        "Bloodstone",
+        "Shiva's Guard",
+        "Wind Waker"
       ],
       "relics": [
-        "Spell Prism"
+        "Spell Prism",
+        "Timeless Relic"
       ],
       "souvenirs": [
-        "Arctic Coat"
+        "Arctic Coat",
+        "Miniature Igloo"
       ],
       "augments": [
         "Freezing Field • урон и число взрывов",
@@ -128,7 +159,7 @@
       "cogs": "Заклинания → Сила (примочки) → Выживание",
       "early": "Замедли волну перед полем. Начинай канал после того, как танк стянул врагов.",
       "hard": "Отложи усиление урона ради защиты от прерываний. Выходи из опасной зоны даже ценой канала.",
-      "uncertainty": "Авторский порядок. Точный победный набор не проверен.",
+      "uncertainty": "Авторский порядок. Точный победный набор не проверен. Замены подобраны по механике. Доступность второй реликвии сверяйте по лавке.",
       "sources": [
         "https://midwaymadness.org/hero",
         "https://midwaymadness.org/augments",
@@ -136,7 +167,8 @@
         "https://midwaymadness.org/antiques",
         "https://midwaymadness.org/upgrade-planner",
         "https://midwaymadness.org/best-heroes",
-        "https://midwaymadness.org/changelog"
+        "https://midwaymadness.org/changelog",
+        "https://midwaymadness.org/run-advisor"
       ],
       "victory": "",
       "report": ""
@@ -148,13 +180,20 @@
       "items": [
         "Guardian Greaves",
         "Shiva's Guard",
-        "Octarine Core"
+        "Octarine Core",
+        "Assault Cuirass",
+        "Kaya and Sange",
+        "Boots of Bearing",
+        "Aghanim's Scepter",
+        "Crimson Guard"
       ],
       "relics": [
-        "Spell Prism"
+        "Spell Prism",
+        "Giant's Ring"
       ],
       "souvenirs": [
-        "Ishkafel's Kaleidoscope"
+        "Ishkafel's Kaleidoscope",
+        "Pocket Mirror"
       ],
       "augments": [
         "Ion Shell • урон в секунду",
@@ -163,7 +202,7 @@
       "cogs": "Заклинания → Ресурсы → Выживание",
       "early": "Наложи щит на бойца ближнего боя и стягивай к нему волну. Surge оставь для смены позиции.",
       "hard": "Не стягивай опасных противников к дальним союзникам.",
-      "uncertainty": "Авторский порядок. Точный победный набор не проверен.",
+      "uncertainty": "Авторский порядок. Точный победный набор не проверен. Замены подобраны по механике. Доступность второй реликвии сверяйте по лавке.",
       "sources": [
         "https://midwaymadness.org/hero",
         "https://midwaymadness.org/augments",
@@ -171,7 +210,8 @@
         "https://midwaymadness.org/antiques",
         "https://midwaymadness.org/upgrade-planner",
         "https://midwaymadness.org/best-heroes",
-        "https://midwaymadness.org/changelog"
+        "https://midwaymadness.org/changelog",
+        "https://midwaymadness.org/run-advisor"
       ],
       "victory": "",
       "report": ""
@@ -183,13 +223,20 @@
       "items": [
         "Sange and Yasha",
         "Assault Cuirass",
-        "Satanic"
+        "Satanic",
+        "Daedalus",
+        "Black King Bar",
+        "Crimson Guard",
+        "Sabatons of Mordiggian",
+        "Shiva's Guard"
       ],
       "relics": [
-        "Paladin Sword"
+        "Paladin Sword",
+        "Giant's Ring"
       ],
       "souvenirs": [
-        "Solar Battery"
+        "Solar Battery",
+        "Sunward Armor"
       ],
       "augments": [
         "Luminosity • лечение и радиус",
@@ -198,7 +245,7 @@
       "cogs": "Выживание → Ресурсы → Атака",
       "early": "Держись в пределах лечения от союзников и направляй серию ударов вдоль волны.",
       "hard": "Сбереги Solar Guardian для отхода к группе после рывка.",
-      "uncertainty": "Авторский порядок. Есть победы героя на D4 / 5, точное совпадение сборки не проверено.",
+      "uncertainty": "Авторский порядок. Есть победы героя на D4 / 5, точное совпадение сборки не проверено. Замены подобраны по механике. Доступность второй реликвии сверяйте по лавке.",
       "sources": [
         "https://midwaymadness.org/hero",
         "https://midwaymadness.org/augments",
@@ -206,7 +253,8 @@
         "https://midwaymadness.org/antiques",
         "https://midwaymadness.org/upgrade-planner",
         "https://midwaymadness.org/best-heroes",
-        "https://midwaymadness.org/changelog"
+        "https://midwaymadness.org/changelog",
+        "https://midwaymadness.org/run-advisor"
       ],
       "victory": "",
       "report": ""
@@ -218,13 +266,20 @@
       "items": [
         "Guardian Greaves",
         "Octarine Core",
-        "Wind Waker"
+        "Wind Waker",
+        "Aghanim's Scepter",
+        "Shiva's Guard",
+        "Boots of Bearing",
+        "Crimson Guard",
+        "Black King Bar"
       ],
       "relics": [
-        "Spell Prism"
+        "Spell Prism",
+        "Timeless Relic"
       ],
       "souvenirs": [
-        "Dezun Charm"
+        "Dezun Charm",
+        "Hexbloom Orchid"
       ],
       "augments": [
         "Shadow Wave • число целей",
@@ -233,7 +288,7 @@
       "cogs": "Заклинания → Ресурсы → Выживание",
       "early": "Держи между собой и танком союзника для передачи волны. Сохраняй Grave для смертельного удара.",
       "hard": "Ускорь восстановление Grave до покупки второго спасения.",
-      "uncertainty": "Авторский порядок. Есть победы героя на D5, точное совпадение сборки не проверено.",
+      "uncertainty": "Авторский порядок. Есть победы героя на D5, точное совпадение сборки не проверено. Замены подобраны по механике. Доступность второй реликвии сверяйте по лавке.",
       "sources": [
         "https://midwaymadness.org/hero",
         "https://midwaymadness.org/augments",
@@ -241,7 +296,8 @@
         "https://midwaymadness.org/antiques",
         "https://midwaymadness.org/upgrade-planner",
         "https://midwaymadness.org/best-heroes",
-        "https://midwaymadness.org/changelog"
+        "https://midwaymadness.org/changelog",
+        "https://midwaymadness.org/run-advisor"
       ],
       "victory": "",
       "report": ""
@@ -253,13 +309,20 @@
       "items": [
         "Mjollnir",
         "Daedalus",
-        "Satanic"
+        "Satanic",
+        "Butterfly",
+        "Aghanim's Scepter",
+        "Black King Bar",
+        "Desolator",
+        "Sange and Yasha"
       ],
       "relics": [
-        "Watcher's Gaze"
+        "Watcher's Gaze",
+        "Treads of Ermacor"
       ],
       "souvenirs": [
-        "Wingman's Badge"
+        "Wingman's Badge",
+        "Napalm Array"
       ],
       "augments": [
         "Flak Cannon • число атак",
@@ -268,7 +331,7 @@
       "cogs": "Атака → Выживание → Ресурсы",
       "early": "Включай залп при подходе подкрепления. Основные атаки направляй в самого живучего врага.",
       "hard": "Если босс остаётся один, усиливай отдельный удар вместо числа целей.",
-      "uncertainty": "Авторский порядок. Точный победный набор не проверен.",
+      "uncertainty": "Авторский порядок. Точный победный набор не проверен. Замены подобраны по механике. Доступность второй реликвии сверяйте по лавке.",
       "sources": [
         "https://midwaymadness.org/hero",
         "https://midwaymadness.org/augments",
@@ -276,7 +339,8 @@
         "https://midwaymadness.org/antiques",
         "https://midwaymadness.org/upgrade-planner",
         "https://midwaymadness.org/best-heroes",
-        "https://midwaymadness.org/changelog"
+        "https://midwaymadness.org/changelog",
+        "https://midwaymadness.org/run-advisor"
       ],
       "victory": "",
       "report": ""
@@ -288,13 +352,20 @@
       "items": [
         "Mjollnir",
         "Daedalus",
-        "Butterfly"
+        "Butterfly",
+        "Satanic",
+        "Octarine Core",
+        "Black King Bar",
+        "Aghanim's Scepter",
+        "Desolator"
       ],
       "relics": [
-        "Ballista"
+        "Ballista",
+        "Spell Prism"
       ],
       "souvenirs": [
-        "Seed Repeater"
+        "Seed Repeater",
+        "Conifer Caltrops"
       ],
       "augments": [
         "Acorn Shot • число отскоков",
@@ -303,7 +374,7 @@
       "cogs": "Атака → Выживание → Ресурсы",
       "early": "Целься в капитана, пока рядом ещё есть враги для отскока.",
       "hard": "На одиночной цели предпочитай урон и дальность дополнительным отскокам.",
-      "uncertainty": "Авторский порядок. Точный победный набор не проверен.",
+      "uncertainty": "Авторский порядок. Точный победный набор не проверен. Замены подобраны по механике. Доступность второй реликвии сверяйте по лавке.",
       "sources": [
         "https://midwaymadness.org/hero",
         "https://midwaymadness.org/augments",
@@ -311,7 +382,8 @@
         "https://midwaymadness.org/antiques",
         "https://midwaymadness.org/upgrade-planner",
         "https://midwaymadness.org/best-heroes",
-        "https://midwaymadness.org/changelog"
+        "https://midwaymadness.org/changelog",
+        "https://midwaymadness.org/run-advisor"
       ],
       "victory": "",
       "report": ""
@@ -323,13 +395,20 @@
       "items": [
         "Kaya and Sange",
         "Octarine Core",
-        "Wind Waker"
+        "Wind Waker",
+        "Aghanim's Scepter",
+        "Guardian Greaves",
+        "Shiva's Guard",
+        "Black King Bar",
+        "Bloodstone"
       ],
       "relics": [
-        "Spell Prism"
+        "Spell Prism",
+        "Timeless Relic"
       ],
       "souvenirs": [
-        "Sol Apex Mirror"
+        "Sol Apex Mirror",
+        "Gaster's Focusing Lens"
       ],
       "augments": [
         "Chaos Meteor • основной урон и горение",
@@ -338,7 +417,7 @@
       "cogs": "Заклинания → Сила (примочки) → Выживание",
       "early": "Стена задержит волну на пути метеора. Направляй его вдоль коридора.",
       "hard": "Придержи контроль для подкрепления и усиливай союзника через Alacrity между залпами.",
-      "uncertainty": "Авторский порядок. Есть победы героя на D4 / 5, точное совпадение сборки не проверено.",
+      "uncertainty": "Авторский порядок. Есть победы героя на D4 / 5, точное совпадение сборки не проверено. Замены подобраны по механике. Доступность второй реликвии сверяйте по лавке.",
       "sources": [
         "https://midwaymadness.org/hero",
         "https://midwaymadness.org/augments",
@@ -346,7 +425,8 @@
         "https://midwaymadness.org/antiques",
         "https://midwaymadness.org/upgrade-planner",
         "https://midwaymadness.org/best-heroes",
-        "https://midwaymadness.org/changelog"
+        "https://midwaymadness.org/changelog",
+        "https://midwaymadness.org/run-advisor"
       ],
       "victory": "",
       "report": ""
@@ -358,13 +438,20 @@
       "items": [
         "Guardian Greaves",
         "Octarine Core",
-        "Wind Waker"
+        "Wind Waker",
+        "Aghanim's Scepter",
+        "Boots of Bearing",
+        "Kaya and Sange",
+        "Shiva's Guard",
+        "Black King Bar"
       ],
       "relics": [
-        "Spell Prism"
+        "Spell Prism",
+        "Timeless Relic"
       ],
       "souvenirs": [
-        "Prayer Beads"
+        "Prayer Beads",
+        "Wizard's Staff"
       ],
       "augments": [
         "Chakra Magic • сокращение перезарядки",
@@ -373,7 +460,7 @@
       "cogs": "Заклинания → Ресурсы → Выживание",
       "early": "Давай Chakra после дорогой способности союзника, чтобы вернуть и время, и ману.",
       "hard": "Заранее выбери получателя Chakra. Для лечения усиливай Spirit Form.",
-      "uncertainty": "Авторский порядок. Есть победы героя на D4 / 5, точное совпадение сборки не проверено.",
+      "uncertainty": "Авторский порядок. Есть победы героя на D4 / 5, точное совпадение сборки не проверено. Замены подобраны по механике. Доступность второй реликвии сверяйте по лавке.",
       "sources": [
         "https://midwaymadness.org/hero",
         "https://midwaymadness.org/augments",
@@ -381,7 +468,8 @@
         "https://midwaymadness.org/antiques",
         "https://midwaymadness.org/upgrade-planner",
         "https://midwaymadness.org/best-heroes",
-        "https://midwaymadness.org/changelog"
+        "https://midwaymadness.org/changelog",
+        "https://midwaymadness.org/run-advisor"
       ],
       "victory": "",
       "report": ""
@@ -393,13 +481,20 @@
       "items": [
         "Mjollnir",
         "Daedalus",
-        "Satanic"
+        "Satanic",
+        "Butterfly",
+        "Sange and Yasha",
+        "Black King Bar",
+        "Aghanim's Scepter",
+        "Assault Cuirass"
       ],
       "relics": [
-        "Watcher's Gaze"
+        "Watcher's Gaze",
+        "Treads of Ermacor"
       ],
       "souvenirs": [
-        "Resonant Uchigatana"
+        "Resonant Uchigatana",
+        "Yurnero's Katana"
       ],
       "augments": [
         "Echo Slash • урон атаки",
@@ -408,7 +503,7 @@
       "cogs": "Атака → Выживание → Ресурсы",
       "early": "Выстрой врагов в линию под серию ударов, затем добивай капитана обычными атаками.",
       "hard": "Оставляй ману на выход. Если опасно стоять у босса, атакуй короткими сериями.",
-      "uncertainty": "Авторский порядок. Точный победный набор не проверен.",
+      "uncertainty": "Авторский порядок. Точный победный набор не проверен. Замены подобраны по механике. Доступность второй реликвии сверяйте по лавке.",
       "sources": [
         "https://midwaymadness.org/hero",
         "https://midwaymadness.org/augments",
@@ -416,7 +511,8 @@
         "https://midwaymadness.org/antiques",
         "https://midwaymadness.org/upgrade-planner",
         "https://midwaymadness.org/best-heroes",
-        "https://midwaymadness.org/changelog"
+        "https://midwaymadness.org/changelog",
+        "https://midwaymadness.org/run-advisor"
       ],
       "victory": "",
       "report": ""
@@ -428,13 +524,20 @@
       "items": [
         "Assault Cuirass",
         "Daedalus",
-        "Satanic"
+        "Satanic",
+        "Aghanim's Scepter",
+        "Octarine Core",
+        "Shiva's Guard",
+        "Sange and Yasha",
+        "Black King Bar"
       ],
       "relics": [
-        "Havoc Hammer"
+        "Havoc Hammer",
+        "Paladin Sword"
       ],
       "souvenirs": [
-        "Claddish Cutlass"
+        "Claddish Cutlass",
+        "Captain's Wheel"
       ],
       "augments": [
         "Tidebringer • урон и рассечение",
@@ -443,7 +546,7 @@
       "cogs": "Выживание → Ресурсы → Атака",
       "early": "Разверни ближнюю цель спиной к остальной группе. Удар по ней должен накрыть капитана.",
       "hard": "Броню собирай раньше критов. Используй Torrent, пока ждёшь усиленный удар.",
-      "uncertainty": "Авторский порядок. Есть победы героя на D8, точное совпадение сборки не проверено.",
+      "uncertainty": "Авторский порядок. Есть победы героя на D8, точное совпадение сборки не проверено. Замены подобраны по механике. Доступность второй реликвии сверяйте по лавке.",
       "sources": [
         "https://midwaymadness.org/hero",
         "https://midwaymadness.org/augments",
@@ -451,7 +554,8 @@
         "https://midwaymadness.org/antiques",
         "https://midwaymadness.org/upgrade-planner",
         "https://midwaymadness.org/best-heroes",
-        "https://midwaymadness.org/changelog"
+        "https://midwaymadness.org/changelog",
+        "https://midwaymadness.org/run-advisor"
       ],
       "victory": "",
       "report": ""
@@ -463,13 +567,20 @@
       "items": [
         "Guardian Greaves",
         "Kaya and Sange",
-        "Octarine Core"
+        "Octarine Core",
+        "Aghanim's Scepter",
+        "Shiva's Guard",
+        "Boots of Bearing",
+        "Crimson Guard",
+        "Bloodstone"
       ],
       "relics": [
-        "Havoc Hammer"
+        "Havoc Hammer",
+        "Arcanist's Armor"
       ],
       "souvenirs": [
-        "Stomping Metronome"
+        "Stomping Metronome",
+        "Frogling Flippers"
       ],
       "augments": [
         "Frogstomp • урон и число ударов",
@@ -478,7 +589,7 @@
       "cogs": "Заклинания → Ресурсы → Выживание",
       "early": "Играй в ритм рядом с передней линией, чтобы дополнительные удары попадали в группу.",
       "hard": "Смещайся вместе с танком. Под угрозой гибели меняй приоритет на лечение Island Elixir.",
-      "uncertainty": "Авторский порядок. Точный победный набор не проверен.",
+      "uncertainty": "Авторский порядок. Точный победный набор не проверен. Замены подобраны по механике. Доступность второй реликвии сверяйте по лавке.",
       "sources": [
         "https://midwaymadness.org/hero",
         "https://midwaymadness.org/augments",
@@ -486,7 +597,8 @@
         "https://midwaymadness.org/antiques",
         "https://midwaymadness.org/upgrade-planner",
         "https://midwaymadness.org/best-heroes",
-        "https://midwaymadness.org/changelog"
+        "https://midwaymadness.org/changelog",
+        "https://midwaymadness.org/run-advisor"
       ],
       "victory": "",
       "report": ""
@@ -498,13 +610,20 @@
       "items": [
         "Assault Cuirass",
         "Daedalus",
-        "Crimson Guard"
+        "Crimson Guard",
+        "Satanic",
+        "Aghanim's Scepter",
+        "Sange and Yasha",
+        "Black King Bar",
+        "Desolator"
       ],
       "relics": [
-        "Minotaur Horn"
+        "Minotaur Horn",
+        "Paladin Sword"
       ],
       "souvenirs": [
-        "Commander's Warhorn"
+        "Commander's Warhorn",
+        "Stonehall Gauntlet"
       ],
       "augments": [
         "Commander's Warhorn • число солдат",
@@ -513,7 +632,7 @@
       "cogs": "Выживание → Ресурсы → Атака",
       "early": "Собирай ауру под солдат и команду. Применяй усиление до гибели группы врагов.",
       "hard": "Если отряд быстро погибает, перенеси Crimson Guard перед критами.",
-      "uncertainty": "Авторский порядок. Есть победы героя на D8, точное совпадение сборки не проверено.",
+      "uncertainty": "Авторский порядок. Есть победы героя на D8, точное совпадение сборки не проверено. Замены подобраны по механике. Доступность второй реликвии сверяйте по лавке.",
       "sources": [
         "https://midwaymadness.org/hero",
         "https://midwaymadness.org/augments",
@@ -521,7 +640,8 @@
         "https://midwaymadness.org/antiques",
         "https://midwaymadness.org/upgrade-planner",
         "https://midwaymadness.org/best-heroes",
-        "https://midwaymadness.org/changelog"
+        "https://midwaymadness.org/changelog",
+        "https://midwaymadness.org/run-advisor"
       ],
       "victory": "D8 · Insanity 3 · 46:04. В отчёте: Commander's Warhorn (+5 солдат), Gladiators, Unite! (радиус и длительность). Финиш: Sacred Relic, Assault Cuirass, Daedalus, Desolator, Crimson Guard, Sabatons of Mordiggian. Это состав на финише, порядок покупки неизвестен.",
       "report": "https://midwaymadness.org/en/publications/7b1d6acc5f58940045e904d6e2d52eb0/"
@@ -533,13 +653,20 @@
       "items": [
         "Mjollnir",
         "Daedalus",
-        "Black King Bar"
+        "Black King Bar",
+        "Aghanim's Scepter",
+        "Octarine Core",
+        "Kaya and Sange",
+        "Satanic",
+        "Parasma"
       ],
       "relics": [
-        "Timeless Relic"
+        "Timeless Relic",
+        "Spell Prism"
       ],
       "souvenirs": [
-        "Smoldering Soul"
+        "Smoldering Soul",
+        "Splintered Bolt"
       ],
       "augments": [
         "Fiery Soul • максимум зарядов",
@@ -548,7 +675,7 @@
       "cogs": "Атака → Выживание → Ресурсы",
       "early": "Чередуй заклинания и выстрелы, чтобы не терять заряды во время длинной волны.",
       "hard": "Сбереги оглушение для подходящих врагов. Уходи в сторону между атаками.",
-      "uncertainty": "Авторский порядок. Точный победный набор не проверен.",
+      "uncertainty": "Авторский порядок. Точный победный набор не проверен. Замены подобраны по механике. Доступность второй реликвии сверяйте по лавке.",
       "sources": [
         "https://midwaymadness.org/hero",
         "https://midwaymadness.org/augments",
@@ -556,7 +683,8 @@
         "https://midwaymadness.org/antiques",
         "https://midwaymadness.org/upgrade-planner",
         "https://midwaymadness.org/best-heroes",
-        "https://midwaymadness.org/changelog"
+        "https://midwaymadness.org/changelog",
+        "https://midwaymadness.org/run-advisor"
       ],
       "victory": "",
       "report": ""
@@ -568,13 +696,20 @@
       "items": [
         "Sange and Yasha",
         "Daedalus",
-        "Satanic"
+        "Satanic",
+        "Octarine Core",
+        "Assault Cuirass",
+        "Black King Bar",
+        "Aghanim's Scepter",
+        "Sabatons of Mordiggian"
       ],
       "relics": [
-        "Paladin Sword"
+        "Paladin Sword",
+        "Minotaur Horn"
       ],
       "souvenirs": [
-        "Tempest Wraps"
+        "Tempest Wraps",
+        "Royal Escort Sash"
       ],
       "augments": [
         "Unleash • длительность и удары в серии",
@@ -583,7 +718,7 @@
       "cogs": "Атака → Выживание → Ресурсы",
       "early": "Начинай серию после перемещения босса, чтобы не тратить время усиления на погоню.",
       "hard": "Не расходуй Rebound для входа, если нет другого пути назад.",
-      "uncertainty": "Авторский порядок. Точный победный набор не проверен.",
+      "uncertainty": "Авторский порядок. Точный победный набор не проверен. Замены подобраны по механике. Доступность второй реликвии сверяйте по лавке.",
       "sources": [
         "https://midwaymadness.org/hero",
         "https://midwaymadness.org/augments",
@@ -591,7 +726,8 @@
         "https://midwaymadness.org/antiques",
         "https://midwaymadness.org/upgrade-planner",
         "https://midwaymadness.org/best-heroes",
-        "https://midwaymadness.org/changelog"
+        "https://midwaymadness.org/changelog",
+        "https://midwaymadness.org/run-advisor"
       ],
       "victory": "",
       "report": ""
@@ -603,13 +739,20 @@
       "items": [
         "Shiva's Guard",
         "Assault Cuirass",
-        "Aghanim's Scepter"
+        "Aghanim's Scepter",
+        "Octarine Core",
+        "Crimson Guard",
+        "Daedalus",
+        "Black King Bar",
+        "Guardian Greaves"
       ],
       "relics": [
-        "Penta-Edged Sword"
+        "Penta-Edged Sword",
+        "Spell Prism"
       ],
       "souvenirs": [
-        "Colosseum"
+        "Colosseum",
+        "Legion Standard"
       ],
       "augments": [
         "Arena of Blood • длительность",
@@ -618,7 +761,7 @@
       "cogs": "Выживание → Ресурсы → Атака",
       "early": "Ставь арену между волной и стрелками. Держи щит лицом к основной группе.",
       "hard": "Сокращай откат арены, если следующая волна приходит раньше её готовности.",
-      "uncertainty": "Авторский порядок. Есть победы героя на D5, точное совпадение сборки не проверено.",
+      "uncertainty": "Авторский порядок. Есть победы героя на D5, точное совпадение сборки не проверено. Замены подобраны по механике. Доступность второй реликвии сверяйте по лавке.",
       "sources": [
         "https://midwaymadness.org/hero",
         "https://midwaymadness.org/augments",
@@ -626,7 +769,8 @@
         "https://midwaymadness.org/antiques",
         "https://midwaymadness.org/upgrade-planner",
         "https://midwaymadness.org/best-heroes",
-        "https://midwaymadness.org/changelog"
+        "https://midwaymadness.org/changelog",
+        "https://midwaymadness.org/run-advisor"
       ],
       "victory": "",
       "report": ""
@@ -638,13 +782,20 @@
       "items": [
         "Mjollnir",
         "Daedalus",
-        "Butterfly"
+        "Butterfly",
+        "Satanic",
+        "Black King Bar",
+        "Aghanim's Scepter",
+        "Octarine Core",
+        "Desolator"
       ],
       "relics": [
-        "Treads of Ermacor"
+        "Treads of Ermacor",
+        "Spell Prism"
       ],
       "souvenirs": [
-        "Sunburst Quiver"
+        "Sunburst Quiver",
+        "Moonstrider Saddle"
       ],
       "augments": [
         "Leap • скорость движения и атаки",
@@ -653,7 +804,7 @@
       "cogs": "Атака → Выживание → Ресурсы",
       "early": "Прыгай поперёк линии атаки, сохраняя дистанцию для непрерывной стрельбы.",
       "hard": "Последний заряд всегда оставляй на уклонение. При нехватке лечения замени Butterfly на Satanic.",
-      "uncertainty": "Авторский порядок. Точный победный набор не проверен.",
+      "uncertainty": "Авторский порядок. Точный победный набор не проверен. Замены подобраны по механике. Доступность второй реликвии сверяйте по лавке.",
       "sources": [
         "https://midwaymadness.org/hero",
         "https://midwaymadness.org/augments",
@@ -661,7 +812,8 @@
         "https://midwaymadness.org/antiques",
         "https://midwaymadness.org/upgrade-planner",
         "https://midwaymadness.org/best-heroes",
-        "https://midwaymadness.org/changelog"
+        "https://midwaymadness.org/changelog",
+        "https://midwaymadness.org/run-advisor"
       ],
       "victory": "",
       "report": ""
@@ -673,13 +825,20 @@
       "items": [
         "Mjollnir",
         "Daedalus",
-        "Parasma"
+        "Parasma",
+        "Satanic",
+        "Butterfly",
+        "Black King Bar",
+        "Aghanim's Scepter",
+        "Sange and Yasha"
       ],
       "relics": [
-        "Ballista"
+        "Ballista",
+        "Paladin Sword"
       ],
       "souvenirs": [
-        "Deadeye Flintlocks"
+        "Deadeye Flintlocks",
+        "Veilwalker's Shroud"
       ],
       "augments": [
         "Gunslinger • шанс",
@@ -688,7 +847,7 @@
       "cogs": "Атака → Выживание → Ресурсы",
       "early": "Чем чаще срабатывает Gunslinger, тем полезнее сувенир. Стреляй по капитану среди мелких целей.",
       "hard": "Не трать Pierce the Veil перед фазой, когда босс уходит из радиуса.",
-      "uncertainty": "Авторский порядок. Есть победы героя на D4–6+, точное совпадение сборки не проверено.",
+      "uncertainty": "Авторский порядок. Есть победы героя на D4–6+, точное совпадение сборки не проверено. Замены подобраны по механике. Доступность второй реликвии сверяйте по лавке.",
       "sources": [
         "https://midwaymadness.org/hero",
         "https://midwaymadness.org/augments",
@@ -696,7 +855,8 @@
         "https://midwaymadness.org/antiques",
         "https://midwaymadness.org/upgrade-planner",
         "https://midwaymadness.org/best-heroes",
-        "https://midwaymadness.org/changelog"
+        "https://midwaymadness.org/changelog",
+        "https://midwaymadness.org/run-advisor"
       ],
       "victory": "",
       "report": ""
@@ -708,13 +868,20 @@
       "items": [
         "Guardian Greaves",
         "Octarine Core",
-        "Wind Waker"
+        "Wind Waker",
+        "Aghanim's Scepter",
+        "Boots of Bearing",
+        "Kaya and Sange",
+        "Shiva's Guard",
+        "Black King Bar"
       ],
       "relics": [
-        "Spell Prism"
+        "Spell Prism",
+        "Wand of the Brine"
       ],
       "souvenirs": [
-        "False Prophet's Manuscripts"
+        "False Prophet's Manuscripts",
+        "Flameweaver's Spark"
       ],
       "augments": [
         "False Promise • перезарядка и мана",
@@ -723,7 +890,7 @@
       "cogs": "Заклинания → Ресурсы → Выживание",
       "early": "Оставь лечение на время действия False Promise. Держи в радиусе того, кто принимает первый удар.",
       "hard": "Усиль длительность спасения, если не успеваешь восстановить здоровье цели.",
-      "uncertainty": "Авторский порядок. Есть победы героя на D5, точное совпадение сборки не проверено.",
+      "uncertainty": "Авторский порядок. Есть победы героя на D5, точное совпадение сборки не проверено. Замены подобраны по механике. Доступность второй реликвии сверяйте по лавке.",
       "sources": [
         "https://midwaymadness.org/hero",
         "https://midwaymadness.org/augments",
@@ -731,7 +898,8 @@
         "https://midwaymadness.org/antiques",
         "https://midwaymadness.org/upgrade-planner",
         "https://midwaymadness.org/best-heroes",
-        "https://midwaymadness.org/changelog"
+        "https://midwaymadness.org/changelog",
+        "https://midwaymadness.org/run-advisor"
       ],
       "victory": "",
       "report": ""
@@ -743,13 +911,20 @@
       "items": [
         "Mjollnir",
         "Daedalus",
-        "Satanic"
+        "Satanic",
+        "Butterfly",
+        "Black King Bar",
+        "Desolator",
+        "Octarine Core",
+        "Aghanim's Scepter"
       ],
       "relics": [
-        "Ballista"
+        "Ballista",
+        "Watcher's Gaze"
       ],
       "souvenirs": [
-        "Spread Shooter"
+        "Spread Shooter",
+        "Autocannon"
       ],
       "augments": [
         "Lil' Shredder • число атак",
@@ -758,7 +933,7 @@
       "cogs": "Атака → Выживание → Ресурсы",
       "early": "Выбери живучую цель рядом с волной. Побочные выстрелы расчистят пространство, пока основной залп идёт в капитана.",
       "hard": "На одиночном боссе бери откат Lil' Shredder вместо расширения охвата. Держи Cookie для отхода.",
-      "uncertainty": "Авторский порядок. Точный победный набор не проверен.",
+      "uncertainty": "Авторский порядок. Точный победный набор не проверен. Замены подобраны по механике. Доступность второй реликвии сверяйте по лавке.",
       "sources": [
         "https://midwaymadness.org/hero",
         "https://midwaymadness.org/augments",
@@ -766,7 +941,8 @@
         "https://midwaymadness.org/antiques",
         "https://midwaymadness.org/upgrade-planner",
         "https://midwaymadness.org/best-heroes",
-        "https://midwaymadness.org/changelog"
+        "https://midwaymadness.org/changelog",
+        "https://midwaymadness.org/run-advisor"
       ],
       "victory": "",
       "report": ""
@@ -778,13 +954,20 @@
       "items": [
         "Mjollnir",
         "Daedalus",
-        "Satanic"
+        "Satanic",
+        "Butterfly",
+        "Desolator",
+        "Black King Bar",
+        "Sange and Yasha",
+        "Assault Cuirass"
       ],
       "relics": [
-        "Ballista"
+        "Ballista",
+        "Treads of Ermacor"
       ],
       "souvenirs": [
-        "Sawed-off Barrel"
+        "Sawed-off Barrel",
+        "Training Scope"
       ],
       "augments": [
         "Headshot • урон и отталкивание",
@@ -793,7 +976,7 @@
       "cogs": "Атака → Выживание → Ресурсы",
       "early": "Держи волну в одном секторе перед собой. Стреляй по линии, по которой враги идут к танку.",
       "hard": "Когда опасно сближаться, переходи на дальний огонь и усиливай Take Aim.",
-      "uncertainty": "Авторский порядок. Есть победы героя на D4–6+, точное совпадение сборки не проверено.",
+      "uncertainty": "Авторский порядок. Есть победы героя на D4–6+, точное совпадение сборки не проверено. Замены подобраны по механике. Доступность второй реликвии сверяйте по лавке.",
       "sources": [
         "https://midwaymadness.org/hero",
         "https://midwaymadness.org/augments",
@@ -801,7 +984,8 @@
         "https://midwaymadness.org/antiques",
         "https://midwaymadness.org/upgrade-planner",
         "https://midwaymadness.org/best-heroes",
-        "https://midwaymadness.org/changelog"
+        "https://midwaymadness.org/changelog",
+        "https://midwaymadness.org/run-advisor"
       ],
       "victory": "",
       "report": ""
@@ -813,13 +997,20 @@
       "items": [
         "Sange and Yasha",
         "Assault Cuirass",
-        "Satanic"
+        "Satanic",
+        "Daedalus",
+        "Black King Bar",
+        "Octarine Core",
+        "Shiva's Guard",
+        "Crimson Guard"
       ],
       "relics": [
-        "Apex"
+        "Apex",
+        "Spell Prism"
       ],
       "souvenirs": [
-        "Heavy Dice"
+        "Heavy Dice",
+        "Frenzied Whistle"
       ],
       "augments": [
         "Greater Bash • шанс",
@@ -828,7 +1019,7 @@
       "cogs": "Выживание → Ресурсы → Атака",
       "early": "Ускоряйся до контакта и выбирай короткий путь через волну к союзникам.",
       "hard": "Для рискованных заходов добавь барьер Bulldoze. Не разрывай дистанцию с лекарем.",
-      "uncertainty": "Авторский порядок. Есть победы героя на D4, точное совпадение сборки не проверено. Доступность Apex для героя требует проверки.",
+      "uncertainty": "Авторский порядок. Есть победы героя на D4, точное совпадение сборки не проверено. Доступность Apex для героя требует проверки. Замены подобраны по механике. Доступность второй реликвии сверяйте по лавке.",
       "sources": [
         "https://midwaymadness.org/hero",
         "https://midwaymadness.org/augments",
@@ -836,7 +1027,8 @@
         "https://midwaymadness.org/antiques",
         "https://midwaymadness.org/upgrade-planner",
         "https://midwaymadness.org/best-heroes",
-        "https://midwaymadness.org/changelog"
+        "https://midwaymadness.org/changelog",
+        "https://midwaymadness.org/run-advisor"
       ],
       "victory": "",
       "report": ""
@@ -848,13 +1040,20 @@
       "items": [
         "Kaya and Sange",
         "Octarine Core",
-        "Wind Waker"
+        "Wind Waker",
+        "Aghanim's Scepter",
+        "Shiva's Guard",
+        "Bloodstone",
+        "Boots of Bearing",
+        "Black King Bar"
       ],
       "relics": [
-        "Timeless Relic"
+        "Timeless Relic",
+        "Spell Prism"
       ],
       "souvenirs": [
-        "Cluster Charge"
+        "Cluster Charge",
+        "Bombastic Ordnance"
       ],
       "augments": [
         "Proximity Mines • заряды и мана",
@@ -863,7 +1062,7 @@
       "cogs": "Заклинания → Сила (примочки) → Выживание",
       "early": "Клади мины по пути следующей волны. Перекрывай узкие проходы, а не уже пустой центр.",
       "hard": "Расставляй заряды на пути отхода и оставляй место для манёвра.",
-      "uncertainty": "Авторский порядок. Точный победный набор не проверен.",
+      "uncertainty": "Авторский порядок. Точный победный набор не проверен. Замены подобраны по механике. Доступность второй реликвии сверяйте по лавке.",
       "sources": [
         "https://midwaymadness.org/hero",
         "https://midwaymadness.org/augments",
@@ -871,7 +1070,8 @@
         "https://midwaymadness.org/antiques",
         "https://midwaymadness.org/upgrade-planner",
         "https://midwaymadness.org/best-heroes",
-        "https://midwaymadness.org/changelog"
+        "https://midwaymadness.org/changelog",
+        "https://midwaymadness.org/run-advisor"
       ],
       "victory": "",
       "report": ""
@@ -883,13 +1083,20 @@
       "items": [
         "Kaya and Sange",
         "Bloodstone",
-        "Guardian Greaves"
+        "Guardian Greaves",
+        "Octarine Core",
+        "Shiva's Guard",
+        "Aghanim's Scepter",
+        "Wind Waker",
+        "Black King Bar"
       ],
       "relics": [
-        "Arcanist's Armor"
+        "Arcanist's Armor",
+        "Timeless Relic"
       ],
       "souvenirs": [
-        "Barbed Plate"
+        "Barbed Plate",
+        "Warped Saw"
       ],
       "augments": [
         "Reactive Armor • броня и регенерация",
@@ -898,7 +1105,7 @@
       "cogs": "Выживание → Ресурсы → Атака",
       "early": "Набери защиту на мелких противниках перед встречей с капитаном и веди волну через Chakram.",
       "hard": "Заранее выбери дерево для отхода. Не рассчитывай на броню против магических атак.",
-      "uncertainty": "Авторский порядок. Точный победный набор не проверен.",
+      "uncertainty": "Авторский порядок. Точный победный набор не проверен. Замены подобраны по механике. Доступность второй реликвии сверяйте по лавке.",
       "sources": [
         "https://midwaymadness.org/hero",
         "https://midwaymadness.org/augments",
@@ -906,7 +1113,8 @@
         "https://midwaymadness.org/antiques",
         "https://midwaymadness.org/upgrade-planner",
         "https://midwaymadness.org/best-heroes",
-        "https://midwaymadness.org/changelog"
+        "https://midwaymadness.org/changelog",
+        "https://midwaymadness.org/run-advisor"
       ],
       "victory": "",
       "report": ""
@@ -918,13 +1126,20 @@
       "items": [
         "Sange and Yasha",
         "Daedalus",
-        "Satanic"
+        "Satanic",
+        "Assault Cuirass",
+        "Butterfly",
+        "Black King Bar",
+        "Mjollnir",
+        "Desolator"
       ],
       "relics": [
-        "Watcher's Gaze"
+        "Watcher's Gaze",
+        "Paladin Sword"
       ],
       "souvenirs": [
-        "Rage Band"
+        "Rage Band",
+        "Hypnotic Salts"
       ],
       "augments": [
         "Fervor • скорость за заряд",
@@ -933,7 +1148,7 @@
       "cogs": "Атака → Выживание → Ресурсы",
       "early": "Дольше бей одну живучую цель. Сувенир смягчит потерю зарядов при смене цели.",
       "hard": "Оставь Battle Trance до ответного удара босса и вложись в длительность.",
-      "uncertainty": "Авторский порядок. Есть победы героя на D5 / 6+, точное совпадение сборки не проверено.",
+      "uncertainty": "Авторский порядок. Есть победы героя на D5 / 6+, точное совпадение сборки не проверено. Замены подобраны по механике. Доступность второй реликвии сверяйте по лавке.",
       "sources": [
         "https://midwaymadness.org/hero",
         "https://midwaymadness.org/augments",
@@ -941,7 +1156,8 @@
         "https://midwaymadness.org/antiques",
         "https://midwaymadness.org/upgrade-planner",
         "https://midwaymadness.org/best-heroes",
-        "https://midwaymadness.org/changelog"
+        "https://midwaymadness.org/changelog",
+        "https://midwaymadness.org/run-advisor"
       ],
       "victory": "",
       "report": ""
@@ -953,13 +1169,20 @@
       "items": [
         "Sange and Yasha",
         "Assault Cuirass",
-        "Satanic"
+        "Satanic",
+        "Daedalus",
+        "Black King Bar",
+        "Butterfly",
+        "Mjollnir",
+        "Desolator"
       ],
       "relics": [
-        "Penta-Edged Sword"
+        "Penta-Edged Sword",
+        "Paladin Sword"
       ],
       "souvenirs": [
-        "Rampage Paws"
+        "Rampage Paws",
+        "Sharp Shredders"
       ],
       "augments": [
         "Enrage • длительность",
@@ -969,7 +1192,7 @@
       "cogs": "Атака → Выживание → Ресурсы",
       "early": "Стой рядом с капитаном во время Enrage, чтобы повторные волны Earthshock задевали его окружение.",
       "hard": "На боссе подними Fury Swipes на первое место и береги Enrage для опасной серии.",
-      "uncertainty": "Авторский порядок. Есть победы героя на D5, точное совпадение сборки не проверено.",
+      "uncertainty": "Авторский порядок. Есть победы героя на D5, точное совпадение сборки не проверено. Замены подобраны по механике. Доступность второй реликвии сверяйте по лавке.",
       "sources": [
         "https://midwaymadness.org/hero",
         "https://midwaymadness.org/augments",
@@ -977,7 +1200,8 @@
         "https://midwaymadness.org/antiques",
         "https://midwaymadness.org/upgrade-planner",
         "https://midwaymadness.org/best-heroes",
-        "https://midwaymadness.org/changelog"
+        "https://midwaymadness.org/changelog",
+        "https://midwaymadness.org/run-advisor"
       ],
       "victory": "",
       "report": ""
@@ -989,13 +1213,20 @@
       "items": [
         "Boots of Bearing",
         "Octarine Core",
-        "Bloodstone"
+        "Bloodstone",
+        "Kaya and Sange",
+        "Aghanim's Scepter",
+        "Wind Waker",
+        "Shiva's Guard",
+        "Guardian Greaves"
       ],
       "relics": [
-        "Spell Prism"
+        "Spell Prism",
+        "Timeless Relic"
       ],
       "souvenirs": [
-        "Spiteblood Gland"
+        "Spiteblood Gland",
+        "Miasma Fang"
       ],
       "augments": [
         "Noxious Plague • число распространений",
@@ -1004,7 +1235,7 @@
       "cogs": "Заклинания → Сила (примочки) → Выживание",
       "early": "Начинай с цели в центре плотной группы. Отступай за заслон из вардов, пока идёт урон.",
       "hard": "Без подкреплений боссу опаснее частые применения, чем лишнее распространение.",
-      "uncertainty": "Авторский порядок. Есть победы героя на D4–6+, точное совпадение сборки не проверено.",
+      "uncertainty": "Авторский порядок. Есть победы героя на D4–6+, точное совпадение сборки не проверено. Замены подобраны по механике. Доступность второй реликвии сверяйте по лавке.",
       "sources": [
         "https://midwaymadness.org/hero",
         "https://midwaymadness.org/augments",
@@ -1012,7 +1243,8 @@
         "https://midwaymadness.org/antiques",
         "https://midwaymadness.org/upgrade-planner",
         "https://midwaymadness.org/best-heroes",
-        "https://midwaymadness.org/changelog"
+        "https://midwaymadness.org/changelog",
+        "https://midwaymadness.org/run-advisor"
       ],
       "victory": "",
       "report": ""
@@ -1024,13 +1256,20 @@
       "items": [
         "Octarine Core",
         "Kaya and Sange",
-        "Bloodstone"
+        "Bloodstone",
+        "Daedalus",
+        "Aghanim's Scepter",
+        "Wind Waker",
+        "Black King Bar",
+        "Mjollnir"
       ],
       "relics": [
-        "Spell Prism"
+        "Spell Prism",
+        "Paladin Sword"
       ],
       "souvenirs": [
-        "Aether Echoes"
+        "Aether Echoes",
+        "Dimensional Blade"
       ],
       "augments": [
         "Astral Step • восстановление заряда и мана",
@@ -1039,7 +1278,7 @@
       "cogs": "Заклинания → Сила (примочки) → Выживание",
       "early": "Прокладывай рывок так, чтобы и начальная, и конечная точки были возле врагов.",
       "hard": "Один заряд храни для уклонения. Подними барьер Resonant Pulse перед входом.",
-      "uncertainty": "Авторский порядок. Есть победы героя на D8, точное совпадение сборки не проверено.",
+      "uncertainty": "Авторский порядок. Есть победы героя на D8, точное совпадение сборки не проверено. Замены подобраны по механике. Доступность второй реликвии сверяйте по лавке.",
       "sources": [
         "https://midwaymadness.org/hero",
         "https://midwaymadness.org/augments",
@@ -1047,7 +1286,8 @@
         "https://midwaymadness.org/antiques",
         "https://midwaymadness.org/upgrade-planner",
         "https://midwaymadness.org/best-heroes",
-        "https://midwaymadness.org/changelog"
+        "https://midwaymadness.org/changelog",
+        "https://midwaymadness.org/run-advisor"
       ],
       "victory": "",
       "report": ""
@@ -1059,13 +1299,20 @@
       "items": [
         "Mjollnir",
         "Daedalus",
-        "Satanic"
+        "Satanic",
+        "Butterfly",
+        "Black King Bar",
+        "Desolator",
+        "Sange and Yasha",
+        "Aghanim's Scepter"
       ],
       "relics": [
-        "Ballista"
+        "Ballista",
+        "Trident"
       ],
       "souvenirs": [
-        "Bladed Fletchettes"
+        "Bladed Fletchettes",
+        "Scattering Prism"
       ],
       "augments": [
         "Focus Fire • длительность",
@@ -1074,7 +1321,7 @@
       "cogs": "Атака → Выживание → Ресурсы",
       "early": "Выбирай цель, которая не исчезнет во время Focus Fire. Меняй позицию, сохраняя линию огня.",
       "hard": "Береги Windrun для опасной фазы и не преследуй босса через зону урона.",
-      "uncertainty": "Авторский порядок. Есть победы героя на D4 / 5, точное совпадение сборки не проверено.",
+      "uncertainty": "Авторский порядок. Есть победы героя на D4 / 5, точное совпадение сборки не проверено. Замены подобраны по механике. Доступность второй реликвии сверяйте по лавке.",
       "sources": [
         "https://midwaymadness.org/hero",
         "https://midwaymadness.org/augments",
@@ -1082,7 +1329,8 @@
         "https://midwaymadness.org/antiques",
         "https://midwaymadness.org/upgrade-planner",
         "https://midwaymadness.org/best-heroes",
-        "https://midwaymadness.org/changelog"
+        "https://midwaymadness.org/changelog",
+        "https://midwaymadness.org/run-advisor"
       ],
       "victory": "",
       "report": ""

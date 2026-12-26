@@ -88,7 +88,7 @@
           },
           "items": {
             "type": "array",
-            "maxItems": 6,
+            "maxItems": 9,
             "uniqueItems": true,
             "items": {
               "type": "string",
@@ -133,7 +133,10 @@
                 "Penta-Edged Sword",
                 "Treads of Ermacor",
                 "Apex",
-                "Arcanist's Armor"
+                "Arcanist's Armor",
+                "Giant's Ring",
+                "Wand of the Brine",
+                "Trident"
               ]
             }
           },
@@ -179,7 +182,33 @@
                 "Frogling Flippers",
                 "Training Scope",
                 "Frenzied Whistle",
-                "Autocannon"
+                "Autocannon",
+                "Blastfire Wraith",
+                "Bloody Banner",
+                "Miniature Igloo",
+                "Pocket Mirror",
+                "Sunward Armor",
+                "Hexbloom Orchid",
+                "Napalm Array",
+                "Conifer Caltrops",
+                "Gaster's Focusing Lens",
+                "Wizard's Staff",
+                "Yurnero's Katana",
+                "Captain's Wheel",
+                "Stonehall Gauntlet",
+                "Splintered Bolt",
+                "Royal Escort Sash",
+                "Legion Standard",
+                "Moonstrider Saddle",
+                "Veilwalker's Shroud",
+                "Flameweaver's Spark",
+                "Bombastic Ordnance",
+                "Warped Saw",
+                "Hypnotic Salts",
+                "Sharp Shredders",
+                "Miasma Fang",
+                "Dimensional Blade",
+                "Scattering Prism"
               ]
             }
           },

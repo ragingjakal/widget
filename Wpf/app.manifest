@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <assembly manifestVersion="1.0" xmlns="urn:schemas-microsoft-com:asm.v1">
-  <assemblyIdentity version="1.2.0.1" name="DesktopWidget.Wpf"/>
-  <description>Desktop Widget 1.2.e1</description>
+  <assemblyIdentity version="1.2.0.2" name="DesktopWidget.Wpf"/>
+  <description>Desktop Widget 1.2.e2</description>
   <trustInfo xmlns="urn:schemas-microsoft-com:asm.v3">
     <security><requestedPrivileges><requestedExecutionLevel level="asInvoker" uiAccess="false"/></requestedPrivileges></security>
   </trustInfo>

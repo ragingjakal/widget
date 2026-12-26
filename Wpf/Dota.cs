@@ -205,7 +205,11 @@ internal sealed partial class MainWindow
             body.Children.Add(Paragraph(guide.Title+"  ·  "+guide.Patch+"  ·  "+guide.Date,"Gain",12));
             body.Children.Add(Paragraph(T("Рекомендация · ручное обновление","Suggested · manual updates"),"Muted",11));
             var picks=guide.Picks();
-            foreach(var t in new[]{"souvenirs","items","relics","augments"})
+            var items=picks.Where(p=>p.Type=="items").Select((p,i)=>p with {
+                Note=(i+1)+" · "+data.Catalog["items"][p.Name].Hint }).ToList();
+            if(items.Count>0) Section("Предметы · ядро по порядку",PickList(items.Take(3),false));
+            if(items.Count>3) Section("Замены по ситуации · выберите нужные",PickList(items.Skip(3),false));
+            foreach(var t in new[]{"souvenirs","relics","augments"})
             {
                 var filtered=picks.Where(p=>p.Type==t).ToList();
                 Section(Category(t),filtered.Count>0?PickList(filtered,false):Paragraph("— Нет данных","Muted"));

@@ -15,6 +15,9 @@ internal sealed partial class MainWindow
         Assert(db.Current.Heroes.Count==31 && db.Current.Heroes.Values.All(h=>h.Items.Length>0 &&
             h.Souvenirs.Length>0&&h.Augments.Length>=2&&h.Relics.Length>0),"31 recommendations");
         Assert(db.Current.Heroes.Values.SelectMany(g=>g.Augments).All(a=>a.Contains(" • ")),"complete augment IDs");
+        foreach(var guide in db.Current.Heroes.Values)
+            Assert(guide.Items.Distinct().Count()==8 && guide.Items.All(n=>db.Catalog["items"][n].Hint.Length>0)
+                && guide.Relics.Distinct().Count()>=2 && guide.Souvenirs.Distinct().Count()>=2,"expanded build");
         var index=new MidwaySearch.Index(db,db.Catalog.SelectMany(pair=>pair.Value.Keys.Select(n=>new Pick(pair.Key,n))));
         void First(string q,string answer)=>Assert(index.Find(q).FirstOrDefault()?.Name==answer,"search "+q);
         foreach(var q in new[]{"Octarine","OCT","октарин"," ОКТАРИН  - кор ","octarien","октaрин","octarime","щсе","oktarin","octarine-core"})
@@ -46,7 +49,7 @@ internal sealed partial class MainWindow
         Assert(new MidwayData(folder).Current.Heroes["Snapfire"].Title=="Тест","partial import persisted");
         var full=Path.Combine(folder,"roundtrip.json");
         db.Export(full,true);
-        Assert(db.ReadMeta(full).Heroes.Count==31,"round trip");
+        Assert(db.ReadMeta(full).Heroes.Values.Count(h=>h.Items.Length==8)==31,"round trip");
         db.Update(db.ReadMeta(db.Active+".bak"));
         Assert(db.Current.Heroes["Snapfire"].Title==original.Title && db.ReadPresets(db.Personal).Heroes["Axe"][0].Note=="тест","rollback independent");
         var bad=Path.Combine(folder,"bad.json");

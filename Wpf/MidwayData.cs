@@ -10,7 +10,7 @@ namespace DesktopWidget;
 
 internal sealed class MidwayData
 {
-    internal record Entry(string Alias,string Asset,string Role="");
+    internal record Entry(string Alias,string Asset,string Role="",string Hint="");
     internal record Pick(string Type,string Name,string Note="",string Png="");
     internal record Presets(int SchemaVersion,Dictionary<string,List<Pick>> Heroes);
     internal record Guide(string Patch,string Date,string Title,string[] Items,string[] Relics,

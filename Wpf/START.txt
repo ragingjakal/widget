@@ -1,4 +1,4 @@
-Desktop Widget 1.2.e1 для Windows x64
+Desktop Widget 1.2.e2 для Windows x64
 C# · WPF · .NET 10
 
 ЗАПУСК

@@ -159,83 +159,103 @@
   "items": {
     "Mjollnir": {
       "alias": "мьелнир молнии мьёльнир мжолнир",
-      "asset": "mjollnir"
+      "asset": "mjollnir",
+      "hint": "волны и цепные молнии"
     },
     "Daedalus": {
       "alias": "даедалус даедал криты дэдалус",
-      "asset": "greater_crit"
+      "asset": "greater_crit",
+      "hint": "криты по боссу"
     },
     "Satanic": {
       "alias": "сатаник сатан",
-      "asset": "satanic"
+      "asset": "satanic",
+      "hint": "отхил с атак"
     },
     "Shiva's Guard": {
       "alias": "шива шив guard",
-      "asset": "shivas_guard"
+      "asset": "shivas_guard",
+      "hint": "броня и замедление"
     },
     "Assault Cuirass": {
       "alias": "кираса ребра рёбра ас ac",
-      "asset": "assault"
+      "asset": "assault",
+      "hint": "аура для физической группы"
     },
     "Aghanim's Scepter": {
       "alias": "аганим аганим скипетр аганимс aghs agh",
-      "asset": "ultimate_scepter"
+      "asset": "ultimate_scepter",
+      "hint": "если нужен апгрейд способности"
     },
     "Kaya and Sange": {
       "alias": "кая санж кая и санга каясанж kns",
-      "asset": "kaya_and_sange"
+      "asset": "kaya_and_sange",
+      "hint": "живучесть мага"
     },
     "Octarine Core": {
       "alias": "Octarine oct октарин октарин кор октаринкор окт октаринка oktarin oktarin kor",
-      "asset": "octarine_core"
+      "asset": "octarine_core",
+      "hint": "чаще применять навыки"
     },
     "Boots of Bearing": {
       "alias": "барабаны ботинки выносливости боб",
-      "asset": "boots_of_bearing"
+      "asset": "boots_of_bearing",
+      "hint": "командный разгон"
     },
     "Black King Bar": {
       "alias": "бкб bkb черный король бар",
-      "asset": "black_king_bar"
+      "asset": "black_king_bar",
+      "hint": "защита от контроля"
     },
     "Guardian Greaves": {
       "alias": "грейвсы гривсы мека guardian",
-      "asset": "guardian_greaves"
+      "asset": "guardian_greaves",
+      "hint": "если группе не хватает лечения"
     },
     "Sange and Yasha": {
       "alias": "сия сая санж яша sny",
-      "asset": "sange_and_yasha"
+      "asset": "sange_and_yasha",
+      "hint": "скорость и запас здоровья"
     },
     "Wind Waker": {
       "alias": "ветра виндвейкер винд вейкер",
-      "asset": "wind_waker"
+      "asset": "wind_waker",
+      "hint": "спасение из опасной зоны"
     },
     "Butterfly": {
       "alias": "бабочка батерфляй",
-      "asset": "butterfly"
+      "asset": "butterfly",
+      "hint": "уклонение от обычных атак"
     },
     "Crimson Guard": {
       "alias": "кримсон багровый щит",
-      "asset": "crimson_guard"
+      "asset": "crimson_guard",
+      "hint": "защита группы от частых ударов"
     },
     "Parasma": {
       "alias": "паразма парасма",
-      "asset": "parasma"
+      "asset": "parasma",
+      "hint": "магическая атака с руки"
     },
     "Bloodstone": {
       "alias": "блудстоун бладстоун бс",
-      "asset": "bloodstone"
+      "asset": "bloodstone",
+      "hint": "восстановление от урона заклинаний"
     },
     "Desolator": {
       "alias": "дезоль дезолятор",
-      "asset": "desolator"
+      "asset": "desolator",
+      "hint": "снижение брони цели"
     },
     "Sacred Relic": {
       "alias": "священная реликвия",
-      "asset": "relic"
+      "asset": "relic",
+      "hint": "компонент на урон"
     },
     "Sabatons of Mordiggian": {
       "alias": "сабатоны мордигиана",
-      "asset": ""
+      "asset": "",
+      "hint": "ботинки бойца"
     }
   },
   "relics": {
@@ -282,6 +302,18 @@
     "Arcanist's Armor": {
       "alias": "броня арканиста",
       "asset": "arcanists_armor"
+    },
+    "Giant's Ring": {
+      "alias": "",
+      "asset": ""
+    },
+    "Wand of the Brine": {
+      "alias": "",
+      "asset": ""
+    },
+    "Trident": {
+      "alias": "",
+      "asset": ""
     }
   },
   "souvenirs": {
@@ -427,6 +459,110 @@
     },
     "Autocannon": {
       "alias": "автопушка",
+      "asset": ""
+    },
+    "Blastfire Wraith": {
+      "alias": "Arc Warden",
+      "asset": ""
+    },
+    "Bloody Banner": {
+      "alias": "Axe",
+      "asset": ""
+    },
+    "Miniature Igloo": {
+      "alias": "Crystal Maiden",
+      "asset": ""
+    },
+    "Pocket Mirror": {
+      "alias": "Dark Seer",
+      "asset": ""
+    },
+    "Sunward Armor": {
+      "alias": "Dawnbreaker",
+      "asset": ""
+    },
+    "Hexbloom Orchid": {
+      "alias": "Dazzle",
+      "asset": ""
+    },
+    "Napalm Array": {
+      "alias": "Gyrocopter",
+      "asset": ""
+    },
+    "Conifer Caltrops": {
+      "alias": "Hoodwink",
+      "asset": ""
+    },
+    "Gaster's Focusing Lens": {
+      "alias": "Invoker",
+      "asset": ""
+    },
+    "Wizard's Staff": {
+      "alias": "Keeper of the Light",
+      "asset": ""
+    },
+    "Yurnero's Katana": {
+      "alias": "Kez",
+      "asset": ""
+    },
+    "Captain's Wheel": {
+      "alias": "Kunkka",
+      "asset": ""
+    },
+    "Stonehall Gauntlet": {
+      "alias": "Legion Commander",
+      "asset": ""
+    },
+    "Splintered Bolt": {
+      "alias": "Lina",
+      "asset": ""
+    },
+    "Royal Escort Sash": {
+      "alias": "Marci",
+      "asset": ""
+    },
+    "Legion Standard": {
+      "alias": "Mars",
+      "asset": ""
+    },
+    "Moonstrider Saddle": {
+      "alias": "Mirana",
+      "asset": ""
+    },
+    "Veilwalker's Shroud": {
+      "alias": "Muerta",
+      "asset": ""
+    },
+    "Flameweaver's Spark": {
+      "alias": "Oracle",
+      "asset": ""
+    },
+    "Bombastic Ordnance": {
+      "alias": "Techies",
+      "asset": ""
+    },
+    "Warped Saw": {
+      "alias": "Timbersaw",
+      "asset": ""
+    },
+    "Hypnotic Salts": {
+      "alias": "Troll Warlord",
+      "asset": ""
+    },
+    "Sharp Shredders": {
+      "alias": "Ursa",
+      "asset": ""
+    },
+    "Miasma Fang": {
+      "alias": "Venomancer",
+      "asset": ""
+    },
+    "Dimensional Blade": {
+      "alias": "Void Spirit",
+      "asset": ""
+    },
+    "Scattering Prism": {
+      "alias": "Windranger",
       "asset": ""
     }
   },
