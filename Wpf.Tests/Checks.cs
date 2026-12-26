@@ -68,7 +68,8 @@ internal static class Checks
                 started = true;
                 try
                 {
-                    if (args.Contains("--layouts")) await window.CheckLayouts();
+                    if (args.Contains("--calculator")) await window.TestCalculator();
+                    else if (args.Contains("--layouts")) await window.CheckLayouts();
                     else if (args.Contains("--versions")) await window.VersionControls();
                     else if (args.Contains("--responsive")) await window.CheckResponsive();
                     else if (args.Contains("--lifecycle")) await window.CheckLifecycle();

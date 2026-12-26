@@ -19,7 +19,10 @@ function Invoke-WidgetFixture([string]$binary,[scriptblock]$test){
         for($i=0;$i -lt 100;$i++){
             Start-Sleep -Milliseconds 120
             if($p.HasExited){throw "Early exit $binary"}
-            if((& $test)){Write-Output "PASS $binary";return}
+            if(Test-Path "$dir/profile.pending"){continue}
+            try {
+                if((& $test)){Write-Output "PASS $binary";return}
+            } catch [System.IO.IOException] { continue }
         }
         throw "Profile not written by $binary"
     } finally { if(!$p.HasExited){$p.Kill();$p.WaitForExit()};$p.Dispose() }
@@ -27,6 +30,9 @@ function Invoke-WidgetFixture([string]$binary,[scriptblock]$test){
 Invoke-WidgetFixture new { (Test-Path $side) -and !(Test-Path "$dir/profile.pending") }
 $extension=Get-Content $side -Raw|ConvertFrom-Json
 $extension.fields.city_prompt_seen=$true
+$extension.modules=@('calculator','notes')
+$extension.fields.layouts[0].visible=@('calculator','notes')
+$extension.fields.layouts[0].order=@('calculator','notes')
 $extension|ConvertTo-Json -Depth 30|Set-Content $side -Encoding utf8NoBOM
 $legacy=Get-Content $profile -Raw|ConvertFrom-Json
 $legacy.notes='edited during rollback'
@@ -35,7 +41,15 @@ $legacy|ConvertTo-Json -Depth 30|Set-Content $profile -Encoding utf8NoBOM
 $before=(Get-FileHash $side).Hash
 Invoke-WidgetFixture old { (Get-Content $profile -Raw|ConvertFrom-Json).settings.width -ge 280 }
 if((Get-FileHash $side).Hash -ne $before){throw 'Old client altered sidecar'}
-Invoke-WidgetFixture new { (Get-FileHash $side).Hash -ne $before -and !(Test-Path "$dir/profile.pending") }
-if(!(Get-Content $side -Raw|ConvertFrom-Json).fields.city_prompt_seen -or
+Invoke-WidgetFixture new {
+    # Give ReplaceFile a delete-sharing reader even when sampling during the commit.
+    $stream=[IO.File]::Open($side,[IO.FileMode]::Open,[IO.FileAccess]::Read,[IO.FileShare]::ReadWrite -bor [IO.FileShare]::Delete)
+    try { $hash=[Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($stream)) }
+    finally { $stream.Dispose() }
+    $hash -ne $before -and !(Test-Path "$dir/profile.pending")
+}
+$returned=Get-Content $side -Raw|ConvertFrom-Json
+if($returned.modules[0] -ne 'calculator' -or $returned.fields.layouts[0].visible[0] -ne 'calculator'){throw 'Lost calculator order'}
+if(!$returned.fields.city_prompt_seen -or
    (Get-Content $profile -Raw|ConvertFrom-Json).notes -ne 'edited during rollback'){throw 'Lost edits'}
 'PASS e2 roundtrip'
