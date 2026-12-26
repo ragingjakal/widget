@@ -74,6 +74,12 @@ internal static class Checks
         var folder = Directory.CreateTempSubdirectory("WidgetChecks-");
         try
         {
+            if(args is ["--catalog"])
+            {
+                CatalogChecks.Run(folder.FullName);
+                Console.WriteLine($"PASS {checks}");
+                return 0;
+            }
             if(args.Length==2 && args[0]=="--update")
             {
                 UpdateChecks.CheckUpdate(folder.FullName,args[1]);

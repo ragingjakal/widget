@@ -2,24 +2,14 @@ using System.Diagnostics;
 using System.IO;
 using System.IO.Compression;
 using System.Net.Http;
-using System.Reflection;
 using System.Security.Cryptography;
-using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 
 namespace DesktopWidget;
 
-internal static class WidgetUpdate
+internal static partial class WidgetUpdate
 {
-    internal static readonly string VersionText=Assembly.GetExecutingAssembly()
-        .GetCustomAttribute<AssemblyInformationalVersionAttribute>()!.InformationalVersion.Split('+')[0];
-    internal static bool Beta=>VersionText.Contains("-e.");
-    internal static string Label=>VersionText.Replace(".0-e.",".e");
-    internal record Release(string Channel,string Version,string Sha256,string Signature)
-    {
-        public string FileName=>"DesktopWidget-"+Version.Replace(".0-e.",".e")+"-win-x64.zip";
-    }
     const int MaxZip=160*1024*1024;
     internal static readonly string Root=Path.TrimEndingDirectorySeparator(AppContext.BaseDirectory);
     static readonly HttpClient Client=new(new HttpClientHandler {AllowAutoRedirect=false,UseCookies=false})
@@ -31,49 +21,39 @@ internal static class WidgetUpdate
     internal static string Backup(string root)=>Path.Combine(root,".widget-previous");
     internal static bool CanRollback=>File.Exists(Path.Combine(Backup(Root),"hashes.json"));
 
-    static (Version core,int exp) Parse(string v)
+    // e2 channel.json can only advance to a newer legacy binary (including the bridge).
+    internal static bool Available(Release r) => Parse(VersionText).Major < 2 &&
+        Parse(r.Version).Channel == r.Channel && Parse(r.Version).CompareTo(Parse(VersionText)) > 0;
+
+    internal static async Task<Verified> FetchCatalog(string generation, string channel, CancellationToken token)
     {
-        if(!Regex.IsMatch(v,@"\A\d{1,5}\.\d{1,5}\.(?:\d{1,5}|0-e\.[1-9]\d{0,4})\z"))
-            throw new InvalidDataException("Неверная версия");
-        var parts=v.Split("-e.");
-        return (new Version(parts[0]),parts.Length==1?int.MaxValue:int.Parse(parts[1]));
-    }
-    internal static bool Available(Release r)
-    {
-        var next=Parse(r.Version);
-        var now=Parse(VersionText);
-        return next.core>now.core || (next.core==now.core && (Beta!=(r.Channel=="beta") || next.exp>now.exp));
+        token.ThrowIfCancellationRequested();
+        using var data = new MemoryStream();
+        await Get(Route(generation,channel), "catalog-v1.json", data, CatalogLimit, token);
+        return await Task.Run(() => VerifyModern(data.ToArray(), generation, channel), token);
     }
 
-    internal static Release Verify(byte[] manifest,string channel)
+    internal static Verified CachedCatalog(string generation, string channel)
     {
-        var r=JsonSerializer.Deserialize<Release>(manifest,new JsonSerializerOptions{AllowDuplicateProperties=false})
-            ??throw new InvalidDataException("Пустой манифест");
-        Parse(r.Version);
-        if(channel is not ("stable" or "beta") || r.Channel!=channel ||
-            r.Version.Contains("-e.")!=(channel=="beta") || !Regex.IsMatch(r.Sha256,@"\A[A-F0-9]{64}\z"))
-            throw new InvalidDataException("Неверный канал или хеш");
-        using var rsa=RSA.Create();
-        using var key=new StreamReader(Assembly.GetExecutingAssembly().GetManifestResourceStream("publisher.pem")!);
-        rsa.ImportFromPem(key.ReadToEnd());
-        var message=Encoding.UTF8.GetBytes($"DesktopWidget|win-x64|{channel}|{r.Version}|{r.Sha256}");
-        if(!rsa.VerifyData(message,Convert.FromBase64String(r.Signature),HashAlgorithmName.SHA256,RSASignaturePadding.Pss))
-            throw new InvalidDataException("Подпись издателя не подтверждена");
-        return r;
+        Route(generation, channel);
+        var path = Path.Combine(StateDirectory, $"DesktopWidget-{generation}-{channel}.json");
+        if (new FileInfo(path).Length > CatalogLimit) throw new InvalidDataException("Catalog too large");
+        return VerifyModern(File.ReadAllBytes(path), generation, channel);
     }
-    static async Task Get(string channel,string file,Stream target,int limit,CancellationToken cancel)
+
+    static async Task Get(string tag,string file,Stream target,int limit,CancellationToken cancel)
     {
         using var timeout=CancellationTokenSource.CreateLinkedTokenSource(cancel);
         timeout.CancelAfter(TimeSpan.FromSeconds(limit==MaxZip?240:15));
         var token=timeout.Token;
-        var url=new Uri($"https://github.com/ragingjakal/widget/releases/download/widget-{channel}/{file}");
+        var url=new Uri($"{Releases}{tag}/{file}");
         for(int i=0;i<4;i++)
         {
             using var response=await Client.GetAsync(url,HttpCompletionOption.ResponseHeadersRead,token);
             if((int)response.StatusCode is 301 or 302 or 307 or 308 && response.Headers.Location is {} redirect)
             {
                 url=new Uri(url,redirect);
-                if(url.Scheme!="https" || !url.IsDefaultPort || url.Host is not
+                if(url.Scheme!="https" || !url.IsDefaultPort || url.UserInfo.Length!=0 || url.Host is not
                     ("github.com" or "release-assets.githubusercontent.com" or "objects.githubusercontent.com"))
                     throw new InvalidDataException("Неизвестный адрес загрузки");
                 continue;
@@ -95,7 +75,7 @@ internal static class WidgetUpdate
     internal static async Task<Release> Check(string channel,CancellationToken token)
     {
         using var data=new MemoryStream();
-        await Get(channel,"channel.json",data,8192,token);
+        await Get(Route("wpf",channel),"channel.json",data,8192,token);
         return Verify(data.ToArray(),channel);
     }
     internal static async Task Stage(Release? release,CancellationToken token)
@@ -104,7 +84,7 @@ internal static class WidgetUpdate
         if(release!=null)
         {
             string zip=Path.Combine(dir,"package.zip");
-            using(var output=File.Create(zip)) await Get(release.Channel,release.FileName,output,MaxZip,token);
+            using(var output=File.Create(zip)) await Get(Route("wpf",release.Channel),release.FileName,output,MaxZip,token);
             await Task.Run(()=>CheckHash(zip,release.Sha256),token);
             File.WriteAllBytes(Path.Combine(dir,"channel.json"),JsonSerializer.SerializeToUtf8Bytes(release));
         }
