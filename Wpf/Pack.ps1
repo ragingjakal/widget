@@ -4,6 +4,12 @@ $ErrorActionPreference = 'Stop'
 $dist = [IO.Directory]::CreateDirectory($Destination).FullName
 $publish = Join-Path $dist 'app'
 $project = Join-Path $PSScriptRoot 'DesktopWidget.csproj'
+$version=([xml](Get-Content $project -Raw)).Project.PropertyGroup.Version
+if ($version -match '^(\d+\.\d+)\.0-e\.(\d+)$') { $label="$($Matches[1]).e$($Matches[2])" }
+elseif ($version -match '^\d+\.\d+\.\d+$') { $label=$version }
+else { throw "Invalid version $version" }
+$zip=Join-Path $dist "DesktopWidget-$label-win-x64.zip"
+if(Test-Path -LiteralPath $zip){throw "Already exists: $zip"}
 dotnet publish $project -c Release -r win-x64 --self-contained true -o $publish -p:UseSharedCompilation=false
 if ($LASTEXITCODE -ne 0) { throw 'Ошибка сборки Desktop Widget' }
 
@@ -18,6 +24,11 @@ $desktop = Join-Path $packages ('microsoft.windowsdesktop.app.runtime.win-x64/' 
 # Содержимое задано явно. Даже при повторной сборке профиль и кеш не попадут в ZIP.
 $files = [ordered]@{
     'DesktopWidget.exe' = Join-Path $publish 'DesktopWidget.exe'
+    'catalog.json' = Join-Path $publish 'catalog.json'
+    'dota-meta.json' = Join-Path $publish 'dota-meta.json'
+    'dota-meta.schema.json' = Join-Path $publish 'dota-meta.schema.json'
+    'dota-meta.example.json' = Join-Path $publish 'dota-meta.example.json'
+    'DOTA_META_PROMPT.md' = Join-Path $publish 'DOTA_META_PROMPT.md'
     'CHANGES.txt' = Join-Path $PSScriptRoot 'CHANGES.txt'
     'START.txt' = Join-Path $PSScriptRoot 'START.txt'
     'licenses/Inter-OFL.txt' = Join-Path $PSScriptRoot 'Fonts/OFL.txt'
@@ -25,7 +36,6 @@ $files = [ordered]@{
     'licenses/windowsdesktop.txt' = Join-Path $desktop 'LICENSE'
     'licenses/third-party-notices.txt' = Join-Path $core 'THIRD-PARTY-NOTICES.TXT'
 }
-$zip = Join-Path $dist 'DesktopWidget-WPF-win-x64.zip'
 $tmp = $zip + '.' + [Guid]::NewGuid().ToString('N') + '.tmp'
 try {
     $archive = [IO.Compression.ZipFile]::Open($tmp, [IO.Compression.ZipArchiveMode]::Create)
@@ -52,7 +62,7 @@ try {
             if ($actual -ne (Get-FileHash -LiteralPath $files[$entry.FullName]).Hash) { throw $entry.FullName }
         }
     } finally { $check.Dispose() }
-    [IO.File]::Move($tmp,$zip,$true)
+    [IO.File]::Move($tmp,$zip,$false)
 } finally { if (Test-Path -LiteralPath $tmp) { Remove-Item -LiteralPath $tmp } }
 
 Get-FileHash -LiteralPath $files['DesktopWidget.exe'], $zip | Format-List

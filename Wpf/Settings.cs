@@ -110,6 +110,7 @@ internal sealed partial class MainWindow
             list.Children.Add(t);
         }
         Heading(T("Модули","Modules"));
+        list.Children.Add(Text(Title,11,"Muted"));
         var modules = new UniformGrid { Columns = 2 };
         var boxes = new Dictionary<string,CheckBox>();
         foreach (var key in Preferences.Tabs)
@@ -162,12 +163,27 @@ internal sealed partial class MainWindow
         notice.TextWrapping = TextWrapping.Wrap;
         privacy.Children.Add(notice);
         Section("clipboard",privacy);
+        Heading(T("Обновления","Updates"));
+        list.Children.Add(UpdatePanel());
         Heading(T("Вид и язык","Appearance and language"));
         var snowMode = Check(T("Новогодний снег","Holiday snow"),draft.Snow);
         var top = Check(T("Поверх всех окон","Always on top"), draft.Topmost);
         list.Children.Add(ThemePicker(draft));
         list.Children.Add(snowMode);
         list.Children.Add(top);
+        Heading(T("Только просмотр","View only"));
+        var shortcutEnabled = Check(T("Глобальная клавиша","Global shortcut"),draft.ViewShortcut.Length>0);
+        var shortcut = new TextBox { Height=27, MaxLength=32, IsEnabled=shortcutEnabled.IsChecked==true,
+            Text=draft.ViewShortcut.Length==0 ? "Ctrl+Alt+W" : draft.ViewShortcut };
+        shortcutEnabled.Click += (_,_) => shortcut.IsEnabled = shortcutEnabled.IsChecked==true;
+        list.Children.Add(shortcutEnabled);
+        list.Children.Add(shortcut);
+        var hintText = Text(T("Ctrl или Alt + A–Z, 0–9 или F1–F11. Можно добавить Shift. Выход — щелчок по значку в трее.",
+            "Ctrl or Alt + A–Z, 0–9 or F1–F11. Shift optional. Click the tray icon to exit."),11,"Muted");
+        hintText.TextWrapping = TextWrapping.Wrap;
+        list.Children.Add(hintText);
+        if (draft.ViewShortcut.Length>0 && hotkeyId==0)
+            list.Children.Add(Text(T("Клавиша недоступна","Shortcut unavailable"),11,"Warning"));
         var language = Columns(-1,-1);
         var ru = ActionButton("Русский");
         var en = ActionButton("English");
@@ -239,8 +255,17 @@ internal sealed partial class MainWindow
             draft.X = Pref.X;
             draft.Y = Pref.Y;
             var old = Pref;
-            profile.Settings = draft;
-            if (!Save()) { profile.Settings = old; return; }
+            draft.ViewShortcut = shortcutEnabled.IsChecked==true ? shortcut.Text.Trim() : "";
+            if (shortcutEnabled.IsChecked==true && draft.ViewShortcut.Length==0)
+            { Warn(T("Введите сочетание клавиш","Enter a shortcut")); return; }
+            bool Commit()
+            {
+                profile.Settings = draft;
+                if (Save()) return true;
+                profile.Settings = old;
+                return false;
+            }
+            if (!BindShortcut(draft.ViewShortcut,Commit,Warn)) { shortcut.BringIntoView(); return; }
             if (old.City != draft.City || old.Lat != draft.Lat || old.Lon != draft.Lon)
             {
                 cache.Weather = null;

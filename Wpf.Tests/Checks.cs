@@ -74,6 +74,12 @@ internal static class Checks
         var folder = Directory.CreateTempSubdirectory("WidgetChecks-");
         try
         {
+            if(args.Length==2 && args[0]=="--update")
+            {
+                UpdateChecks.CheckUpdate(folder.FullName,args[1]);
+                Console.WriteLine($"PASS {checks}");
+                return 0;
+            }
             var store = Fixture(folder.FullName);
             var app = new Application();
             app.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri("/DesktopWidget;component/Styles.xaml", UriKind.Relative) });
@@ -85,7 +91,8 @@ internal static class Checks
                 started = true;
                 try
                 {
-                    if (args.Contains("--tasks")) window.CheckTasks();
+                    if (args.Contains("--game")) await window.CheckGame();
+                    else if (args.Contains("--tasks")) window.CheckTasks();
                     else if (args.Contains("--split")) window.CheckSplit();
                     else if (args.Contains("--smoke")) await window.Smoke();
                     else await window.Verify(args.Contains("--screens"),args.Contains("--windows"));
@@ -135,6 +142,86 @@ internal sealed partial class MainWindow
         Directory.CreateDirectory("screens");
         using var file = File.Create(Path.Combine("screens",name + ".png"));
         png.Save(file);
+    }
+
+    internal async Task CheckGame()
+    {
+        Assert(!Pref.Modules.Contains("dota") && Pref.ViewShortcut=="","opt-in");
+        CheckMidway();
+        Assert(ParseShortcut("Ctrl+Alt+W",out var mods,out var key) && mods==3 && key==87,"shortcut");
+        Assert(!ParseShortcut("W",out _,out _) && !ParseShortcut("Alt+F12",out _,out _),"reserved");
+        Pref.Modules = [..Pref.Modules,"dota"];
+        active="dota";
+        RenderShell();
+        ShowPage();
+        UpdateLayout();
+        var search = All<TextBox>(current!).Single();
+        search.Text="sNaP";
+        UpdateLayout();
+        var card=All<Button>(current!).Single(b=>b.ToolTip as string=="Snapfire");
+        void ClickUI(Button b) => b.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Button FindUI(string label)=>All<Button>(current!).First(b=>b.Content as string==label);
+        ClickUI(card);
+        UpdateLayout();
+        Assert(All<TextBlock>(current!).Any(t=>t.Text=="Spread Shooter"),"native guide");
+        ClickUI(FindUI("Моя сборка"));
+        UpdateLayout();
+        var editor=All<TextBox>(current!).Single();
+        editor.Text="октарин";
+        UpdateLayout();
+        var suggestion=All<Button>(current!).First(b=>b.ToolTip as string=="Octarine Core");
+        Assert(!midway!.Mine.Heroes.ContainsKey("Snapfire"),"no automatic selection");
+        ClickUI(suggestion);
+        UpdateLayout();
+        ClickUI(All<Button>(current!).First(b=>b.ToolTip as string=="Ниже"));
+        ClickUI(FindUI("Сохранить"));
+        UpdateLayout();
+        Assert(midway.Mine.Heroes["Snapfire"].Last().Name=="Octarine Core","save chosen candidate");
+        Assert(midway.Mine.Heroes["Snapfire"][0].Name=="Daedalus","reorder");
+        ClickUI(FindUI("‹ Герои"));
+        UpdateLayout();
+        search=All<TextBox>(current!).Single();
+        var hwnd = new System.Windows.Interop.WindowInteropHelper(this).Handle;
+        var initial = GetStyle(hwnd,ExStyle);
+        source = System.Windows.Interop.HwndSource.FromHwnd(hwnd);
+        source!.AddHook(WindowMessage);
+        var position = (Left,Top,Width,Height);
+        tray = new System.Windows.Forms.NotifyIcon();
+        TrayMenu();
+        try
+        {
+            const string chord = "Ctrl+Alt+Shift+F9";
+            bool bound=BindShortcut(chord,()=>true,Console.WriteLine);
+            if (bound)
+            {
+                Assert(!RegisterHotKey(hwnd,400,7,0x78),"collision");
+                Assert(!BindShortcut("Ctrl+Shift+F8",()=>false,Console.WriteLine) && registeredKey==chord,"rollback");
+            }
+            else
+            {
+                Console.WriteLine("SKIP native registration; simulate WM_HOTKEY");
+                Assert(hotkeyId==0 && registeredKey=="","no phantom binding");
+                hotkeyId=101;
+            }
+            bool handled=false;
+            WindowMessage(hwnd,0x312,hotkeyId,0,ref handled);
+            await Task.Delay(350);
+            Assert(handled && viewOnly && !IsHitTestVisible && ((int)GetStyle(hwnd,ExStyle)&PassiveStyles)==PassiveStyles,"passive");
+            WindowMessage(hwnd,0x312,hotkeyId,0,ref handled);
+            Assert(!viewOnly && IsHitTestVisible && GetStyle(hwnd,ExStyle)==initial,"restore");
+            SetViewOnly(true);
+            viewItem!.PerformClick();
+            Assert(!viewOnly && (Left,Top,Width,Height)==position && active=="dota" && search.Text=="sNaP","tray exit");
+            if (bound) Assert(BindShortcut("",()=>true,Console.WriteLine) && hotkeyId==0,"unbind");
+            else hotkeyId=0;
+        }
+        finally
+        {
+            if (hotkeyId!=0) UnregisterHotKey(hwnd,hotkeyId);
+            tray.ContextMenuStrip?.Dispose();
+            tray.Dispose();
+            tray=null;
+        }
     }
 
     internal void CheckTasks()

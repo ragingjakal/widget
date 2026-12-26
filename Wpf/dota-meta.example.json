@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "heroes": {
+    "Snapfire": {
+      "patch": "7.42a",
+      "date": "2026-12-26",
+      "title": "Залп по группе",
+      "items": [
+        "Mjollnir",
+        "Daedalus",
+        "Satanic",
+        "Butterfly",
+        "Black King Bar",
+        "Desolator",
+        "Octarine Core",
+        "Aghanim's Scepter"
+      ],
+      "relics": [
+        "Ballista",
+        "Watcher's Gaze"
+      ],
+      "souvenirs": [
+        "Spread Shooter",
+        "Autocannon"
+      ],
+      "augments": [
+        "Lil' Shredder • число атак",
+        "Lil' Shredder • урон выстрела"
+      ],
+      "cogs": "Атака → Выживание → Ресурсы",
+      "early": "Выбери живучую цель рядом с волной. Побочные выстрелы расчистят пространство, пока основной залп идёт в капитана.",
+      "hard": "На одиночном боссе бери откат Lil' Shredder вместо расширения охвата. Держи Cookie для отхода.",
+      "uncertainty": "Авторский порядок. Точный победный набор не проверен. Замены подобраны по механике. Доступность второй реликвии сверяйте по лавке.",
+      "sources": [
+        "https://midwaymadness.org/hero",
+        "https://midwaymadness.org/augments",
+        "https://midwaymadness.org/souvenirs",
+        "https://midwaymadness.org/antiques",
+        "https://midwaymadness.org/upgrade-planner",
+        "https://midwaymadness.org/best-heroes",
+        "https://midwaymadness.org/changelog",
+        "https://midwaymadness.org/run-advisor"
+      ],
+      "victory": "",
+      "report": ""
+    }
+  }
+}

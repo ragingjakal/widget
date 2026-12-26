@@ -61,6 +61,7 @@ internal sealed partial class MainWindow
             updated != null ? (key == "currency" ? T("ЦБ РФ","CBR") + " · " + cache.Currency!.Data.Date :
                 T("Обновлено","Updated")) + updated.Value.LocalDateTime.ToString(" · HH:mm") : "";
         if (!settings && cacheFailed && updated != null) info = T("Кеш не сохранён","Cache not saved");
+        if (viewOnly) info = T("◉  Только просмотр","◉  View only");
         status.Text = info;
         status.Foreground = B(error || cacheFailed ? "Warning" : "Muted");
         status.Visibility = info.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
