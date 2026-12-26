@@ -33,7 +33,7 @@ internal static class Program
         MainWindow window;
         try
         {
-            if (store.FirstRun && WidgetUpdate.Beta && !Legacy.Exists(AppContext.BaseDirectory))
+            if (store.FirstRun && WidgetUpdate.Beta)
                 store.Save(new Profile { Settings=new Preferences { Modules=["dota",..Preferences.StandardTabs.Where(t=>t!="weather")] } });
             window = new MainWindow(store);
         }

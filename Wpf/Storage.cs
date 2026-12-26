@@ -103,7 +103,6 @@ internal sealed class Profile
     public string Notes { get; set; } = "";
     public List<Todo> Tasks { get; set; } = new();
     public List<Reminder> Reminders { get; set; } = new();
-    public Profile Copy() => new() { Settings = Settings.Copy(), Notes = Notes, Tasks = [..Tasks], Reminders = [..Reminders] };
 }
 
 internal sealed partial class Storage(string folder)
@@ -123,75 +122,4 @@ internal sealed partial class Storage(string folder)
     }
 
     public void SaveCache(Cache data) => Atomic(CachePath, JsonSerializer.SerializeToUtf8Bytes(data, Options));
-    public void Backup() => File.Copy(StatePath, Path.Combine(Folder, $"profile-before-import-{Guid.NewGuid():N}.json"));
-}
-internal static class Legacy
-{
-    static readonly string[] Names = ["widget_config.json","widget_notes.json","widget_tasks.json","widget_cache.json"];
-    public static bool Exists(string folder) => Names.Any(n => File.Exists(Path.Combine(folder, n)));
-    static JsonElement Read(string path)
-    {
-        using var stream = File.OpenRead(path);
-        using var doc = JsonDocument.Parse(stream);
-        return doc.RootElement.Clone();
-    }
-    static T Get<T>(this JsonElement e, string key, T fallback) =>
-        e.TryGetProperty(key, out var item) && item.ValueKind != JsonValueKind.Null
-            ? item.Deserialize<T>(Storage.Options) ?? fallback : fallback;
-    public static (Profile,Cache) Import(string folder, Profile current, Cache cache, double dpi)
-    {
-        if (!Exists(folder)) throw new FileNotFoundException();
-        var data = current.Copy();
-        string FileAt(int i) => Path.Combine(folder, Names[i]);
-        if (File.Exists(FileAt(0)))
-        {
-            var c = Read(FileAt(0));
-            var p = data.Settings;
-            p.Modules = c.Get("modules", p.Modules).Concat(p.Modules.Except(Preferences.StandardTabs)).Distinct().ToArray();
-            p.MetricsShown = c.Get("metrics", p.MetricsShown);
-            p.Currencies = c.Get("currencies", p.Currencies);
-            p.Lang = c.Get("lang", p.Lang);
-            p.Theme = c.Get("theme", p.Theme);
-            p.Topmost = c.Get("topmost", p.Topmost);
-            p.Width = c.Get("width", p.Width);
-            p.Height = c.Get("height", p.Height);
-            if (c.TryGetProperty("x", out var x) && x.ValueKind == JsonValueKind.Number) p.X = x.GetDouble() / dpi;
-            if (c.TryGetProperty("y", out var y) && y.ValueKind == JsonValueKind.Number) p.Y = y.GetDouble() / dpi;
-            p.City = c.Get("city", p.City);
-            bool sameCity = p.City == current.Settings.City;
-            p.Lat = c.Get<double?>("lat", sameCity ? p.Lat : null);
-            p.Lon = c.Get<double?>("lon", sameCity ? p.Lon : null);
-            p.TimerSeconds = c.Get("timer_seconds", c.TryGetProperty("minutes", out var min)
-                ? checked(min.GetInt32() * 60) : p.TimerSeconds);
-            p.Normalize();
-        }
-        if (File.Exists(FileAt(1))) data.Notes = Read(FileAt(1)).GetProperty("text").GetString() ?? throw new InvalidDataException();
-        if (File.Exists(FileAt(2)))
-            data.Tasks = Read(FileAt(2)).EnumerateArray().Select(t => new Todo(
-                t.GetProperty("text").GetString() ?? throw new InvalidDataException(),
-                t.GetProperty("done").GetBoolean())).ToList();
-        var copy = new Cache { Currency = cache.Currency, Crypto = cache.Crypto,
-            Weather = cache.Weather?.Data.City == data.Settings.City ? cache.Weather : null, Charts = new(cache.Charts) };
-        if (File.Exists(FileAt(3)))
-        {
-            // Отсутствие или повреждение необязательного кеша не мешает переносу личных данных.
-            try
-            {
-                var old = Read(FileAt(3));
-                static DateTimeOffset Stamp(JsonElement e) => DateTimeOffset.FromUnixTimeSeconds((long)e.Get("fetched", 0d));
-                if (old.TryGetProperty("currency", out var rates))
-                    copy.Currency = new(Stamp(rates), rates.Deserialize<Rates>(Storage.Options) ?? throw new JsonException());
-                if (old.TryGetProperty("crypto", out var crypto))
-                    copy.Crypto = new(Stamp(crypto), crypto.GetProperty("rows").EnumerateArray().Select(r =>
-                        new Price(r[0].GetString()!, r[1].GetDouble(), r[2].GetDouble())).ToArray());
-                if (old.TryGetProperty("weather", out var w) && w.Get("city", "") == data.Settings.City)
-                    copy.Weather = new(Stamp(w), Feed.ReadWeather(data.Settings.City, w.GetProperty("now"),
-                        w.GetProperty("days").EnumerateArray().Select(r => new Day(r[0].Deserialize<DateOnly>(),
-                            r[1].GetInt32(), r[2].GetDouble(), r[3].GetDouble())).ToArray()));
-            }
-            catch (Exception e) when (e is JsonException or FormatException or InvalidOperationException
-                or KeyNotFoundException or ArgumentException or IndexOutOfRangeException) { }
-        }
-        return (data, copy.Validate());
-    }
 }

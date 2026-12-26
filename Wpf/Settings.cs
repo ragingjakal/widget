@@ -1,5 +1,4 @@
 using System.IO;
-using Microsoft.Win32;
 using System.Windows.Automation;
 using System.Windows.Controls.Primitives;
 using Side = System.Windows.Controls.Dock;
@@ -42,39 +41,6 @@ internal sealed partial class MainWindow
         Refresh();
     }
 
-    void ImportFolder(string folder)
-    {
-        if (!Legacy.Exists(folder))
-        {
-            MessageBox.Show(this,T("В этой папке нет файлов данных Python.","No Python data files found in this folder."),Title);
-            return;
-        }
-        var prompt = T("Перенести данные Python? Совпадающие разделы текущего профиля будут заменены. Перед импортом сохранится резервная копия.",
-            "Import Python data? Matching profile sections will be replaced. The current profile will be backed up first.");
-        if (MessageBox.Show(this,prompt + "\n\n" + folder,Title,MessageBoxButton.YesNo,MessageBoxImage.Question) != MessageBoxResult.Yes) return;
-        try
-        {
-            var (candidate, importedCache) = Legacy.Import(folder,profile,cache,VisualTreeHelper.GetDpi(this).DpiScaleX);
-            if (!Save()) return;
-            store.Backup();
-            store.Save(candidate);
-            profile = candidate;
-            cache = importedCache;
-            countdown.Reset();
-            ApplyGeometry();
-            try { store.SaveCache(cache); }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { cacheFailed = true; }
-            if (settings) ApplyProfile();
-            else { Theme(); TrayMenu(); active = Pref.Modules[0]; }
-            Dispatcher.InvokeAsync(KeepOnScreen);
-        }
-        catch (Exception ex)
-        {
-            MessageBox.Show(this,T("Проверьте папку и формат файлов.","Check the folder and file formats.") + "\n" + ex.Message,
-                Title,MessageBoxButton.OK,MessageBoxImage.Warning);
-        }
-    }
-
     static CheckBox Check(string title, bool value) => new() { Content = title, IsChecked = value, FontSize = 11.5 };
 
     FrameworkElement SettingsView()
@@ -110,7 +76,6 @@ internal sealed partial class MainWindow
             list.Children.Add(t);
         }
         Heading(T("Модули","Modules"));
-        list.Children.Add(Text(Title,11,"Muted"));
         var modules = new UniformGrid { Columns = 2 };
         var boxes = new Dictionary<string,CheckBox>();
         foreach (var key in Preferences.Tabs)
@@ -163,8 +128,6 @@ internal sealed partial class MainWindow
         notice.TextWrapping = TextWrapping.Wrap;
         privacy.Children.Add(notice);
         Section("clipboard",privacy);
-        Heading(T("Обновления","Updates"));
-        list.Children.Add(UpdatePanel());
         Heading(T("Вид и язык","Appearance and language"));
         var snowMode = Check(T("Новогодний снег","Holiday snow"),draft.Snow);
         var top = Check(T("Поверх всех окон","Always on top"), draft.Topmost);
@@ -199,23 +162,18 @@ internal sealed partial class MainWindow
         Add(language,ru,0);
         Add(language,en,1);
         list.Children.Add(Card(language, "Back",2));
-        var import = ActionButton(T("Импорт из Python…","Import from Python…"), () =>
-        {
-            var dialog = new OpenFolderDialog { Title = T("Выберите папку с данными Python","Select Python data folder") };
-            if (dialog.ShowDialog(this) == true) ImportFolder(dialog.FolderName);
-        });
-        import.Margin = new(0,8,0,5);
-        import.Background = B("Field");
-        list.Children.Add(import);
+        Heading(T("Версии","Versions"));
+        list.Children.Add(Card(UpdatePanel(SaveDraft), "Back", 6));
         void Warn(string message)
         {
             warning.Text = message;
             warning.Visibility = Visibility.Visible;
         }
-        save.Click += async (_, _) =>
+        save.Click += async (_, _) => await SaveDraft();
+        async Task<bool> SaveDraft()
         {
             draft.Modules = Pref.Modules.Concat(Preferences.Tabs).Distinct().Where(k => boxes[k].IsChecked == true).ToArray();
-            if (draft.Modules.Length == 0) { Warn(T("Включите хотя бы один модуль","Enable at least one module")); return; }
+            if (draft.Modules.Length == 0) { Warn(T("Включите хотя бы один модуль","Enable at least one module")); return false; }
             draft.Currencies = currencies.ToArray();
             draft.MetricsShown = sensors.Where(p => p.Value.IsChecked == true).Select(p => p.Key).ToArray();
             draft.ProbeGateway = probe.IsChecked == true;
@@ -226,7 +184,7 @@ internal sealed partial class MainWindow
             if (draft.Modules.Contains("weather"))
             {
                 string query = city.Text.Trim();
-                if (query.Length == 0) { city.BringIntoView(); city.Focus(); Warn(T("Введите название города","Enter a city")); return; }
+                if (query.Length == 0) { city.BringIntoView(); city.Focus(); Warn(T("Введите название города","Enter a city")); return false; }
                 if (query != Pref.City || Pref.Lat == null || Pref.Lon == null)
                 {
                     save.IsEnabled = list.IsEnabled = false;
@@ -235,13 +193,13 @@ internal sealed partial class MainWindow
                     try
                     {
                         bool found = await Feed.FindCity(draft,shutdown.Token);
-                        if (pageVersion != version || shuttingDown) return;
-                        if (!found) { Warn(T("Город не найден","City not found")); return; }
+                        if (pageVersion != version || shuttingDown) return false;
+                        if (!found) { Warn(T("Город не найден","City not found")); return false; }
                     }
                     catch (Exception)
                     {
                         Warn(T("Не удалось найти город. Проверьте сеть.","City lookup failed. Check your connection."));
-                        return;
+                        return false;
                     }
                     finally
                     {
@@ -257,7 +215,7 @@ internal sealed partial class MainWindow
             var old = Pref;
             draft.ViewShortcut = shortcutEnabled.IsChecked==true ? shortcut.Text.Trim() : "";
             if (shortcutEnabled.IsChecked==true && draft.ViewShortcut.Length==0)
-            { Warn(T("Введите сочетание клавиш","Enter a shortcut")); return; }
+            { Warn(T("Введите сочетание клавиш","Enter a shortcut")); return false; }
             bool Commit()
             {
                 profile.Settings = draft;
@@ -265,7 +223,7 @@ internal sealed partial class MainWindow
                 profile.Settings = old;
                 return false;
             }
-            if (!BindShortcut(draft.ViewShortcut,Commit,Warn)) { shortcut.BringIntoView(); return; }
+            if (!BindShortcut(draft.ViewShortcut,Commit,Warn)) { shortcut.BringIntoView(); return false; }
             if (old.City != draft.City || old.Lat != draft.Lat || old.Lon != draft.Lon)
             {
                 cache.Weather = null;
@@ -273,7 +231,8 @@ internal sealed partial class MainWindow
                 catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { cacheFailed = true; }
             }
             ApplyProfile();
-        };
+            return true;
+        }
         return root;
     }
 

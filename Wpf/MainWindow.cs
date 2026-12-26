@@ -39,7 +39,7 @@ internal sealed partial class MainWindow : Window
         cache = store.LoadCache();
         if (cache.Weather?.Data.City != Pref.City) cache.Weather = null;
         active = Pref.Modules[0];
-        Title = "Desktop Widget "+WidgetUpdate.Label;
+        Title = "Desktop Widget";
         ShowInTaskbar = false;
         WindowStyle = WindowStyle.None;
         ResizeMode = ResizeMode.NoResize;
@@ -100,8 +100,6 @@ internal sealed partial class MainWindow : Window
         {
             SyncPresentation();
             bool first = !File.Exists(store.StatePath);
-            if (!offline && first && Legacy.Exists(AppContext.BaseDirectory))
-                ImportFolder(AppContext.BaseDirectory);
             RenderShell();
             ShowPage();
             if (first && !offline && Pref.Modules.Contains("weather") && Pref.Lat is null)

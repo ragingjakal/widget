@@ -17,46 +17,16 @@ internal static class Checks
 
     static Storage Fixture(string folder)
     {
-        var old = Directory.CreateDirectory(Path.Combine(folder,"python")).FullName;
         var store = new Storage(Path.Combine(folder,"wpf"));
-        void Put(string name, string json) => File.WriteAllText(Path.Combine(old,"widget_" + name + ".json"),json);
-        Put("config","""{"modules":["timer","notes","tasks"],"x":120,"y":150,"width":200,"height":700,"minutes":11,"topmost":true,"metrics":["ram"],"lang":"en","theme":"light","currencies":["KZT","CNY"]}""");
-        Put("notes","""{"text":"Привет\nTest!"}""");
-        Put("tasks","""[{"text":"Проверка","done":true},{"text":"Test","done":false}]""");
-        Put("cache","""{"currency":{"date":"2026-01-01","rows":[{"code":"USD","name":"Доллар США","en":"US dollar","id":"R01235","nominal":1,"value":80,"diff":-0.1}]},"crypto":{"rows":[["BTC",94000,1.1]]}}""");
-        var before = Directory.GetFiles(old).ToDictionary(f => f,File.ReadAllText);
-        var original = new Profile { Notes = "local" };
-        store.Save(original);
-        var (data,cache) = Legacy.Import(old,original,new Cache(),1.5);
-        var p = data.Settings;
-        Assert(original.Notes == "local" && original.Tasks.Count == 0,"original kept");
-        Assert(p.X == 80 && p.Y == 100 && p.Width == 280 && p.Height == 700,"geometry");
-        Assert(p.Modules.SequenceEqual(["timer","notes","tasks"]) && p.MetricsShown.SequenceEqual(["ram"]),"modules");
-        Assert(p.Lang == "en" && p.Theme == "light" && p.Topmost && p.TimerSeconds == 660,"preferences");
-        Assert(p.Currencies.SequenceEqual(["KZT","CNY"]),"currency order");
-        Assert(data.Notes == "Привет\nTest!" && data.Tasks[0].Done && !data.Tasks[1].Done,"import");
-        Assert(cache.Currency?.Data.Rows[0].Code == "USD" && cache.Crypto?.Data[0].Value == 94000,"legacy cache");
-        Assert(before.All(pair => File.ReadAllText(pair.Key) == pair.Value),"read only");
-        store.Backup();
+        var data = new Profile { Tasks=[new("Проверка",true),new("Test",false)], Settings = new Preferences { TimerSeconds=3661, City="Москва", Lat=55.75, Lon=37.62 } };
         store.Save(data);
-        Assert(store.Load().Notes == data.Notes && File.Exists(store.StatePath + ".bak"),"save and read");
-        Assert(Directory.GetFiles(store.Folder,"profile-before*.json").Single() is string backup &&
-              File.ReadAllText(backup).Contains("local"),"backup");
-        Put("config","""{"timer_seconds":3661,"minutes":1,"city":"Москва","lat":55.75,"lon":37.62}""");
-        (data,_) = Legacy.Import(old,original,cache,1);
-        Assert(data.Settings.TimerSeconds == 3661,"precise duration");
-        Put("tasks","{");
-        try { Legacy.Import(old,data,cache,1); throw new Exception("malformed file accepted"); }
-        catch (System.Text.Json.JsonException) { Assert(store.Load().Tasks.Count == 2,"no partial writes"); }
-        Put("tasks","[]");
-        Put("cache","""{"currency":{"rows":null}}""");
-        Assert(Legacy.Import(old,data,new Cache(),1).Item2.Currency == null,"corrupt legacy cache");
+        var cache = new Cache { Crypto = new(DateTimeOffset.UtcNow,[new("BTC",94000,1.1)]) };
         File.WriteAllText(Path.Combine(store.Folder,"cache.json"),"""{"currency":{"data":null},"charts":{"USD":{"data":[]}}}""");
         var bad = store.LoadCache();
         Assert(bad.Currency == null && !bad.Charts.Any(),"discard stale invalid data");
         var when = DateTimeOffset.UtcNow;
         cache.Currency = new(when,new("2026-01-01",[
-            cache.Currency!.Data.Rows[0],new("EUR","EUR","Евро","Euro",1,95.3,1.2),
+            new("USD","R01235","Доллар США","US dollar",1,80,-.1),new("EUR","EUR","Евро","Euro",1,95.3,1.2),
             new("CNY","CNY","Китайский юань","Yuan",1,11.23,-.27),new("GBP","GBP","Фунт стерлингов","Pound",1,111.01,.84),
             new("KZT","KZT","Тенге","Tenge",100,15.78,.11)]));
         cache.Charts["USD"] = new(when,Enumerable.Range(1,20).Select(i =>
@@ -98,7 +68,8 @@ internal static class Checks
                 started = true;
                 try
                 {
-                    if (args.Contains("--responsive")) await window.CheckResponsive();
+                    if (args.Contains("--versions")) await window.VersionControls();
+                    else if (args.Contains("--responsive")) await window.CheckResponsive();
                     else if (args.Contains("--lifecycle")) await window.CheckLifecycle();
                     else if (args.Contains("--game")) await window.CheckGame();
                     else if (args.Contains("--tasks")) window.CheckTasks();
@@ -272,6 +243,35 @@ internal sealed partial class MainWindow
         var undo = All<Button>(current!).First(b => b.Content as string == "Вернуть");
         undo.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         Assert(store.Load().Tasks[1] == new Todo("same",false),"undo at original index");
+    }
+
+    internal async Task VersionControls()
+    {
+        foreach (var width in new[]{280,420,1040})
+        {
+            Width=width;
+            OpenSettings();
+            await Task.Delay(350);
+            UpdateLayout();
+            Button Find(string caption) => All<Button>(current!).Single(b=>b.Content as string==caption);
+            void Click(string caption) => Find(caption).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Assert(!Title.Contains(WidgetUpdate.Label),"no version on title");
+            Assert(All<TextBlock>(current!).Count(t=>t.Text.Contains(WidgetUpdate.Label))==1,"full version once");
+            Assert(Math.Abs(Find("Стабильный").ActualWidth-Find("Бета").ActualWidth)<=1,"equal segments");
+            Assert(Find("Бета").ActualWidth>=86,"narrow segment");
+            Assert(!All<Button>(current!).Any(b=>b.Content as string is "Откатить версию" or "Импорт из Python…"),"legacy actions removed");
+            Click("Стабильный");
+            Assert(!installing && File.ReadAllText(ChannelPath)=="stable","explicit stable choice");
+            UpdateLayout();
+            Click("Бета");
+            Assert(!installing && File.ReadAllText(ChannelPath)=="beta","explicit beta choice");
+            UpdateLayout();
+            Click("Выбрать версию");
+            UpdateLayout();
+            Assert(!installing && All<TextBlock>(current!).Count(t=>t.Text=="Нет проверенного каталога")==3,"offline states");
+            CloseSettings();
+            await Task.Delay(350);
+        }
     }
 
     internal async Task Smoke()
@@ -474,7 +474,7 @@ internal sealed partial class MainWindow
         if (windows)
         {
             AttachWindows();
-            Assert(tray?.Visible == true && tray.ContextMenuStrip?.Items.Count == 4,"Windows tray");
+            Assert(tray?.Visible == true && tray.ContextMenuStrip?.Items.Count == 5,"Windows tray");
             Toggle();
             Assert(!IsVisible,"hide");
             Reveal();
