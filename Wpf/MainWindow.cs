@@ -69,7 +69,7 @@ internal sealed partial class MainWindow : Window
         shell.Children.Add(snow);
         PreviewMouseMove += (_, e) =>
         {
-            if (Pref.Snow && e.LeftButton == MouseButtonState.Released)
+            if (!viewOnly && Pref.Snow && e.LeftButton == MouseButtonState.Released)
                 snow.Sweep(e.GetPosition(snow));
             else snow.Release();
         };

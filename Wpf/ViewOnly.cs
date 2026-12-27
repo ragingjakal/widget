@@ -104,6 +104,7 @@ internal sealed partial class MainWindow
         IsHitTestVisible = !enabled;
         if (enabled)
         {
+            snow.Release();
             Mouse.Capture(null);
             Keyboard.ClearFocus();
             if (IsActive) SetActiveWindow(0);

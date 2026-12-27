@@ -100,8 +100,15 @@ internal sealed partial class MainWindow
     IntPtr WindowMessage(IntPtr hwnd, int message, IntPtr wp, IntPtr lp, ref bool handled)
     {
         // HwndTarget otherwise strips WS_EX_LAYERED from non-transparent WPF windows.
-        if (changingViewStyle && message==0x007C && wp==ExStyle)
+        if (message==0x007C && wp==ExStyle && (changingViewStyle || viewOnly))
         {
+            // Resizing or recreating a render target can remove WS_EX_LAYERED
+            // long after the toggle. Preserve new unrelated bits in STYLESTRUCT.
+            if(viewOnly && !changingViewStyle && lp!=0)
+            {
+                int requested=Marshal.ReadInt32(lp,sizeof(int));
+                Marshal.WriteInt32(lp,sizeof(int),requested | PassiveStyles);
+            }
             handled=true;
             return 0;
         }

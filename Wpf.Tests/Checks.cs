@@ -228,6 +228,11 @@ internal sealed partial class MainWindow
             WindowMessage(hwnd,0x312,hotkeyId,0,ref handled);
             await Task.Delay(350);
             Assert(handled && viewOnly && !IsHitTestVisible && ((int)GetStyle(hwnd,ExStyle)&PassiveStyles)==PassiveStyles,"passive");
+            Width+=30;
+            await Task.Delay(350);
+            Assert(((int)GetStyle(hwnd,ExStyle)&PassiveStyles)==PassiveStyles,"passive after resize");
+            Width=position.Width;
+            await Task.Delay(350);
             WindowMessage(hwnd,0x312,hotkeyId,0,ref handled);
             Assert(!viewOnly && IsHitTestVisible && GetStyle(hwnd,ExStyle)==initial,"restore");
             SetViewOnly(true);
