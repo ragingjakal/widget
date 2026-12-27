@@ -48,7 +48,7 @@ internal sealed partial class MainWindow
         }
         finally { if (version == generation) loading.Remove(key); }
         if (!VisualActive) { repaintOnReturn = true; return; }
-        if (!settings && key == CurrentFeed && (active=="weather" || chart!=null)) ShowPage();
+        if (!settings && key == CurrentFeed && (active=="weather" || chart==null)) ShowPage();
         else UpdateStatus();
     }
 
@@ -68,7 +68,6 @@ internal sealed partial class MainWindow
                 T("Обновлено","Updated")) + updated.Value.LocalDateTime.ToString(" · HH:mm") : "";
         if (!settings && cacheFailed && updated != null) info = T("Кеш не сохранён","Cache not saved");
         if (viewOnly) info = T("◉  Только просмотр","◉  View only");
-        if (!viewOnly && !settings && active is "currency" or "crypto" && chart==null) info="";
         status.Text = info;
         status.Foreground = B(error || cacheFailed ? "Warning" : "Muted");
         status.Visibility = info.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
@@ -130,7 +129,7 @@ internal sealed partial class MainWindow
             change.FontSize = 11*size;
         };
         if (click == null) { row.Margin = new(3,0,3,0); return row; }
-        var b = ActionButton(row, click, name + " · " + T("30 дней", "30 days"));
+        var b = ActionButton(row, click, name + " · " + T("Свечной график", "Candlestick chart"));
         b.Padding = new(3,1,3,1);
         b.HorizontalContentAlignment = HorizontalAlignment.Stretch;
         return b;
@@ -169,8 +168,6 @@ internal sealed partial class MainWindow
             {
                 chart = q.Code;
                 ShowPage(1);
-                if (cache.Charts.GetValueOrDefault(q.Code) is not { } saved ||
-                    DateTimeOffset.Now - saved.Updated > TimeSpan.FromHours(1)) LoadChart(q.Code);
             })), 27);
     }
 
@@ -182,9 +179,26 @@ internal sealed partial class MainWindow
             "BTC" => "Bitcoin", "ETH" => "Ethereum", "SOL" => "Solana",
             "XRP" => "XRP", "BNB" => "BNB", "DOGE" => "Dogecoin", _ => "Toncoin"
         };
-        return Rows(cache.Crypto.Data.Select(p => QuoteRow(p.Code, CoinName(p.Code),
+        return Rows(cache.Crypto.Data.Select(p =>
+        {
+            var row = QuoteRow(p.Code, CoinName(p.Code),
             "$" + p.Value.ToString(p.Value >= 1 ? "N2" : "F4"),
-            $"{p.Change:+0.0;-0.0;0.0}%", p.Change, null)), 24);
+            $"{p.Change:+0.0;-0.0;0.0}%", p.Change, null);
+            void Open() { chart = p.Code; ShowPage(1); }
+            row.Focusable = true;
+            row.Cursor = System.Windows.Input.Cursors.Hand;
+            ((Grid)row).Background = Brushes.Transparent;
+            row.MouseLeftButtonUp += (_, _) => Open();
+            row.KeyDown += (_, e) =>
+            {
+                if (e.Key is System.Windows.Input.Key.Enter or System.Windows.Input.Key.Space)
+                {
+                    e.Handled = true;
+                    Open();
+                }
+            };
+            return row;
+        }), 24);
     }
 
     void LoadChart(string code)

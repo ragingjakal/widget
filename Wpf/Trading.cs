@@ -7,24 +7,10 @@ namespace DesktopWidget;
 
 internal sealed partial class MainWindow
 {
-    static readonly string[] Fiat=["USD","EUR","RUB","GBP","JPY","CNY","CAD","CHF","AUD"];
-    static readonly string[] Coins=["BTC","ETH","SOL","BNB","XRP","TON","ADA","DOGE","LTC"];
     record Candle(DateTimeOffset At,decimal Open,decimal High,decimal Low,decimal Close);
     record Series(string Pair,string Source,Candle[] Values);
-    record Conversion(DateTimeOffset At,Dictionary<string,decimal> Rates);
-
     static decimal NumberOf(JsonElement value) => decimal.Parse(value.ToString(),NumberStyles.Float,CultureInfo.InvariantCulture);
     static string Money(decimal amount) => amount.ToString(Math.Abs(amount)>=1 ? "#,0.######" : "0.############",CultureInfo.CurrentCulture);
-    static async Task<Conversion> Rates(CancellationToken token)
-    {
-        var response=await Feed.Json("https://api.coinbase.com/v2/exchange-rates?currency=USD",token);
-        var rates=response.GetProperty("data").GetProperty("rates");
-        var result=new Dictionary<string,decimal> {["USD"]=1};
-        foreach(string symbol in Fiat.Concat(Coins))
-            if(rates.TryGetProperty(symbol,out var value) && NumberOf(value)>0) result[symbol]=NumberOf(value);
-        if(result.Count<2) throw new InvalidDataException();
-        return new(DateTimeOffset.UtcNow,result);
-    }
 
     static async Task<Series> Candles(string pair,int period,CancellationToken token)
     {
@@ -45,80 +31,32 @@ internal sealed partial class MainWindow
         return new(pair,binance?"Binance":"Kraken",values);
     }
 
-    FrameworkElement TradingView(bool crypto)
+    FrameworkElement TradingChartView(string code, bool crypto)
     {
         var page=new StackPanel();
         var token=moduleWork!.Token;
-        string[] symbols=Fiat.Concat(Coins).ToArray();
-        ComboBox Pick(string[] options,string initial,string name)
-        {
-            var picker=new ComboBox {ItemsSource=options,SelectedItem=initial,Height=27,IsEditable=true,
-                IsTextSearchEnabled=true,IsTextSearchCaseSensitive=false,ToolTip=name};
-            System.Windows.Automation.AutomationProperties.SetName(picker,name);
-            return picker;
-        }
-        var from=Pick(symbols,crypto?"BTC":"USD",T("Из валюты","From"));
-        var to=Pick(symbols,crypto?"USD":"RUB",T("В валюту","To"));
-        var amount=new TextBox {Text="1",Height=27,MaxLength=27};
-        var output=new TextBox {Height=27,MaxLength=27};
-        var converter=Columns(-1,34,-1);
-        converter.RowDefinitions.Add(new());
-        converter.RowDefinitions.Add(new());
-        Add(converter,from,0);
-        Add(converter,to,2);
-        Add(converter,amount,0,1);
-        Add(converter,output,2,1);
-        bool changing=false,reverse=false;
-        Conversion? rates=null;
-        var stamp=Paragraph("","Muted",10);
-        bool cached=false;
-        void Calculate()
-        {
-            if(changing) return;
-            changing=true;
-            var input=reverse?output:amount;
-            var target=reverse?amount:output;
-            var a=(reverse?to:from).SelectedItem as string;
-            var b=(reverse?from:to).SelectedItem as string;
-            try
+        string symbol=crypto
+            ? code+(code is "BNB" or "TON"?"/USDT":"/USD")
+            : code switch
             {
-                target.Clear();
-                if(rates==null || a==null || b==null || !rates.Rates.TryGetValue(a,out var left) ||
-                    !rates.Rates.TryGetValue(b,out var right)) return;
-                string prefix=cached?T("Кеш · ","Cache · "):"";
-                if(a!="USD" && b!="USD" && a!=b) prefix+=T("≈ Кросс · ","≈ Cross · ");
-                stamp.Text=prefix+T("Coinbase · получено ","Coinbase · fetched ")+rates.At.LocalDateTime.ToString("dd.MM.yyyy HH:mm");
-                if(decimal.TryParse(input.Text.Replace(',','.'),NumberStyles.AllowDecimalPoint,CultureInfo.InvariantCulture,out var number))
-                {
-                    decimal converted=number/left*right;
-                    target.Text=converted.ToString(Math.Abs(converted)>=1?"0.######":"0.###############");
-                }
-            }
-            catch(OverflowException) { stamp.Text=T("Слишком большая сумма","Amount too large"); }
-            finally { changing=false; }
-        }
-        amount.TextChanged+=(_,_)=>{if(!changing){reverse=false; Calculate();}};
-        output.TextChanged+=(_,_)=>{if(!changing){reverse=true; Calculate();}};
-        from.SelectionChanged+=(_,_)=>Calculate();
-        to.SelectionChanged+=(_,_)=>Calculate();
-        var swap=ActionButton("⇄",()=>{
-            changing=true;
-            (from.SelectedItem,to.SelectedItem)=(to.SelectedItem,from.SelectedItem);
-            changing=false;
-            Calculate();
-        },T("Поменять местами","Swap"));
-        Grid.SetRowSpan(swap,2);
-        Add(converter,swap,1);
-        page.Children.Add(converter);
-        page.Children.Add(stamp);
-        var pairs=crypto ? Coins.Select(x=>x+(x is "BNB" or "TON"?"/USDT":"/USD")).Concat(["ETH/BTC","BTC/EUR","SOL/EUR"]).ToArray()
-            : new[]{"EUR/USD","GBP/USD","USD/JPY","EUR/GBP","USD/CAD","USD/CHF","AUD/USD","USD/RUB","USD/CNY"};
-        var pair=Pick(pairs,pairs[0],T("Поиск пары","Search pair"));
+                "USD" => "USD/RUB",
+                "JPY" or "CAD" or "CHF" or "CNY" => "USD/"+code,
+                _ => code+"/USD"
+            };
+        var nav=Columns(0,-1);
+        Add(nav,Tool("\uE72B",T("Назад","Back"),()=>{ chart=null; ShowPage(-1); }),0);
+        Add(nav,Text(symbol,12,bold:true),1);
+        page.Children.Add(nav);
+        var fiatQuote=crypto?null:cache.Currency?.Data.Rows.FirstOrDefault(q=>q.Code==code);
+        var coinQuote=crypto?cache.Crypto?.Data.FirstOrDefault(q=>q.Code==code):null;
+        if(fiatQuote!=null)
+            page.Children.Add(Paragraph($"ЦБ · {fiatQuote.Nominal} {code} = {fiatQuote.Value:F2} ₽","Muted",10));
+        if(coinQuote!=null)
+            page.Children.Add(Paragraph($"1 {code} = ${coinQuote.Value.ToString(coinQuote.Value>=1?"N2":"F4")}","Muted",10));
         var line=Columns(-1,0);
         line.Margin=new(0,6,0,3);
-        Add(line,pair,0);
         var periods=new StackPanel {Orientation=Orientation.Horizontal};
-        Add(line,periods,1);
+        Add(line,periods,0);
         page.Children.Add(line);
         var price=Text("",14,"Ink",true);
         var details=Paragraph("", "Muted",10);
@@ -129,22 +67,8 @@ internal sealed partial class MainWindow
         page.Children.Add(details);
         page.Children.Add(graph);
         page.Children.Add(hover);
-        var list=new StackPanel();
-        page.Children.Add(list);
-        var legacy=new Expander {Header=crypto?T("Другие котировки","More quotes"):T("Курсы ЦБ и история","CBR rates and history"),
-            Foreground=B("Ink"),Margin=new(0,8,0,4)};
-        legacy.Expanded+=(_,_)=>{
-            legacy.Content=crypto?CryptoView():RatesView();
-            ((FrameworkElement)legacy.Content).Height=220;
-        };
-        page.Children.Add(legacy);
         int period=1;
         CancellationTokenSource? chartRequest=null;
-        void Spot(string symbol)
-        {
-            if(rates!=null && rates.Rates.TryGetValue(symbol.Split('/')[1],out var value))
-                price.Text=symbol+"   "+Money(value);
-        }
         async void LoadSeries()
         {
             chartRequest?.Cancel();
@@ -152,12 +76,11 @@ internal sealed partial class MainWindow
             graph.Data=null;
             price.Foreground=B("Ink");
             hover.Text=price.Text=details.Text="";
-            if(pair.SelectedItem is not string symbol || token.IsCancellationRequested) return;
+            if(token.IsCancellationRequested) return;
             if(symbol is "USD/RUB" or "USD/CNY")
             {
-                Spot(symbol);
                 graph.Visibility=Visibility.Collapsed;
-                details.Text=T("Coinbase · только курс, OHLC недоступны","Coinbase · spot only, OHLC unavailable");
+                details.Text=T("Нет данных OHLC","OHLC unavailable");
                 return;
             }
             graph.Visibility=Visibility.Visible;
@@ -196,40 +119,9 @@ internal sealed partial class MainWindow
             if(index==period) button.Background=B("Hover");
             periods.Children.Add(button);
         }
-        pair.SelectionChanged+=(_,_)=>LoadSeries();
-        bool loadingRates=false;
-        async void Reload()
-        {
-            if(offline || loadingRates || token.IsCancellationRequested) return;
-            loadingRates=true;
-            LoadSeries();
-            try
-            {
-                var result=await FetchMarket(Path.Combine(store.Folder,"Markets","conversion.json"),()=>Rates(token),token);
-                if(token.IsCancellationRequested) return;
-                rates=result.Value;
-                cached=result.Cached;
-                Calculate();
-                if(pair.SelectedItem is "USD/RUB" or "USD/CNY") Spot((string)pair.SelectedItem);
-                list.Children.Clear();
-                foreach(var code in crypto?Coins:Fiat.Where(code=>code!="USD"))
-                    if(rates.Rates.TryGetValue(code,out var value))
-                    {
-                        var button=ActionButton(crypto?$"{code}   {Money(1/value)} USD":$"1 USD   {Money(value)} {code}",()=>{
-                            from.SelectedItem=crypto?code:"USD";
-                            to.SelectedItem=crypto?"USD":code;
-                            var match=pairs.FirstOrDefault(x=>x.Split('/').Contains(code));
-                            if(match!=null) pair.SelectedItem=match;
-                        });
-                        list.Children.Add(button);
-                    }
-            }
-            catch(Exception) { if(!token.IsCancellationRequested) stamp.Text=T("Курсы недоступны","Rates unavailable"); }
-            finally { loadingRates=false; }
-        }
-        refreshModule=Reload;
-        page.Loaded+=(_,_)=>Reload();
-        page.Unloaded+=(_,_)=>chartRequest?.Dispose();
+        refreshModule=LoadSeries;
+        page.Loaded+=(_,_)=>LoadSeries();
+        page.Unloaded+=(_,_)=>{ chartRequest?.Cancel(); chartRequest?.Dispose(); chartRequest=null; };
         return Scroll(page);
     }
 

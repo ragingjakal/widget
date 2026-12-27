@@ -510,8 +510,8 @@ internal sealed partial class MainWindow : Window
         timerInputs = null;
         FrameworkElement next = settings ? SettingsView() : active switch
         {
-            "currency" when chart != null => ChartView(chart),
-            "currency" or "crypto" => TradingView(active=="crypto"),
+            "currency" or "crypto" when chart != null => TradingChartView(chart,active=="crypto"),
+            "currency" => RatesView(), "crypto" => CryptoView(),
             "fortnite" => ShopView(), "paint" => PaintView(),
             "weather" => WeatherView(), "notes" => NotesView(),
             "clipboard" => ClipboardView(),
