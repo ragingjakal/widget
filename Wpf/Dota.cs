@@ -28,6 +28,7 @@ internal sealed partial class MainWindow
 
     string heroQuery="",heroFilter="",selectedHero="";
     bool showMine=true;
+    readonly Dictionary<string,string> midwayVariants=new();
     MidwayData? midway;
 
     async Task<BitmapSource?> FetchIcon(string folder,string asset,CancellationToken cancel)
@@ -224,21 +225,36 @@ internal sealed partial class MainWindow
         {
             Reset();
             var name=selectedHero;
-            var guide=data.Current.Heroes[name];
+            var primary=data.Current.Heroes[name];
+            var guide=primary.Variants().FirstOrDefault(v=>v.Id==midwayVariants.GetValueOrDefault(name))??primary;
             var mine=data.Mine.Heroes.GetValueOrDefault(name);
             bool own=showMine&&mine!=null;
-            var menu=Columns(-1,0,0,0);
-            var title=Text(name,12,bold:true);
-            title.TextWrapping=TextWrapping.Wrap;
+            var menu=Columns(-1,0,0);
+            var title=Paragraph(name,"Ink",12);
             Add(menu,title,0);
-            if(mine!=null) Add(menu,Tool("\uE8AB",own?"Рекомендация":"Моя сборка",()=>{showMine=!own;Detail();}),1);
-            void Edit()=>EditBuild(data,root,name,()=>{showMine=true;Detail();});
-            Add(menu,mine==null?Chip(T("Моя сборка","My build"),Edit,true):Tool("\uE70F","Редактировать",Edit),2);
-            Add(menu,Chip(T("‹ Герои","‹ Heroes"),ListHeroes),3);
+            void Edit()=>EditBuild(data,root,name,guide,()=>{showMine=true;Detail();});
+            Add(menu,Chip(T("Моя сборка","My build"),()=>{
+                if(mine==null||own) Edit();
+                else { showMine=true;Detail(); }
+            },own),1);
+            Add(menu,Chip(T("‹ Герои","‹ Heroes"),ListHeroes),2);
             Dock(root,menu,Side.Top);
+            if(mine!=null || primary.Alternatives is {Length:>0})
+            {
+                var variants=new WrapPanel();
+                foreach(var option in primary.Variants())
+                {
+                    var tab=Chip(option.Title,()=>{midwayVariants[name]=option.Id;showMine=false;Detail();},!own&&guide==option);
+                    tab.Content=Paragraph(option.Title,!own&&guide==option?"Ink":"Muted",11);
+                    tab.MaxWidth=208;
+                    variants.Children.Add(tab);
+                }
+                Dock(root,variants,Side.Top);
+            }
             root.Children.Add(scroller);
             if(own)
             {
+                body.Children.Add(Chip(T("Редактировать","Edit"),Edit));
                 Section(T("Личный порядок","My order"),PickList(mine!,true));
                 return;
             }
@@ -246,8 +262,8 @@ internal sealed partial class MainWindow
             var picks=guide.Picks();
             var items=picks.Where(p=>p.Type=="items").Select((p,i)=>p with {
                 Note=(i+1)+" · "+data.Catalog["items"][p.Name].Hint }).ToList();
-            if(items.Count>0) Section("Ядро →",PickList(items.Take(3),false));
-            if(items.Count>3) Section("Замены · нажмите для пояснения",PickList(items.Skip(3),false));
+            if(items.Count>0) Section("Ядро",PickList(items.Take(3),false));
+            if(items.Count>3) Section("По ситуации · нажмите для пояснения",PickList(items.Skip(3),false));
             foreach(var t in new[]{"souvenirs","relics","augments"})
             {
                 var filtered=picks.Where(p=>p.Type==t).ToList();

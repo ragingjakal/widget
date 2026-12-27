@@ -21,7 +21,7 @@ internal sealed partial class MainWindow
     void DataTools(MidwayData data,StackPanel body,Action back)
     {
         if(data.Warning!="") body.Children.Add(Paragraph(data.Warning,"Warning"));
-        body.Children.Add(Paragraph(T("Мета • версия 1 • обновляется вручную","Meta • v1 • manual updates"),"Gain"));
+        body.Children.Add(Paragraph(T("Мета • версия 2 • обновляется вручную","Meta • v2 • manual updates"),"Gain"));
         void ButtonRow(string label,Action action)=>body.Children.Add(Chip(label,()=>TryAction(action)));
         void Export(bool meta)
         {
@@ -62,16 +62,20 @@ internal sealed partial class MainWindow
             foreach(var (name,guide) in changes)
             {
                 var old=data.Current.Heroes[name];
-                var before=old.Picks().Select(p=>p.Name);
-                var after=guide.Picks().Select(p=>p.Name);
+                var before=old.Variants().SelectMany(v=>v.Picks()).Select(p=>p.Name);
+                var after=guide.Variants().SelectMany(v=>v.Picks()).Select(p=>p.Name);
                 body.Children.Add(Paragraph(name+"  ·  "+old.Patch+" → "+guide.Patch+"\n"+old.Date+" → "+guide.Date,"Gain"));
                 body.Children.Add(Paragraph(old.Title+" → "+guide.Title));
                 var removed=before.Except(after).ToArray();
                 var added=after.Except(before).ToArray();
                 if(removed.Length>0) body.Children.Add(Paragraph("− "+string.Join(", ",removed),"Loss"));
                 if(added.Length>0) body.Children.Add(Paragraph("+ "+string.Join(", ",added),"Gain"));
-                body.Children.Add(Paragraph(string.Join(" → ",after)+"\n"+guide.Cogs+"\n"+guide.Early+"\n"+guide.Hard+"\n"+guide.Uncertainty));
-                body.Children.Add(Paragraph(guide.Victory+" "+guide.Report+"\n"+string.Join("\n",guide.Sources),"Muted",11));
+                foreach(var option in guide.Variants())
+                {
+                    body.Children.Add(Paragraph(option.Title+" · "+option.Id+" · "+option.Patch+" · "+option.Date,"Gain"));
+                    body.Children.Add(Paragraph(string.Join(" → ",option.Picks().Select(p=>p.Name))+"\n"+option.Cogs+"\n"+option.Early+"\n"+option.Hard+"\n"+option.Uncertainty));
+                    body.Children.Add(Paragraph(option.Victory+" "+option.Report+"\n"+string.Join("\n",option.Sources),"Muted",11));
+                }
             }
         }
         ButtonRow(T("Скопировать промпт","Copy prompt"),()=>{
@@ -88,9 +92,9 @@ internal sealed partial class MainWindow
         body.Children.Add(Paragraph(data.Folder,"Muted",10.5));
     }
 
-    void EditBuild(MidwayData data,DockPanel root,string hero,Action back)
+    void EditBuild(MidwayData data,DockPanel root,string hero,Guide selected,Action back)
     {
-        var draft=new List<Pick>(data.Mine.Heroes.GetValueOrDefault(hero)??data.Current.Heroes[hero].Picks());
+        var draft=new List<Pick>(data.Mine.Heroes.GetValueOrDefault(hero)??selected.Picks());
         var choices=Types.SelectMany(t=>data.Catalog[t].Keys.Select(n=>new Pick(t,n)))
             .Concat(data.Mine.Heroes.Values.SelectMany(list=>list)).Concat(draft);
         var index=new MidwaySearch.Index(data,choices);

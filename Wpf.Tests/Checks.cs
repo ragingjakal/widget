@@ -183,6 +183,23 @@ internal sealed partial class MainWindow
         ClickUI(FindUI("‹ Герои"));
         UpdateLayout();
         search=All<TextBox>(current!).Single();
+        search.Text="Kunkka";
+        ClickUI(All<Button>(current!).Single(b=>b.ToolTip as string=="Kunkka"));
+        UpdateLayout();
+        Assert(All<TextBlock>(current!).Any(t=>t.Text=="Tiny Boat"),"spells shown first");
+        ClickUI(All<Button>(current!).Single(b=>b.Content is TextBlock t && t.Text.Contains("Tidebringer")));
+        UpdateLayout();
+        Assert(All<TextBlock>(current!).Any(t=>t.Text=="Claddish Cutlass") &&
+            !All<TextBlock>(current!).Any(t=>t.Text=="Tiny Boat"),"separate physical picks");
+        ClickUI(FindUI("Моя сборка"));
+        UpdateLayout();
+        ClickUI(FindUI("Сохранить"));
+        UpdateLayout();
+        Assert(midway.Mine.Heroes["Kunkka"].First().Name=="Phase Boots","personal draft from selected variant");
+        ClickUI(FindUI("‹ Герои"));
+        UpdateLayout();
+        search=All<TextBox>(current!).Single();
+        search.Text="sNaP";
         await Task.Delay(600); // Let pending WM_SIZE and WPF rendering settle before toggling styles.
         var hwnd = new System.Windows.Interop.WindowInteropHelper(this).Handle;
         var initial = GetStyle(hwnd,ExStyle);

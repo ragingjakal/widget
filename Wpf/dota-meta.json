@@ -1,23 +1,21 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "heroes": {
     "Arc Warden": {
       "patch": "7.42a",
-      "date": "2026-12-26",
+      "date": "2026-12-27",
       "title": "Два стрелка",
       "items": [
         "Mjollnir",
         "Daedalus",
         "Satanic",
-        "Butterfly",
-        "Black King Bar",
-        "Desolator",
-        "Assault Cuirass",
-        "Octarine Core"
+        "Power Treads",
+        "Hydra's Breath",
+        "Aghanim's Scepter"
       ],
       "relics": [
-        "Ballista",
-        "Apex"
+        "Trident",
+        "Ballista"
       ],
       "souvenirs": [
         "Double Bubble",
@@ -27,40 +25,36 @@
         "Magnetic Field • скорость атаки",
         "Tempest Double • длительность"
       ],
-      "cogs": "Атака → Выживание → Ресурсы",
+      "cogs": "Заклинания → Мощь → Атака",
       "early": "Ставь поле под обе копии. Молнии помогают чистить волны, затем усиливай отдельные удары.",
       "hard": "Не заводи героя и двойника под одну атаку босса.",
-      "uncertainty": "Авторский порядок. Есть победы героя на D5, точное совпадение сборки не проверено. Замены подобраны по механике. Доступность второй реликвии сверяйте по лавке.",
+      "uncertainty": "Midway Builds до 17.12: 66 победных сборок героя, сложности смешаны. Riggola · число примеров на D5 — 8 (Physical damage), включая №9145336133. Матчи до и после правок не разделены. Это ориентир, не винрейт варианта.",
       "sources": [
-        "https://midwaymadness.org/hero",
-        "https://midwaymadness.org/augments",
-        "https://midwaymadness.org/souvenirs",
-        "https://midwaymadness.org/antiques",
-        "https://midwaymadness.org/upgrade-planner",
-        "https://midwaymadness.org/best-heroes",
+        "https://midwaybuilds.me/heroes/arc-warden/",
+        "https://riggola.github.io/midway-of-madness/",
         "https://midwaymadness.org/changelog",
-        "https://midwaymadness.org/run-advisor"
+        "https://midwaymadness.org/augments",
+        "https://midwaymadness.org/souvenirs"
       ],
       "victory": "",
-      "report": ""
+      "report": "",
+      "id": "physical-damage"
     },
     "Axe": {
       "patch": "7.42a",
-      "date": "2026-12-26",
+      "date": "2026-12-27",
       "title": "Ответное вращение",
       "items": [
         "Shiva's Guard",
         "Assault Cuirass",
         "Aghanim's Scepter",
-        "Crimson Guard",
-        "Kaya and Sange",
-        "Octarine Core",
-        "Black King Bar",
-        "Guardian Greaves"
+        "Sabatons of Mordiggian",
+        "Ristul's Devotion",
+        "Wind Waker"
       ],
       "relics": [
-        "Havoc Hammer",
-        "Spell Prism"
+        "Minotaur Horn",
+        "Treads of Ermacor"
       ],
       "souvenirs": [
         "Raging Rotor",
@@ -70,40 +64,36 @@
         "Counter Helix • урон",
         "Berserker's Call • радиус и длительность"
       ],
-      "cogs": "Выживание → Ресурсы → Атака",
+      "cogs": "Выживание → Ресурсы → Мощь",
       "early": "Собирай мелких врагов у капитана и провоцируй всю группу для частых вращений.",
       "hard": "Сначала броня. Не заходи в следующую группу до восстановления провокации.",
-      "uncertainty": "Авторский порядок. Есть победы героя на D4–6+, точное совпадение сборки не проверено. Замены подобраны по механике. Доступность второй реликвии сверяйте по лавке.",
+      "uncertainty": "Midway Builds до 17.12: 111 победных сборок героя, сложности смешаны. Riggola · число примеров на D5 — 2 (Tank), включая №9145295969. Матчи до и после правок не разделены. Это ориентир, не винрейт варианта.",
       "sources": [
-        "https://midwaymadness.org/hero",
-        "https://midwaymadness.org/augments",
-        "https://midwaymadness.org/souvenirs",
-        "https://midwaymadness.org/antiques",
-        "https://midwaymadness.org/upgrade-planner",
-        "https://midwaymadness.org/best-heroes",
+        "https://midwaybuilds.me/heroes/axe/",
+        "https://riggola.github.io/midway-of-madness/",
         "https://midwaymadness.org/changelog",
-        "https://midwaymadness.org/run-advisor"
+        "https://midwaymadness.org/augments",
+        "https://midwaymadness.org/souvenirs"
       ],
       "victory": "",
-      "report": ""
+      "report": "",
+      "id": "tank"
     },
     "Bex & Bogg": {
       "patch": "7.42a",
-      "date": "2026-12-26",
+      "date": "2026-12-27",
       "title": "Взрывающиеся призывы",
       "items": [
-        "Kaya and Sange",
         "Octarine Core",
         "Boots of Bearing",
-        "Aghanim's Scepter",
-        "Guardian Greaves",
-        "Wind Waker",
         "Bloodstone",
-        "Black King Bar"
+        "Wind Waker",
+        "Guardian Greaves",
+        "Ristul's Devotion"
       ],
       "relics": [
-        "Spell Prism",
-        "Timeless Relic"
+        "Trident",
+        "Spell Prism"
       ],
       "souvenirs": [
         "Bloated Bilesac",
@@ -113,40 +103,36 @@
         "Cosmic Horrors • урон и радиус удара",
         "The Howling Mass • длительность и барьер"
       ],
-      "cogs": "Заклинания → Сила (примочки) → Выживание",
+      "cogs": "Заклинания → Ресурсы → Выживание",
       "early": "Призывай существ в узком проходе. Их взрывы после гибели выгоднее в плотной группе.",
       "hard": "Меняй сувенир на Curse Whistle, если команде не хватает лечения.",
-      "uncertainty": "Авторский порядок. Есть победы героя на D4 / 5 / 6+, точное совпадение сборки не проверено. Замены подобраны по механике. Доступность второй реликвии сверяйте по лавке.",
+      "uncertainty": "Midway Builds до 17.12: 54 победных сборок героя, сложности смешаны. Riggola · число примеров на D5 — 2 (Magic), включая №9144962033. Матчи до и после правок не разделены. Это ориентир, не винрейт варианта.",
       "sources": [
-        "https://midwaymadness.org/hero",
-        "https://midwaymadness.org/augments",
-        "https://midwaymadness.org/souvenirs",
-        "https://midwaymadness.org/antiques",
-        "https://midwaymadness.org/upgrade-planner",
-        "https://midwaymadness.org/best-heroes",
+        "https://midwaybuilds.me/heroes/bex/",
+        "https://riggola.github.io/midway-of-madness/",
         "https://midwaymadness.org/changelog",
-        "https://midwaymadness.org/run-advisor"
+        "https://midwaymadness.org/augments",
+        "https://midwaymadness.org/souvenirs"
       ],
       "victory": "",
-      "report": ""
+      "report": "",
+      "id": "magic"
     },
     "Crystal Maiden": {
       "patch": "7.42a",
-      "date": "2026-12-26",
+      "date": "2026-12-27",
       "title": "Ледяное поле",
       "items": [
         "Kaya and Sange",
-        "Black King Bar",
         "Aghanim's Scepter",
         "Octarine Core",
         "Boots of Bearing",
-        "Bloodstone",
-        "Shiva's Guard",
-        "Wind Waker"
+        "Wind Waker",
+        "Black King Bar"
       ],
       "relics": [
         "Spell Prism",
-        "Timeless Relic"
+        "Wand of the Brine"
       ],
       "souvenirs": [
         "Arctic Coat",
@@ -156,39 +142,35 @@
         "Freezing Field • урон и число взрывов",
         "Crystal Nova • радиус и замедление"
       ],
-      "cogs": "Заклинания → Сила (примочки) → Выживание",
+      "cogs": "Заклинания → Ресурсы → Мощь",
       "early": "Замедли волну перед полем. Начинай канал после того, как танк стянул врагов.",
       "hard": "Отложи усиление урона ради защиты от прерываний. Выходи из опасной зоны даже ценой канала.",
-      "uncertainty": "Авторский порядок. Точный победный набор не проверен. Замены подобраны по механике. Доступность второй реликвии сверяйте по лавке.",
+      "uncertainty": "Midway Builds до 17.12: 70 победных сборок героя, сложности смешаны. Riggola · число примеров на D5 — 4 (Magic), включая №9144777365. Матчи до и после правок не разделены. Это ориентир, не винрейт варианта.",
       "sources": [
-        "https://midwaymadness.org/hero",
-        "https://midwaymadness.org/augments",
-        "https://midwaymadness.org/souvenirs",
-        "https://midwaymadness.org/antiques",
-        "https://midwaymadness.org/upgrade-planner",
-        "https://midwaymadness.org/best-heroes",
+        "https://midwaybuilds.me/heroes/crystal-maiden/",
+        "https://riggola.github.io/midway-of-madness/",
         "https://midwaymadness.org/changelog",
-        "https://midwaymadness.org/run-advisor"
+        "https://midwaymadness.org/augments",
+        "https://midwaymadness.org/souvenirs"
       ],
       "victory": "",
-      "report": ""
+      "report": "",
+      "id": "magic"
     },
     "Dark Seer": {
       "patch": "7.42a",
-      "date": "2026-12-26",
+      "date": "2026-12-27",
       "title": "Щит на первой линии",
       "items": [
-        "Guardian Greaves",
-        "Shiva's Guard",
         "Octarine Core",
-        "Assault Cuirass",
-        "Kaya and Sange",
-        "Boots of Bearing",
         "Aghanim's Scepter",
-        "Crimson Guard"
+        "Power Treads",
+        "Bloodstone",
+        "Ristul's Devotion",
+        "Guardian Greaves"
       ],
       "relics": [
-        "Spell Prism",
+        "Arcanist's Armor",
         "Giant's Ring"
       ],
       "souvenirs": [
@@ -199,40 +181,77 @@
         "Ion Shell • урон в секунду",
         "Vacuum • радиус"
       ],
-      "cogs": "Заклинания → Ресурсы → Выживание",
+      "cogs": "Заклинания → Выживание → Ресурсы",
       "early": "Наложи щит на бойца ближнего боя и стягивай к нему волну. Surge оставь для смены позиции.",
       "hard": "Не стягивай опасных противников к дальним союзникам.",
-      "uncertainty": "Авторский порядок. Точный победный набор не проверен. Замены подобраны по механике. Доступность второй реликвии сверяйте по лавке.",
+      "uncertainty": "Midway Builds до 17.12: 53 победных сборок героя, сложности смешаны. Riggola · число примеров на D5 — 2 (Tank), включая №9144915845. Матчи до и после правок не разделены. Это ориентир, не винрейт варианта.",
       "sources": [
-        "https://midwaymadness.org/hero",
-        "https://midwaymadness.org/augments",
-        "https://midwaymadness.org/souvenirs",
-        "https://midwaymadness.org/antiques",
-        "https://midwaymadness.org/upgrade-planner",
-        "https://midwaymadness.org/best-heroes",
+        "https://midwaybuilds.me/heroes/dark-seer/",
+        "https://riggola.github.io/midway-of-madness/",
         "https://midwaymadness.org/changelog",
-        "https://midwaymadness.org/run-advisor"
+        "https://midwaymadness.org/augments",
+        "https://midwaymadness.org/souvenirs"
       ],
       "victory": "",
-      "report": ""
+      "report": "",
+      "id": "tank",
+      "alternatives": [
+        {
+          "patch": "7.42a",
+          "date": "2026-12-27",
+          "title": "Поддержка · Surge",
+          "items": [
+            "Boots of Bearing",
+            "Octarine Core",
+            "Aghanim's Scepter",
+            "Ristul's Devotion",
+            "Wind Waker",
+            "Shiva's Guard"
+          ],
+          "relics": [
+            "Spell Prism",
+            "Timeless Relic"
+          ],
+          "souvenirs": [
+            "Ishkafel's Kaleidoscope",
+            "Pocket Mirror"
+          ],
+          "augments": [
+            "Ion Shell • урон в секунду",
+            "Vacuum • радиус"
+          ],
+          "cogs": "Заклинания → Выживание → Ресурсы",
+          "early": "Ускоряй союзника под Ion Shell при подходе волны. Boots of Bearing помогут всей группе сменить позицию.",
+          "hard": "Сохраняй Wind Waker для спасения отрезанного союзника.",
+          "uncertainty": "Midway Builds до 17.12: 53 победных сборок героя, сложности смешаны. Riggola · число примеров на D5 — 2 (Support), включая №9145014857. Матчи до и после правок не разделены. Это ориентир, не винрейт варианта.",
+          "sources": [
+            "https://midwaybuilds.me/heroes/dark-seer/",
+            "https://riggola.github.io/midway-of-madness/",
+            "https://midwaymadness.org/changelog",
+            "https://midwaymadness.org/augments",
+            "https://midwaymadness.org/souvenirs"
+          ],
+          "victory": "",
+          "report": "",
+          "id": "support"
+        }
+      ]
     },
     "Dawnbreaker": {
       "patch": "7.42a",
-      "date": "2026-12-26",
+      "date": "2026-12-27",
       "title": "Удары и лечение",
       "items": [
-        "Sange and Yasha",
         "Assault Cuirass",
         "Satanic",
         "Daedalus",
-        "Black King Bar",
-        "Crimson Guard",
         "Sabatons of Mordiggian",
-        "Shiva's Guard"
+        "Ristul's Devotion",
+        "Aghanim's Scepter"
       ],
       "relics": [
-        "Paladin Sword",
-        "Giant's Ring"
+        "Treads of Ermacor",
+        "Watcher's Gaze"
       ],
       "souvenirs": [
         "Solar Battery",
@@ -242,26 +261,24 @@
         "Luminosity • лечение и радиус",
         "Starbreaker • радиус и оглушение"
       ],
-      "cogs": "Выживание → Ресурсы → Атака",
+      "cogs": "Выживание → Атака → Ресурсы",
       "early": "Держись в пределах лечения от союзников и направляй серию ударов вдоль волны.",
       "hard": "Сбереги Solar Guardian для отхода к группе после рывка.",
-      "uncertainty": "Авторский порядок. Есть победы героя на D4 / 5, точное совпадение сборки не проверено. Замены подобраны по механике. Доступность второй реликвии сверяйте по лавке.",
+      "uncertainty": "Midway Builds до 17.12: 47 победных сборок героя, сложности смешаны. Riggola · число примеров на D5 — 1 (Physical damage), включая №9144178841. Матчи до и после правок не разделены. Это ориентир, не винрейт варианта.",
       "sources": [
-        "https://midwaymadness.org/hero",
-        "https://midwaymadness.org/augments",
-        "https://midwaymadness.org/souvenirs",
-        "https://midwaymadness.org/antiques",
-        "https://midwaymadness.org/upgrade-planner",
-        "https://midwaymadness.org/best-heroes",
+        "https://midwaybuilds.me/heroes/dawnbreaker/",
+        "https://riggola.github.io/midway-of-madness/",
         "https://midwaymadness.org/changelog",
-        "https://midwaymadness.org/run-advisor"
+        "https://midwaymadness.org/augments",
+        "https://midwaymadness.org/souvenirs"
       ],
       "victory": "",
-      "report": ""
+      "report": "",
+      "id": "physical-damage"
     },
     "Dazzle": {
       "patch": "7.42a",
-      "date": "2026-12-26",
+      "date": "2026-12-27",
       "title": "Цепочка лечения",
       "items": [
         "Guardian Greaves",
@@ -269,13 +286,11 @@
         "Wind Waker",
         "Aghanim's Scepter",
         "Shiva's Guard",
-        "Boots of Bearing",
-        "Crimson Guard",
-        "Black King Bar"
+        "Boots of Bearing"
       ],
       "relics": [
         "Spell Prism",
-        "Timeless Relic"
+        "Trident"
       ],
       "souvenirs": [
         "Dezun Charm",
@@ -288,80 +303,154 @@
       "cogs": "Заклинания → Ресурсы → Выживание",
       "early": "Держи между собой и танком союзника для передачи волны. Сохраняй Grave для смертельного удара.",
       "hard": "Ускорь восстановление Grave до покупки второго спасения.",
-      "uncertainty": "Авторский порядок. Есть победы героя на D5, точное совпадение сборки не проверено. Замены подобраны по механике. Доступность второй реликвии сверяйте по лавке.",
+      "uncertainty": "Midway Builds до 17.12: 34 победных сборок героя, сложности смешаны. Riggola · число примеров на D5 — 2 (Support), включая №9144734693. Матчи до и после правок не разделены. Это ориентир, не винрейт варианта.",
       "sources": [
-        "https://midwaymadness.org/hero",
-        "https://midwaymadness.org/augments",
-        "https://midwaymadness.org/souvenirs",
-        "https://midwaymadness.org/antiques",
-        "https://midwaymadness.org/upgrade-planner",
-        "https://midwaymadness.org/best-heroes",
+        "https://midwaybuilds.me/heroes/dazzle/",
+        "https://riggola.github.io/midway-of-madness/",
         "https://midwaymadness.org/changelog",
-        "https://midwaymadness.org/run-advisor"
+        "https://midwaymadness.org/augments",
+        "https://midwaymadness.org/souvenirs"
       ],
       "victory": "",
-      "report": ""
+      "report": "",
+      "id": "support",
+      "alternatives": [
+        {
+          "patch": "7.42a",
+          "date": "2026-12-27",
+          "title": "Атаки · Poison Touch",
+          "items": [
+            "Power Treads",
+            "Daedalus",
+            "Octarine Core",
+            "Aghanim's Scepter",
+            "Desolator",
+            "Wind Waker"
+          ],
+          "relics": [
+            "Watcher's Gaze",
+            "Trident"
+          ],
+          "souvenirs": [
+            "Hexbloom Orchid",
+            "Dezun Charm"
+          ],
+          "augments": [
+            "Hexbloom Orchid • шанс",
+            "Shadow Wave • число целей"
+          ],
+          "cogs": "Атака → Заклинания → Ресурсы",
+          "early": "Отмечай цель Poison Touch и атакуй её всей группой для срабатываний Hexbloom Orchid.",
+          "hard": "Если союзники часто теряют здоровье, ускорь перезарядку лечения до покупки критов.",
+          "uncertainty": "Midway Builds до 17.12: 34 победных сборок героя, сложности смешаны. Riggola · число примеров на D5 — 2 (Hybrid), включая №9145147085. Матчи до и после правок не разделены. Это ориентир, не винрейт варианта.",
+          "sources": [
+            "https://midwaybuilds.me/heroes/dazzle/",
+            "https://riggola.github.io/midway-of-madness/",
+            "https://midwaymadness.org/changelog",
+            "https://midwaymadness.org/augments",
+            "https://midwaymadness.org/souvenirs"
+          ],
+          "victory": "",
+          "report": "",
+          "id": "hybrid"
+        }
+      ]
     },
     "Gyrocopter": {
       "patch": "7.42a",
-      "date": "2026-12-26",
-      "title": "Огонь по волне",
+      "date": "2026-12-27",
+      "title": "Физика · Flak Cannon",
       "items": [
         "Mjollnir",
         "Daedalus",
         "Satanic",
-        "Butterfly",
         "Aghanim's Scepter",
-        "Black King Bar",
-        "Desolator",
-        "Sange and Yasha"
+        "Power Treads",
+        "Hydra's Breath"
       ],
       "relics": [
-        "Watcher's Gaze",
-        "Treads of Ermacor"
+        "Treads of Ermacor",
+        "Ballista"
       ],
       "souvenirs": [
-        "Wingman's Badge",
-        "Napalm Array"
+        "Napalm Array",
+        "Wingman's Badge"
       ],
       "augments": [
         "Flak Cannon • число атак",
         "Flak Cannon • дополнительные цели"
       ],
-      "cogs": "Атака → Выживание → Ресурсы",
+      "cogs": "Атака → Заклинания → Мощь",
       "early": "Включай залп при подходе подкрепления. Основные атаки направляй в самого живучего врага.",
       "hard": "Если босс остаётся один, усиливай отдельный удар вместо числа целей.",
-      "uncertainty": "Авторский порядок. Точный победный набор не проверен. Замены подобраны по механике. Доступность второй реликвии сверяйте по лавке.",
+      "uncertainty": "Midway Builds до 17.12: 122 победных сборок героя, сложности смешаны. Riggola · число примеров на D5 — 7 (Physical damage), включая №9145237709. Матчи до и после правок не разделены. Это ориентир, не винрейт варианта.",
       "sources": [
-        "https://midwaymadness.org/hero",
-        "https://midwaymadness.org/augments",
-        "https://midwaymadness.org/souvenirs",
-        "https://midwaymadness.org/antiques",
-        "https://midwaymadness.org/upgrade-planner",
-        "https://midwaymadness.org/best-heroes",
+        "https://midwaybuilds.me/heroes/gyrocopter/",
+        "https://riggola.github.io/midway-of-madness/",
         "https://midwaymadness.org/changelog",
-        "https://midwaymadness.org/run-advisor"
+        "https://midwaymadness.org/augments",
+        "https://midwaymadness.org/souvenirs"
       ],
       "victory": "",
-      "report": ""
+      "report": "",
+      "id": "physical-damage",
+      "alternatives": [
+        {
+          "patch": "7.42a",
+          "date": "2026-12-27",
+          "title": "Магия · Call Down",
+          "items": [
+            "Kaya and Sange",
+            "Octarine Core",
+            "Wind Waker",
+            "Aghanim's Scepter",
+            "Bloodstone",
+            "Shiva's Guard"
+          ],
+          "relics": [
+            "Spell Prism",
+            "Timeless Relic"
+          ],
+          "souvenirs": [
+            "Wingman's Badge",
+            "Rocket Rig"
+          ],
+          "augments": [
+            "Wingman's Badge • число ударов",
+            "Rocket Rig • длительность"
+          ],
+          "cogs": "Заклинания → Ресурсы → Мощь",
+          "early": "Перекрывай проход ударами Call Down. С Rocket Rig ставь ракетный залп в точку остановки волны.",
+          "hard": "Бери Wind Waker для выхода из окружения. Если удерживаешь позицию, усиливай повторные залпы.",
+          "uncertainty": "Midway Builds до 17.12: 122 победных сборок героя, сложности смешаны. Riggola · число примеров на D5 — 2 (Magic), включая №9144562685. Матчи до и после правок не разделены. Это ориентир, не винрейт варианта.",
+          "sources": [
+            "https://midwaybuilds.me/heroes/gyrocopter/",
+            "https://riggola.github.io/midway-of-madness/",
+            "https://midwaymadness.org/changelog",
+            "https://midwaymadness.org/augments",
+            "https://midwaymadness.org/souvenirs"
+          ],
+          "victory": "",
+          "report": "",
+          "id": "magic"
+        }
+      ]
     },
     "Hoodwink": {
       "patch": "7.42a",
-      "date": "2026-12-26",
+      "date": "2026-12-27",
       "title": "Цепь желудей",
       "items": [
         "Mjollnir",
         "Daedalus",
         "Butterfly",
-        "Satanic",
-        "Octarine Core",
-        "Black King Bar",
-        "Aghanim's Scepter",
-        "Desolator"
+        "Desolator",
+        "Hydra's Breath",
+        "Satanic"
       ],
       "relics": [
-        "Ballista",
-        "Spell Prism"
+        "Treads of Ermacor",
+        "Watcher's Gaze"
       ],
       "souvenirs": [
         "Seed Repeater",
@@ -371,40 +460,36 @@
         "Acorn Shot • число отскоков",
         "Acorn Shot • базовый и бонусный урон"
       ],
-      "cogs": "Атака → Выживание → Ресурсы",
+      "cogs": "Заклинания → Атака → Мощь",
       "early": "Целься в капитана, пока рядом ещё есть враги для отскока.",
       "hard": "На одиночной цели предпочитай урон и дальность дополнительным отскокам.",
-      "uncertainty": "Авторский порядок. Точный победный набор не проверен. Замены подобраны по механике. Доступность второй реликвии сверяйте по лавке.",
+      "uncertainty": "Midway Builds до 17.12: 132 победных сборок героя, сложности смешаны. Riggola · число примеров на D5 — 11 (Physical damage), включая №9145205093. Матчи до и после правок не разделены. Это ориентир, не винрейт варианта.",
       "sources": [
-        "https://midwaymadness.org/hero",
-        "https://midwaymadness.org/augments",
-        "https://midwaymadness.org/souvenirs",
-        "https://midwaymadness.org/antiques",
-        "https://midwaymadness.org/upgrade-planner",
-        "https://midwaymadness.org/best-heroes",
+        "https://midwaybuilds.me/heroes/hoodwink/",
+        "https://riggola.github.io/midway-of-madness/",
         "https://midwaymadness.org/changelog",
-        "https://midwaymadness.org/run-advisor"
+        "https://midwaymadness.org/augments",
+        "https://midwaymadness.org/souvenirs"
       ],
       "victory": "",
-      "report": ""
+      "report": "",
+      "id": "physical-damage"
     },
     "Invoker": {
       "patch": "7.42a",
-      "date": "2026-12-26",
+      "date": "2026-12-27",
       "title": "Огненная дорожка",
       "items": [
-        "Kaya and Sange",
         "Octarine Core",
         "Wind Waker",
         "Aghanim's Scepter",
-        "Guardian Greaves",
-        "Shiva's Guard",
-        "Black King Bar",
-        "Bloodstone"
+        "Bloodstone",
+        "Power Treads",
+        "Kaya and Sange"
       ],
       "relics": [
-        "Spell Prism",
-        "Timeless Relic"
+        "Trident",
+        "Spell Prism"
       ],
       "souvenirs": [
         "Sol Apex Mirror",
@@ -414,36 +499,32 @@
         "Chaos Meteor • основной урон и горение",
         "Ice Wall • урон и длительность"
       ],
-      "cogs": "Заклинания → Сила (примочки) → Выживание",
+      "cogs": "Заклинания → Ресурсы → Мощь",
       "early": "Стена задержит волну на пути метеора. Направляй его вдоль коридора.",
       "hard": "Придержи контроль для подкрепления и усиливай союзника через Alacrity между залпами.",
-      "uncertainty": "Авторский порядок. Есть победы героя на D4 / 5, точное совпадение сборки не проверено. Замены подобраны по механике. Доступность второй реликвии сверяйте по лавке.",
+      "uncertainty": "Midway Builds до 17.12: 45 победных сборок героя, сложности смешаны. Riggola · число примеров на D5 — 1 (Magic), включая №9144885749. Матчи до и после правок не разделены. Это ориентир, не винрейт варианта.",
       "sources": [
-        "https://midwaymadness.org/hero",
-        "https://midwaymadness.org/augments",
-        "https://midwaymadness.org/souvenirs",
-        "https://midwaymadness.org/antiques",
-        "https://midwaymadness.org/upgrade-planner",
-        "https://midwaymadness.org/best-heroes",
+        "https://midwaybuilds.me/heroes/invoker/",
+        "https://riggola.github.io/midway-of-madness/",
         "https://midwaymadness.org/changelog",
-        "https://midwaymadness.org/run-advisor"
+        "https://midwaymadness.org/augments",
+        "https://midwaymadness.org/souvenirs"
       ],
       "victory": "",
-      "report": ""
+      "report": "",
+      "id": "magic"
     },
     "Keeper of the Light": {
       "patch": "7.42a",
-      "date": "2026-12-26",
-      "title": "Повторные заклинания",
+      "date": "2026-12-27",
+      "title": "Магия · Illuminate",
       "items": [
-        "Guardian Greaves",
         "Octarine Core",
-        "Wind Waker",
         "Aghanim's Scepter",
-        "Boots of Bearing",
         "Kaya and Sange",
-        "Shiva's Guard",
-        "Black King Bar"
+        "Boots of Bearing",
+        "Wind Waker",
+        "Bloodstone"
       ],
       "relics": [
         "Spell Prism",
@@ -457,40 +538,77 @@
         "Chakra Magic • сокращение перезарядки",
         "Chakra Magic • восстановление маны"
       ],
-      "cogs": "Заклинания → Ресурсы → Выживание",
-      "early": "Давай Chakra после дорогой способности союзника, чтобы вернуть и время, и ману.",
-      "hard": "Заранее выбери получателя Chakra. Для лечения усиливай Spirit Form.",
-      "uncertainty": "Авторский порядок. Есть победы героя на D4 / 5, точное совпадение сборки не проверено. Замены подобраны по механике. Доступность второй реликвии сверяйте по лавке.",
+      "cogs": "Заклинания → Ресурсы → Мощь",
+      "early": "Заряжай Illuminate из-за союзников вдоль прохода. Chakra Magic оставь для второго залпа.",
+      "hard": "Если враги расходятся, выпускай волну раньше. Возьми Wind Waker при постоянной угрозе прерывания.",
+      "uncertainty": "Midway Builds до 17.12: 40 победных сборок героя, сложности смешаны. Riggola · число примеров на D5 — 2 (Magic), включая №9144347945. Матчи до и после правок не разделены. Это ориентир, не винрейт варианта.",
       "sources": [
-        "https://midwaymadness.org/hero",
-        "https://midwaymadness.org/augments",
-        "https://midwaymadness.org/souvenirs",
-        "https://midwaymadness.org/antiques",
-        "https://midwaymadness.org/upgrade-planner",
-        "https://midwaymadness.org/best-heroes",
+        "https://midwaybuilds.me/heroes/keeper-of-the-light/",
+        "https://riggola.github.io/midway-of-madness/",
         "https://midwaymadness.org/changelog",
-        "https://midwaymadness.org/run-advisor"
+        "https://midwaymadness.org/augments",
+        "https://midwaymadness.org/souvenirs"
       ],
       "victory": "",
-      "report": ""
+      "report": "",
+      "id": "magic",
+      "alternatives": [
+        {
+          "patch": "7.42a",
+          "date": "2026-12-27",
+          "title": "Повторные заклинания",
+          "items": [
+            "Octarine Core",
+            "Wind Waker",
+            "Aghanim's Scepter",
+            "Boots of Bearing",
+            "Ristul's Devotion",
+            "Guardian Greaves"
+          ],
+          "relics": [
+            "Spell Prism",
+            "Trident"
+          ],
+          "souvenirs": [
+            "Prayer Beads",
+            "Wizard's Staff"
+          ],
+          "augments": [
+            "Chakra Magic • сокращение перезарядки",
+            "Chakra Magic • восстановление маны"
+          ],
+          "cogs": "Заклинания → Ресурсы → Мощь",
+          "early": "Давай Chakra после дорогой способности союзника, чтобы вернуть и время, и ману.",
+          "hard": "Заранее выбери получателя Chakra. Для лечения усиливай Spirit Form.",
+          "uncertainty": "Midway Builds до 17.12: 40 победных сборок героя, сложности смешаны. Riggola · число примеров на D5 — 2 (Support), включая №9144352289. Матчи до и после правок не разделены. Это ориентир, не винрейт варианта.",
+          "sources": [
+            "https://midwaybuilds.me/heroes/keeper-of-the-light/",
+            "https://riggola.github.io/midway-of-madness/",
+            "https://midwaymadness.org/changelog",
+            "https://midwaymadness.org/augments",
+            "https://midwaymadness.org/souvenirs"
+          ],
+          "victory": "",
+          "report": "",
+          "id": "support"
+        }
+      ]
     },
     "Kez": {
       "patch": "7.42a",
-      "date": "2026-12-26",
+      "date": "2026-12-27",
       "title": "Повторные удары",
       "items": [
-        "Mjollnir",
         "Daedalus",
         "Satanic",
         "Butterfly",
-        "Sange and Yasha",
-        "Black King Bar",
         "Aghanim's Scepter",
-        "Assault Cuirass"
+        "Mjollnir",
+        "Sange and Yasha"
       ],
       "relics": [
-        "Watcher's Gaze",
-        "Treads of Ermacor"
+        "Treads of Ermacor",
+        "Watcher's Gaze"
       ],
       "souvenirs": [
         "Resonant Uchigatana",
@@ -500,83 +618,116 @@
         "Echo Slash • урон атаки",
         "Echo Slash / Falcon Rush • откат и мана"
       ],
-      "cogs": "Атака → Выживание → Ресурсы",
+      "cogs": "Атака → Мощь → Выживание",
       "early": "Выстрой врагов в линию под серию ударов, затем добивай капитана обычными атаками.",
       "hard": "Оставляй ману на выход. Если опасно стоять у босса, атакуй короткими сериями.",
-      "uncertainty": "Авторский порядок. Точный победный набор не проверен. Замены подобраны по механике. Доступность второй реликвии сверяйте по лавке.",
+      "uncertainty": "Midway Builds до 17.12: 60 победных сборок героя, сложности смешаны. Riggola · число примеров на D5 — 2 (Physical damage), включая №9145242989. Матчи до и после правок не разделены. Это ориентир, не винрейт варианта.",
       "sources": [
-        "https://midwaymadness.org/hero",
-        "https://midwaymadness.org/augments",
-        "https://midwaymadness.org/souvenirs",
-        "https://midwaymadness.org/antiques",
-        "https://midwaymadness.org/upgrade-planner",
-        "https://midwaymadness.org/best-heroes",
+        "https://midwaybuilds.me/heroes/kez/",
+        "https://riggola.github.io/midway-of-madness/",
         "https://midwaymadness.org/changelog",
-        "https://midwaymadness.org/run-advisor"
+        "https://midwaymadness.org/augments",
+        "https://midwaymadness.org/souvenirs"
       ],
       "victory": "",
-      "report": ""
+      "report": "",
+      "id": "physical-damage"
     },
     "Kunkka": {
       "patch": "7.42a",
-      "date": "2026-12-26",
-      "title": "Удар через волну",
+      "date": "2026-12-27",
+      "title": "Магия · Torrent / Ghostship",
       "items": [
-        "Assault Cuirass",
-        "Daedalus",
-        "Satanic",
         "Aghanim's Scepter",
         "Octarine Core",
+        "Ristul's Devotion",
+        "Sabatons of Mordiggian",
         "Shiva's Guard",
-        "Sange and Yasha",
-        "Black King Bar"
+        "Wind Waker"
       ],
       "relics": [
-        "Havoc Hammer",
-        "Paladin Sword"
+        "Spell Prism",
+        "Timeless Relic"
       ],
       "souvenirs": [
-        "Claddish Cutlass",
-        "Captain's Wheel"
+        "Captain's Wheel",
+        "Tiny Boat"
       ],
       "augments": [
-        "Tidebringer • урон и рассечение",
-        "Tidebringer • перезарядка"
+        "Captain's Wheel • длительность",
+        "Tiny Boat • сила эффекта"
       ],
-      "cogs": "Выживание → Ресурсы → Атака",
-      "early": "Разверни ближнюю цель спиной к остальной группе. Удар по ней должен накрыть капитана.",
-      "hard": "Броню собирай раньше критов. Используй Torrent, пока ждёшь усиленный удар.",
-      "uncertainty": "Авторский порядок. Есть победы героя на D8, точное совпадение сборки не проверено. Замены подобраны по механике. Доступность второй реликвии сверяйте по лавке.",
+      "cogs": "Заклинания → Ресурсы → Выживание",
+      "early": "Ставь Torrent на путь волны. С Captain’s Wheel направляй корабль туда, где враги задержатся после крушения.",
+      "hard": "Разнеси оглушения по времени. При угрозе окружения смещайся с Wind Waker. Не дублируй ауру союзника.",
+      "uncertainty": "Midway Builds до 17.12: 117 победных сборок героя, сложности смешаны. Урон способностями — 82% в победах. Riggola · число примеров на D5 — 7 (Control), включая №9144959933. Матчи до и после правок не разделены. Это ориентир, не винрейт варианта.",
       "sources": [
-        "https://midwaymadness.org/hero",
-        "https://midwaymadness.org/augments",
-        "https://midwaymadness.org/souvenirs",
-        "https://midwaymadness.org/antiques",
-        "https://midwaymadness.org/upgrade-planner",
-        "https://midwaymadness.org/best-heroes",
+        "https://midwaybuilds.me/heroes/kunkka/",
+        "https://riggola.github.io/midway-of-madness/",
         "https://midwaymadness.org/changelog",
-        "https://midwaymadness.org/run-advisor"
+        "https://midwaymadness.org/augments",
+        "https://midwaymadness.org/souvenirs"
       ],
       "victory": "",
-      "report": ""
+      "report": "",
+      "id": "torrent-ghostship",
+      "alternatives": [
+        {
+          "patch": "7.42a",
+          "date": "2026-12-27",
+          "title": "Физика · Tidebringer",
+          "items": [
+            "Phase Boots",
+            "Daedalus",
+            "Assault Cuirass",
+            "Satanic",
+            "Ristul's Devotion",
+            "Aghanim's Scepter"
+          ],
+          "relics": [
+            "Watcher's Gaze",
+            "Paladin Sword"
+          ],
+          "souvenirs": [
+            "Claddish Cutlass",
+            "Fishing Pole"
+          ],
+          "augments": [
+            "Tidebringer • урон и рассечение",
+            "Tidebringer • перезарядка"
+          ],
+          "cogs": "Атака → Мощь → Выживание",
+          "early": "Разверни ближнюю цель спиной к остальной группе. Удар по ней должен накрыть капитана.",
+          "hard": "Броню собирай раньше критов. Используй Torrent, пока ждёшь усиленный удар.",
+          "uncertainty": "Midway Builds до 17.12: 117 победных сборок героя, сложности смешаны. Урон способностями — 82% в победах. Riggola · число примеров на D5 — 2 (Physical), включая №9144890153. Матчи до и после правок не разделены. Это ориентир, не винрейт варианта.",
+          "sources": [
+            "https://midwaybuilds.me/heroes/kunkka/",
+            "https://riggola.github.io/midway-of-madness/",
+            "https://midwaymadness.org/changelog",
+            "https://midwaymadness.org/augments",
+            "https://midwaymadness.org/souvenirs"
+          ],
+          "victory": "",
+          "report": "",
+          "id": "tidebringer"
+        }
+      ]
     },
     "Largo": {
       "patch": "7.42a",
-      "date": "2026-12-26",
+      "date": "2026-12-27",
       "title": "Ритм и контроль",
       "items": [
         "Guardian Greaves",
         "Kaya and Sange",
-        "Octarine Core",
         "Aghanim's Scepter",
         "Shiva's Guard",
-        "Boots of Bearing",
-        "Crimson Guard",
-        "Bloodstone"
+        "Bloodstone",
+        "Ristul's Devotion"
       ],
       "relics": [
-        "Havoc Hammer",
-        "Arcanist's Armor"
+        "Arcanist's Armor",
+        "Paladin Sword"
       ],
       "souvenirs": [
         "Stomping Metronome",
@@ -586,40 +737,37 @@
         "Frogstomp • урон и число ударов",
         "Frogstomp • радиус"
       ],
-      "cogs": "Заклинания → Ресурсы → Выживание",
+      "cogs": "Заклинания → Выживание → Ресурсы",
       "early": "Играй в ритм рядом с передней линией, чтобы дополнительные удары попадали в группу.",
       "hard": "Смещайся вместе с танком. Под угрозой гибели меняй приоритет на лечение Island Elixir.",
-      "uncertainty": "Авторский порядок. Точный победный набор не проверен. Замены подобраны по механике. Доступность второй реликвии сверяйте по лавке.",
+      "uncertainty": "Midway Builds до 17.12: 28 победных сборок героя, сложности смешаны. Riggola · число примеров на D5 — 11 (Support), включая №9145277261. Матчи до и после правок не разделены. Это ориентир, не винрейт варианта.",
       "sources": [
-        "https://midwaymadness.org/hero",
-        "https://midwaymadness.org/augments",
-        "https://midwaymadness.org/souvenirs",
-        "https://midwaymadness.org/antiques",
-        "https://midwaymadness.org/upgrade-planner",
-        "https://midwaymadness.org/best-heroes",
+        "https://midwaybuilds.me/heroes/largo/",
+        "https://riggola.github.io/midway-of-madness/",
         "https://midwaymadness.org/changelog",
-        "https://midwaymadness.org/run-advisor"
+        "https://midwaymadness.org/augments",
+        "https://midwaymadness.org/souvenirs"
       ],
       "victory": "",
-      "report": ""
+      "report": "",
+      "id": "support"
     },
     "Legion Commander": {
       "patch": "7.42a",
-      "date": "2026-12-26",
+      "date": "2026-12-27",
       "title": "Отряд и ауры",
       "items": [
-        "Assault Cuirass",
         "Daedalus",
-        "Crimson Guard",
         "Satanic",
+        "Assault Cuirass",
+        "Ristul's Devotion",
         "Aghanim's Scepter",
-        "Sange and Yasha",
-        "Black King Bar",
+        "Sabatons of Mordiggian",
         "Desolator"
       ],
       "relics": [
-        "Minotaur Horn",
-        "Paladin Sword"
+        "Treads of Ermacor",
+        "Spell Prism"
       ],
       "souvenirs": [
         "Commander's Warhorn",
@@ -629,83 +777,116 @@
         "Commander's Warhorn • число солдат",
         "Gladiators, Unite! • радиус и длительность"
       ],
-      "cogs": "Выживание → Ресурсы → Атака",
+      "cogs": "Выживание → Атака → Мощь",
       "early": "Собирай ауру под солдат и команду. Применяй усиление до гибели группы врагов.",
-      "hard": "Если отряд быстро погибает, перенеси Crimson Guard перед критами.",
-      "uncertainty": "Авторский порядок. Есть победы героя на D8, точное совпадение сборки не проверено. Замены подобраны по механике. Доступность второй реликвии сверяйте по лавке.",
+      "hard": "Если не хватает лечения, возьми Satanic раньше критов. Проверь, есть ли у команды аура Ristul’s Devotion.",
+      "uncertainty": "Midway Builds до 17.12: 160 победных сборок героя, сложности смешаны. Riggola · число примеров на D5 — 18 (Physical damage), включая №9145180277. Матчи до и после правок не разделены. Это ориентир, не винрейт варианта.",
       "sources": [
-        "https://midwaymadness.org/hero",
-        "https://midwaymadness.org/augments",
-        "https://midwaymadness.org/souvenirs",
-        "https://midwaymadness.org/antiques",
-        "https://midwaymadness.org/upgrade-planner",
-        "https://midwaymadness.org/best-heroes",
+        "https://midwaybuilds.me/heroes/legion-commander/",
+        "https://riggola.github.io/midway-of-madness/",
         "https://midwaymadness.org/changelog",
-        "https://midwaymadness.org/run-advisor"
+        "https://midwaymadness.org/augments",
+        "https://midwaymadness.org/souvenirs"
       ],
-      "victory": "D8 · Insanity 3 · 46:04. В отчёте: Commander's Warhorn (+5 солдат), Gladiators, Unite! (радиус и длительность). Финиш: Sacred Relic, Assault Cuirass, Daedalus, Desolator, Crimson Guard, Sabatons of Mordiggian. Это состав на финише, порядок покупки неизвестен.",
-      "report": "https://midwaymadness.org/en/publications/7b1d6acc5f58940045e904d6e2d52eb0/"
+      "victory": "D8 · 46:04. В отчёте есть Commander's Warhorn и Gladiators, Unite! Порядок покупок и вклад отдельных предметов неизвестны.",
+      "report": "https://midwaymadness.org/en/publications/7b1d6acc5f58940045e904d6e2d52eb0/",
+      "id": "physical-damage"
     },
     "Lina": {
       "patch": "7.42a",
-      "date": "2026-12-26",
-      "title": "Огонь с руки",
+      "date": "2026-12-27",
+      "title": "Магия · Laguna Blade",
       "items": [
-        "Mjollnir",
-        "Daedalus",
-        "Black King Bar",
-        "Aghanim's Scepter",
         "Octarine Core",
-        "Kaya and Sange",
-        "Satanic",
-        "Parasma"
+        "Aghanim's Scepter",
+        "Yasha and Kaya",
+        "Bloodstone",
+        "Parasma",
+        "Wind Waker"
       ],
       "relics": [
-        "Timeless Relic",
-        "Spell Prism"
+        "Spell Prism",
+        "Timeless Relic"
       ],
       "souvenirs": [
-        "Smoldering Soul",
-        "Splintered Bolt"
+        "Splintered Bolt",
+        "Dragon Wings"
       ],
       "augments": [
-        "Fiery Soul • максимум зарядов",
-        "Fiery Soul • скорость атаки и движения"
+        "Splintered Bolt • урон",
+        "Dragon Wings • дальность"
       ],
-      "cogs": "Атака → Выживание → Ресурсы",
-      "early": "Чередуй заклинания и выстрелы, чтобы не терять заряды во время длинной волны.",
-      "hard": "Сбереги оглушение для подходящих врагов. Уходи в сторону между атаками.",
-      "uncertainty": "Авторский порядок. Точный победный набор не проверен. Замены подобраны по механике. Доступность второй реликвии сверяйте по лавке.",
+      "cogs": "Заклинания → Мощь → Ресурсы",
+      "early": "Направляй Dragon Slave вдоль волны. Сохрани Laguna Blade для плотной группы у капитана.",
+      "hard": "Держи дистанцию для Dragon Wings. Если приходится прерывать атаку, замени Parasma на Wind Waker.",
+      "uncertainty": "Midway Builds до 17.12: 117 победных сборок героя, сложности смешаны. Riggola · число примеров на D5 — 3 (Magic), включая №9144585629. Матчи до и после правок не разделены. Это ориентир, не винрейт варианта.",
       "sources": [
-        "https://midwaymadness.org/hero",
-        "https://midwaymadness.org/augments",
-        "https://midwaymadness.org/souvenirs",
-        "https://midwaymadness.org/antiques",
-        "https://midwaymadness.org/upgrade-planner",
-        "https://midwaymadness.org/best-heroes",
+        "https://midwaybuilds.me/heroes/lina/",
+        "https://riggola.github.io/midway-of-madness/",
         "https://midwaymadness.org/changelog",
-        "https://midwaymadness.org/run-advisor"
+        "https://midwaymadness.org/augments",
+        "https://midwaymadness.org/souvenirs"
       ],
       "victory": "",
-      "report": ""
+      "report": "",
+      "id": "magic",
+      "alternatives": [
+        {
+          "patch": "7.42a",
+          "date": "2026-12-27",
+          "title": "Физика · Fiery Soul",
+          "items": [
+            "Mjollnir",
+            "Daedalus",
+            "Aghanim's Scepter",
+            "Octarine Core",
+            "Satanic",
+            "Parasma"
+          ],
+          "relics": [
+            "Treads of Ermacor",
+            "Ballista"
+          ],
+          "souvenirs": [
+            "Smoldering Soul",
+            "Nightsilver Glaive"
+          ],
+          "augments": [
+            "Fiery Soul • максимум зарядов",
+            "Fiery Soul • скорость атаки и движения"
+          ],
+          "cogs": "Атака → Мощь → Заклинания",
+          "early": "Чередуй заклинания и выстрелы, чтобы не терять заряды во время длинной волны.",
+          "hard": "Сбереги оглушение для подходящих врагов. Уходи в сторону между атаками.",
+          "uncertainty": "Midway Builds до 17.12: 117 победных сборок героя, сложности смешаны. Riggola · число примеров на D5 — 6 (Physical damage), включая №9144523001. Матчи до и после правок не разделены. Это ориентир, не винрейт варианта.",
+          "sources": [
+            "https://midwaybuilds.me/heroes/lina/",
+            "https://riggola.github.io/midway-of-madness/",
+            "https://midwaymadness.org/changelog",
+            "https://midwaymadness.org/augments",
+            "https://midwaymadness.org/souvenirs"
+          ],
+          "victory": "",
+          "report": "",
+          "id": "physical-damage"
+        }
+      ]
     },
     "Marci": {
       "patch": "7.42a",
-      "date": "2026-12-26",
+      "date": "2026-12-27",
       "title": "Короткие серии",
       "items": [
         "Sange and Yasha",
         "Daedalus",
         "Satanic",
-        "Octarine Core",
-        "Assault Cuirass",
-        "Black King Bar",
         "Aghanim's Scepter",
-        "Sabatons of Mordiggian"
+        "Sabatons of Mordiggian",
+        "Ristul's Devotion"
       ],
       "relics": [
-        "Paladin Sword",
-        "Minotaur Horn"
+        "Treads of Ermacor",
+        "Spell Prism"
       ],
       "souvenirs": [
         "Tempest Wraps",
@@ -715,40 +896,36 @@
         "Unleash • длительность и удары в серии",
         "Unleash • откат и мана"
       ],
-      "cogs": "Атака → Выживание → Ресурсы",
+      "cogs": "Атака → Выживание → Мощь",
       "early": "Начинай серию после перемещения босса, чтобы не тратить время усиления на погоню.",
       "hard": "Не расходуй Rebound для входа, если нет другого пути назад.",
-      "uncertainty": "Авторский порядок. Точный победный набор не проверен. Замены подобраны по механике. Доступность второй реликвии сверяйте по лавке.",
+      "uncertainty": "Midway Builds до 17.12: 78 победных сборок героя, сложности смешаны. Riggola · число примеров на D5 — 14 (Physical damage), включая №9145308017. Матчи до и после правок не разделены. Это ориентир, не винрейт варианта.",
       "sources": [
-        "https://midwaymadness.org/hero",
-        "https://midwaymadness.org/augments",
-        "https://midwaymadness.org/souvenirs",
-        "https://midwaymadness.org/antiques",
-        "https://midwaymadness.org/upgrade-planner",
-        "https://midwaymadness.org/best-heroes",
+        "https://midwaybuilds.me/heroes/marci/",
+        "https://riggola.github.io/midway-of-madness/",
         "https://midwaymadness.org/changelog",
-        "https://midwaymadness.org/run-advisor"
+        "https://midwaymadness.org/augments",
+        "https://midwaymadness.org/souvenirs"
       ],
       "victory": "",
-      "report": ""
+      "report": "",
+      "id": "physical-damage"
     },
     "Mars": {
       "patch": "7.42a",
-      "date": "2026-12-26",
+      "date": "2026-12-27",
       "title": "Защита арены",
       "items": [
-        "Shiva's Guard",
-        "Assault Cuirass",
         "Aghanim's Scepter",
         "Octarine Core",
-        "Crimson Guard",
-        "Daedalus",
-        "Black King Bar",
-        "Guardian Greaves"
+        "Sabatons of Mordiggian",
+        "Ristul's Devotion",
+        "Wind Waker",
+        "Shiva's Guard"
       ],
       "relics": [
-        "Penta-Edged Sword",
-        "Spell Prism"
+        "Spell Prism",
+        "Treads of Ermacor"
       ],
       "souvenirs": [
         "Colosseum",
@@ -758,40 +935,77 @@
         "Arena of Blood • длительность",
         "Bulwark • снижение урона спереди и сбоку"
       ],
-      "cogs": "Выживание → Ресурсы → Атака",
+      "cogs": "Выживание → Заклинания → Мощь",
       "early": "Ставь арену между волной и стрелками. Держи щит лицом к основной группе.",
       "hard": "Сокращай откат арены, если следующая волна приходит раньше её готовности.",
-      "uncertainty": "Авторский порядок. Есть победы героя на D5, точное совпадение сборки не проверено. Замены подобраны по механике. Доступность второй реликвии сверяйте по лавке.",
+      "uncertainty": "Midway Builds до 17.12: 113 победных сборок героя, сложности смешаны. Riggola · число примеров на D5 — 4 (Control), включая №9144818693. Матчи до и после правок не разделены. Это ориентир, не винрейт варианта.",
       "sources": [
-        "https://midwaymadness.org/hero",
-        "https://midwaymadness.org/augments",
-        "https://midwaymadness.org/souvenirs",
-        "https://midwaymadness.org/antiques",
-        "https://midwaymadness.org/upgrade-planner",
-        "https://midwaymadness.org/best-heroes",
+        "https://midwaybuilds.me/heroes/mars/",
+        "https://riggola.github.io/midway-of-madness/",
         "https://midwaymadness.org/changelog",
-        "https://midwaymadness.org/run-advisor"
+        "https://midwaymadness.org/augments",
+        "https://midwaymadness.org/souvenirs"
       ],
       "victory": "",
-      "report": ""
+      "report": "",
+      "id": "control",
+      "alternatives": [
+        {
+          "patch": "7.42a",
+          "date": "2026-12-27",
+          "title": "Фронт · Bulwark",
+          "items": [
+            "Sabatons of Mordiggian",
+            "Aghanim's Scepter",
+            "Assault Cuirass",
+            "Crimson Guard",
+            "Shiva's Guard",
+            "Ristul's Devotion"
+          ],
+          "relics": [
+            "Havoc Hammer",
+            "Minotaur Horn"
+          ],
+          "souvenirs": [
+            "Colosseum",
+            "Legion Standard"
+          ],
+          "augments": [
+            "Arena of Blood • длительность",
+            "Bulwark • снижение урона спереди и сбоку"
+          ],
+          "cogs": "Выживание → Ресурсы → Заклинания",
+          "early": "Разверни щит к основной группе. Займи проход до того, как волна доберётся до стрелков.",
+          "hard": "От физических волн усиливай броню, против заклинаний не рассчитывай на Crimson Guard.",
+          "uncertainty": "Midway Builds до 17.12: 113 победных сборок героя, сложности смешаны. Riggola · число примеров на D5 — 2 (Tank), включая №9138907745. Матчи до и после правок не разделены. Это ориентир, не винрейт варианта.",
+          "sources": [
+            "https://midwaybuilds.me/heroes/mars/",
+            "https://riggola.github.io/midway-of-madness/",
+            "https://midwaymadness.org/changelog",
+            "https://midwaymadness.org/augments",
+            "https://midwaymadness.org/souvenirs"
+          ],
+          "victory": "",
+          "report": "",
+          "id": "tank"
+        }
+      ]
     },
     "Mirana": {
       "patch": "7.42a",
-      "date": "2026-12-26",
+      "date": "2026-12-27",
       "title": "Стрельба после прыжка",
       "items": [
         "Mjollnir",
         "Daedalus",
         "Butterfly",
         "Satanic",
-        "Black King Bar",
-        "Aghanim's Scepter",
-        "Octarine Core",
-        "Desolator"
+        "Hydra's Breath",
+        "Black King Bar"
       ],
       "relics": [
         "Treads of Ermacor",
-        "Spell Prism"
+        "Trident"
       ],
       "souvenirs": [
         "Sunburst Quiver",
@@ -801,40 +1015,36 @@
         "Leap • скорость движения и атаки",
         "Leap • заряды"
       ],
-      "cogs": "Атака → Выживание → Ресурсы",
+      "cogs": "Атака → Заклинания → Мощь",
       "early": "Прыгай поперёк линии атаки, сохраняя дистанцию для непрерывной стрельбы.",
       "hard": "Последний заряд всегда оставляй на уклонение. При нехватке лечения замени Butterfly на Satanic.",
-      "uncertainty": "Авторский порядок. Точный победный набор не проверен. Замены подобраны по механике. Доступность второй реликвии сверяйте по лавке.",
+      "uncertainty": "Midway Builds до 17.12: 30 победных сборок героя, сложности смешаны. Riggola · число примеров на D5 — 2 (Physical damage), включая №9139207397. Матчи до и после правок не разделены. Это ориентир, не винрейт варианта.",
       "sources": [
-        "https://midwaymadness.org/hero",
-        "https://midwaymadness.org/augments",
-        "https://midwaymadness.org/souvenirs",
-        "https://midwaymadness.org/antiques",
-        "https://midwaymadness.org/upgrade-planner",
-        "https://midwaymadness.org/best-heroes",
+        "https://midwaybuilds.me/heroes/mirana/",
+        "https://riggola.github.io/midway-of-madness/",
         "https://midwaymadness.org/changelog",
-        "https://midwaymadness.org/run-advisor"
+        "https://midwaymadness.org/augments",
+        "https://midwaymadness.org/souvenirs"
       ],
       "victory": "",
-      "report": ""
+      "report": "",
+      "id": "physical-damage"
     },
     "Muerta": {
       "patch": "7.42a",
-      "date": "2026-12-26",
+      "date": "2026-12-27",
       "title": "Дополнительные выстрелы",
       "items": [
         "Mjollnir",
         "Daedalus",
         "Parasma",
-        "Satanic",
-        "Butterfly",
-        "Black King Bar",
-        "Aghanim's Scepter",
-        "Sange and Yasha"
+        "Power Treads",
+        "Hydra's Breath",
+        "Satanic"
       ],
       "relics": [
         "Ballista",
-        "Paladin Sword"
+        "Treads of Ermacor"
       ],
       "souvenirs": [
         "Deadeye Flintlocks",
@@ -844,26 +1054,24 @@
         "Gunslinger • шанс",
         "Gunslinger • дополнительный урон"
       ],
-      "cogs": "Атака → Выживание → Ресурсы",
+      "cogs": "Атака → Заклинания → Мощь",
       "early": "Чем чаще срабатывает Gunslinger, тем полезнее сувенир. Стреляй по капитану среди мелких целей.",
       "hard": "Не трать Pierce the Veil перед фазой, когда босс уходит из радиуса.",
-      "uncertainty": "Авторский порядок. Есть победы героя на D4–6+, точное совпадение сборки не проверено. Замены подобраны по механике. Доступность второй реликвии сверяйте по лавке.",
+      "uncertainty": "Midway Builds до 17.12: 139 победных сборок героя, сложности смешаны. Riggola · число примеров на D5 — 12 (Hybrid attacks), включая №9145037321. Матчи до и после правок не разделены. Это ориентир, не винрейт варианта.",
       "sources": [
-        "https://midwaymadness.org/hero",
-        "https://midwaymadness.org/augments",
-        "https://midwaymadness.org/souvenirs",
-        "https://midwaymadness.org/antiques",
-        "https://midwaymadness.org/upgrade-planner",
-        "https://midwaymadness.org/best-heroes",
+        "https://midwaybuilds.me/heroes/muerta/",
+        "https://riggola.github.io/midway-of-madness/",
         "https://midwaymadness.org/changelog",
-        "https://midwaymadness.org/run-advisor"
+        "https://midwaymadness.org/augments",
+        "https://midwaymadness.org/souvenirs"
       ],
       "victory": "",
-      "report": ""
+      "report": "",
+      "id": "hybrid-attacks"
     },
     "Oracle": {
       "patch": "7.42a",
-      "date": "2026-12-26",
+      "date": "2026-12-27",
       "title": "Окно спасения",
       "items": [
         "Guardian Greaves",
@@ -871,13 +1079,11 @@
         "Wind Waker",
         "Aghanim's Scepter",
         "Boots of Bearing",
-        "Kaya and Sange",
-        "Shiva's Guard",
-        "Black King Bar"
+        "Kaya and Sange"
       ],
       "relics": [
-        "Spell Prism",
-        "Wand of the Brine"
+        "Wand of the Brine",
+        "Spell Prism"
       ],
       "souvenirs": [
         "False Prophet's Manuscripts",
@@ -890,37 +1096,35 @@
       "cogs": "Заклинания → Ресурсы → Выживание",
       "early": "Оставь лечение на время действия False Promise. Держи в радиусе того, кто принимает первый удар.",
       "hard": "Усиль длительность спасения, если не успеваешь восстановить здоровье цели.",
-      "uncertainty": "Авторский порядок. Есть победы героя на D5, точное совпадение сборки не проверено. Замены подобраны по механике. Доступность второй реликвии сверяйте по лавке.",
+      "uncertainty": "Midway Builds до 17.12: 32 победных сборок героя, сложности смешаны. Riggola · число примеров на D5 — 2 (Support), включая №9144755429. Матчи до и после правок не разделены. Это ориентир, не винрейт варианта.",
       "sources": [
-        "https://midwaymadness.org/hero",
-        "https://midwaymadness.org/augments",
-        "https://midwaymadness.org/souvenirs",
-        "https://midwaymadness.org/antiques",
-        "https://midwaymadness.org/upgrade-planner",
-        "https://midwaymadness.org/best-heroes",
+        "https://midwaybuilds.me/heroes/oracle/",
+        "https://riggola.github.io/midway-of-madness/",
         "https://midwaymadness.org/changelog",
-        "https://midwaymadness.org/run-advisor"
+        "https://midwaymadness.org/augments",
+        "https://midwaymadness.org/souvenirs"
       ],
       "victory": "",
-      "report": ""
+      "report": "",
+      "id": "support"
     },
     "Snapfire": {
       "patch": "7.42a",
-      "date": "2026-12-26",
+      "date": "2026-12-27",
       "title": "Залп по группе",
       "items": [
         "Mjollnir",
         "Daedalus",
+        "Hydra's Breath",
         "Satanic",
-        "Butterfly",
+        "Aghanim's Scepter",
         "Black King Bar",
         "Desolator",
-        "Octarine Core",
-        "Aghanim's Scepter"
+        "Butterfly"
       ],
       "relics": [
-        "Ballista",
-        "Watcher's Gaze"
+        "Watcher's Gaze",
+        "Ballista"
       ],
       "souvenirs": [
         "Spread Shooter",
@@ -930,40 +1134,36 @@
         "Lil' Shredder • число атак",
         "Lil' Shredder • урон выстрела"
       ],
-      "cogs": "Атака → Выживание → Ресурсы",
+      "cogs": "Атака → Заклинания → Мощь",
       "early": "Выбери живучую цель рядом с волной. Побочные выстрелы расчистят пространство, пока основной залп идёт в капитана.",
       "hard": "На одиночном боссе бери откат Lil' Shredder вместо расширения охвата. Держи Cookie для отхода.",
-      "uncertainty": "Авторский порядок. Точный победный набор не проверен. Замены подобраны по механике. Доступность второй реликвии сверяйте по лавке.",
+      "uncertainty": "Midway Builds до 17.12: 170 победных сборок героя, сложности смешаны. Riggola · число примеров на D5 — 12 (Physical damage), включая №9145173593. Матчи до и после правок не разделены. Это ориентир, не винрейт варианта.",
       "sources": [
-        "https://midwaymadness.org/hero",
-        "https://midwaymadness.org/augments",
-        "https://midwaymadness.org/souvenirs",
-        "https://midwaymadness.org/antiques",
-        "https://midwaymadness.org/upgrade-planner",
-        "https://midwaymadness.org/best-heroes",
+        "https://midwaybuilds.me/heroes/snapfire/",
+        "https://riggola.github.io/midway-of-madness/",
         "https://midwaymadness.org/changelog",
-        "https://midwaymadness.org/run-advisor"
+        "https://midwaymadness.org/augments",
+        "https://midwaymadness.org/souvenirs"
       ],
       "victory": "",
-      "report": ""
+      "report": "",
+      "id": "physical-damage"
     },
     "Sniper": {
       "patch": "7.42a",
-      "date": "2026-12-26",
+      "date": "2026-12-27",
       "title": "Конус дроби",
       "items": [
         "Mjollnir",
         "Daedalus",
         "Satanic",
-        "Butterfly",
-        "Desolator",
-        "Black King Bar",
-        "Sange and Yasha",
-        "Assault Cuirass"
+        "Hydra's Breath",
+        "Aghanim's Scepter",
+        "Butterfly"
       ],
       "relics": [
-        "Ballista",
-        "Treads of Ermacor"
+        "Treads of Ermacor",
+        "Watcher's Gaze"
       ],
       "souvenirs": [
         "Sawed-off Barrel",
@@ -973,39 +1173,35 @@
         "Headshot • урон и отталкивание",
         "Headshot • шанс"
       ],
-      "cogs": "Атака → Выживание → Ресурсы",
+      "cogs": "Атака → Мощь → Выживание",
       "early": "Держи волну в одном секторе перед собой. Стреляй по линии, по которой враги идут к танку.",
       "hard": "Когда опасно сближаться, переходи на дальний огонь и усиливай Take Aim.",
-      "uncertainty": "Авторский порядок. Есть победы героя на D4–6+, точное совпадение сборки не проверено. Замены подобраны по механике. Доступность второй реликвии сверяйте по лавке.",
+      "uncertainty": "Midway Builds до 17.12: 208 победных сборок героя, сложности смешаны. Riggola · число примеров на D5 — 5 (Physical damage), включая №9145114745. Матчи до и после правок не разделены. Это ориентир, не винрейт варианта.",
       "sources": [
-        "https://midwaymadness.org/hero",
-        "https://midwaymadness.org/augments",
-        "https://midwaymadness.org/souvenirs",
-        "https://midwaymadness.org/antiques",
-        "https://midwaymadness.org/upgrade-planner",
-        "https://midwaymadness.org/best-heroes",
+        "https://midwaybuilds.me/heroes/sniper/",
+        "https://riggola.github.io/midway-of-madness/",
         "https://midwaymadness.org/changelog",
-        "https://midwaymadness.org/run-advisor"
+        "https://midwaymadness.org/augments",
+        "https://midwaymadness.org/souvenirs"
       ],
       "victory": "",
-      "report": ""
+      "report": "",
+      "id": "physical-damage"
     },
     "Spirit Breaker": {
       "patch": "7.42a",
-      "date": "2026-12-26",
+      "date": "2026-12-27",
       "title": "Удары на скорости",
       "items": [
-        "Sange and Yasha",
-        "Assault Cuirass",
-        "Satanic",
-        "Daedalus",
-        "Black King Bar",
         "Octarine Core",
-        "Shiva's Guard",
-        "Crimson Guard"
+        "Phase Boots",
+        "Aghanim's Scepter",
+        "Wind Waker",
+        "Sabatons of Mordiggian",
+        "Ristul's Devotion"
       ],
       "relics": [
-        "Apex",
+        "Trident",
         "Spell Prism"
       ],
       "souvenirs": [
@@ -1016,40 +1212,36 @@
         "Greater Bash • шанс",
         "Greater Bash • доля скорости в уроне"
       ],
-      "cogs": "Выживание → Ресурсы → Атака",
+      "cogs": "Выживание → Атака → Заклинания",
       "early": "Ускоряйся до контакта и выбирай короткий путь через волну к союзникам.",
       "hard": "Для рискованных заходов добавь барьер Bulldoze. Не разрывай дистанцию с лекарем.",
-      "uncertainty": "Авторский порядок. Есть победы героя на D4, точное совпадение сборки не проверено. Доступность Apex для героя требует проверки. Замены подобраны по механике. Доступность второй реликвии сверяйте по лавке.",
+      "uncertainty": "Midway Builds до 17.12: 40 победных сборок героя, сложности смешаны. Riggola · число примеров на D5 — 4 (Control), включая №9145074437. Матчи до и после правок не разделены. Это ориентир, не винрейт варианта.",
       "sources": [
-        "https://midwaymadness.org/hero",
-        "https://midwaymadness.org/augments",
-        "https://midwaymadness.org/souvenirs",
-        "https://midwaymadness.org/antiques",
-        "https://midwaymadness.org/upgrade-planner",
-        "https://midwaymadness.org/best-heroes",
+        "https://midwaybuilds.me/heroes/spirit-breaker/",
+        "https://riggola.github.io/midway-of-madness/",
         "https://midwaymadness.org/changelog",
-        "https://midwaymadness.org/run-advisor"
+        "https://midwaymadness.org/augments",
+        "https://midwaymadness.org/souvenirs"
       ],
       "victory": "",
-      "report": ""
+      "report": "",
+      "id": "control"
     },
     "Techies": {
       "patch": "7.42a",
-      "date": "2026-12-26",
+      "date": "2026-12-27",
       "title": "Минный коридор",
       "items": [
-        "Kaya and Sange",
         "Octarine Core",
         "Wind Waker",
         "Aghanim's Scepter",
-        "Shiva's Guard",
-        "Bloodstone",
         "Boots of Bearing",
-        "Black King Bar"
+        "Guardian Greaves",
+        "Kaya and Sange"
       ],
       "relics": [
-        "Timeless Relic",
-        "Spell Prism"
+        "Spell Prism",
+        "Trident"
       ],
       "souvenirs": [
         "Cluster Charge",
@@ -1059,26 +1251,24 @@
         "Proximity Mines • заряды и мана",
         "Proximity Mines • урон"
       ],
-      "cogs": "Заклинания → Сила (примочки) → Выживание",
+      "cogs": "Заклинания → Ресурсы → Мощь",
       "early": "Клади мины по пути следующей волны. Перекрывай узкие проходы, а не уже пустой центр.",
       "hard": "Расставляй заряды на пути отхода и оставляй место для манёвра.",
-      "uncertainty": "Авторский порядок. Точный победный набор не проверен. Замены подобраны по механике. Доступность второй реликвии сверяйте по лавке.",
+      "uncertainty": "Midway Builds до 17.12: 34 победных сборок героя, сложности смешаны. Riggola · число примеров на D5 — 1 (Magic), включая №9139316045. Матчи до и после правок не разделены. Это ориентир, не винрейт варианта.",
       "sources": [
-        "https://midwaymadness.org/hero",
-        "https://midwaymadness.org/augments",
-        "https://midwaymadness.org/souvenirs",
-        "https://midwaymadness.org/antiques",
-        "https://midwaymadness.org/upgrade-planner",
-        "https://midwaymadness.org/best-heroes",
+        "https://midwaybuilds.me/heroes/techies/",
+        "https://riggola.github.io/midway-of-madness/",
         "https://midwaymadness.org/changelog",
-        "https://midwaymadness.org/run-advisor"
+        "https://midwaymadness.org/augments",
+        "https://midwaymadness.org/souvenirs"
       ],
       "victory": "",
-      "report": ""
+      "report": "",
+      "id": "magic"
     },
     "Timbersaw": {
       "patch": "7.42a",
-      "date": "2026-12-26",
+      "date": "2026-12-27",
       "title": "Долгий контакт",
       "items": [
         "Kaya and Sange",
@@ -1086,13 +1276,11 @@
         "Guardian Greaves",
         "Octarine Core",
         "Shiva's Guard",
-        "Aghanim's Scepter",
-        "Wind Waker",
-        "Black King Bar"
+        "Aghanim's Scepter"
       ],
       "relics": [
-        "Arcanist's Armor",
-        "Timeless Relic"
+        "Spell Prism",
+        "Arcanist's Armor"
       ],
       "souvenirs": [
         "Barbed Plate",
@@ -1102,40 +1290,36 @@
         "Reactive Armor • броня и регенерация",
         "Reactive Armor • максимум зарядов"
       ],
-      "cogs": "Выживание → Ресурсы → Атака",
+      "cogs": "Заклинания → Выживание → Ресурсы",
       "early": "Набери защиту на мелких противниках перед встречей с капитаном и веди волну через Chakram.",
       "hard": "Заранее выбери дерево для отхода. Не рассчитывай на броню против магических атак.",
-      "uncertainty": "Авторский порядок. Точный победный набор не проверен. Замены подобраны по механике. Доступность второй реликвии сверяйте по лавке.",
+      "uncertainty": "Midway Builds до 17.12: 99 победных сборок героя, сложности смешаны. Riggola · число примеров на D5 — 13 (Spell tank), включая №9145282961. Матчи до и после правок не разделены. Это ориентир, не винрейт варианта.",
       "sources": [
-        "https://midwaymadness.org/hero",
-        "https://midwaymadness.org/augments",
-        "https://midwaymadness.org/souvenirs",
-        "https://midwaymadness.org/antiques",
-        "https://midwaymadness.org/upgrade-planner",
-        "https://midwaymadness.org/best-heroes",
+        "https://midwaybuilds.me/heroes/timbersaw/",
+        "https://riggola.github.io/midway-of-madness/",
         "https://midwaymadness.org/changelog",
-        "https://midwaymadness.org/run-advisor"
+        "https://midwaymadness.org/augments",
+        "https://midwaymadness.org/souvenirs"
       ],
       "victory": "",
-      "report": ""
+      "report": "",
+      "id": "spell-tank"
     },
     "Troll Warlord": {
       "patch": "7.42a",
-      "date": "2026-12-26",
+      "date": "2026-12-27",
       "title": "Накопление скорости",
       "items": [
-        "Sange and Yasha",
         "Daedalus",
         "Satanic",
-        "Assault Cuirass",
         "Butterfly",
-        "Black King Bar",
         "Mjollnir",
-        "Desolator"
+        "Desolator",
+        "Phase Boots"
       ],
       "relics": [
-        "Watcher's Gaze",
-        "Paladin Sword"
+        "Treads of Ermacor",
+        "Spell Prism"
       ],
       "souvenirs": [
         "Rage Band",
@@ -1145,40 +1329,77 @@
         "Fervor • скорость за заряд",
         "Fervor • максимум зарядов"
       ],
-      "cogs": "Атака → Выживание → Ресурсы",
+      "cogs": "Атака → Выживание → Мощь",
       "early": "Дольше бей одну живучую цель. Сувенир смягчит потерю зарядов при смене цели.",
       "hard": "Оставь Battle Trance до ответного удара босса и вложись в длительность.",
-      "uncertainty": "Авторский порядок. Есть победы героя на D5 / 6+, точное совпадение сборки не проверено. Замены подобраны по механике. Доступность второй реликвии сверяйте по лавке.",
+      "uncertainty": "Midway Builds до 17.12: 171 победных сборок героя, сложности смешаны. Riggola · число примеров на D5 — 4 (Physical damage), включая №9145016717. Матчи до и после правок не разделены. Это ориентир, не винрейт варианта.",
       "sources": [
-        "https://midwaymadness.org/hero",
-        "https://midwaymadness.org/augments",
-        "https://midwaymadness.org/souvenirs",
-        "https://midwaymadness.org/antiques",
-        "https://midwaymadness.org/upgrade-planner",
-        "https://midwaymadness.org/best-heroes",
+        "https://midwaybuilds.me/heroes/troll-warlord/",
+        "https://riggola.github.io/midway-of-madness/",
         "https://midwaymadness.org/changelog",
-        "https://midwaymadness.org/run-advisor"
+        "https://midwaymadness.org/augments",
+        "https://midwaymadness.org/souvenirs"
       ],
       "victory": "",
-      "report": ""
+      "report": "",
+      "id": "physical-damage",
+      "alternatives": [
+        {
+          "patch": "7.42a",
+          "date": "2026-12-27",
+          "title": "Гибрид · Whirling Axes",
+          "items": [
+            "Octarine Core",
+            "Aghanim's Scepter",
+            "Daedalus",
+            "Wind Waker",
+            "Satanic",
+            "Sabatons of Mordiggian"
+          ],
+          "relics": [
+            "Treads of Ermacor",
+            "Spell Prism"
+          ],
+          "souvenirs": [
+            "Trick Hatchets",
+            "Berserker's Kit"
+          ],
+          "augments": [
+            "Trick Hatchets • радиус и число топоров",
+            "Fervor • скорость за заряд"
+          ],
+          "cogs": "Заклинания → Атака → Выживание",
+          "early": "Переключай стойку перед атакой, чтобы запустить топоры Trick Hatchets.",
+          "hard": "В опасной зоне начинай издалека и береги Wind Waker для выхода.",
+          "uncertainty": "Midway Builds до 17.12: 171 победных сборок героя, сложности смешаны. Riggola · число примеров на D5 — 2 (Hybrid), включая №9144593717. Матчи до и после правок не разделены. Это ориентир, не винрейт варианта.",
+          "sources": [
+            "https://midwaybuilds.me/heroes/troll-warlord/",
+            "https://riggola.github.io/midway-of-madness/",
+            "https://midwaymadness.org/changelog",
+            "https://midwaymadness.org/augments",
+            "https://midwaymadness.org/souvenirs"
+          ],
+          "victory": "",
+          "report": "",
+          "id": "hybrid"
+        }
+      ]
     },
     "Ursa": {
       "patch": "7.42a",
-      "date": "2026-12-26",
+      "date": "2026-12-27",
       "title": "Топот и ярость",
       "items": [
         "Sange and Yasha",
-        "Assault Cuirass",
         "Satanic",
         "Daedalus",
-        "Black King Bar",
-        "Butterfly",
-        "Mjollnir",
-        "Desolator"
+        "Power Treads",
+        "Aghanim's Scepter",
+        "Ristul's Devotion"
       ],
       "relics": [
-        "Penta-Edged Sword",
-        "Paladin Sword"
+        "Watcher's Gaze",
+        "Treads of Ermacor"
       ],
       "souvenirs": [
         "Rampage Paws",
@@ -1189,40 +1410,36 @@
         "Earthshock • урон",
         "Fury Swipes • урон за атаку"
       ],
-      "cogs": "Атака → Выживание → Ресурсы",
+      "cogs": "Атака → Выживание → Мощь",
       "early": "Стой рядом с капитаном во время Enrage, чтобы повторные волны Earthshock задевали его окружение.",
       "hard": "На боссе подними Fury Swipes на первое место и береги Enrage для опасной серии.",
-      "uncertainty": "Авторский порядок. Есть победы героя на D5, точное совпадение сборки не проверено. Замены подобраны по механике. Доступность второй реликвии сверяйте по лавке.",
+      "uncertainty": "Midway Builds до 17.12: 32 победных сборок героя, сложности смешаны. Riggola · число примеров на D5 — 3 (Physical damage), включая №9145278929. Матчи до и после правок не разделены. Это ориентир, не винрейт варианта.",
       "sources": [
-        "https://midwaymadness.org/hero",
-        "https://midwaymadness.org/augments",
-        "https://midwaymadness.org/souvenirs",
-        "https://midwaymadness.org/antiques",
-        "https://midwaymadness.org/upgrade-planner",
-        "https://midwaymadness.org/best-heroes",
+        "https://midwaybuilds.me/heroes/ursa/",
+        "https://riggola.github.io/midway-of-madness/",
         "https://midwaymadness.org/changelog",
-        "https://midwaymadness.org/run-advisor"
+        "https://midwaymadness.org/augments",
+        "https://midwaymadness.org/souvenirs"
       ],
       "victory": "",
-      "report": ""
+      "report": "",
+      "id": "physical-damage"
     },
     "Venomancer": {
       "patch": "7.42a",
-      "date": "2026-12-26",
+      "date": "2026-12-27",
       "title": "Заражение волны",
       "items": [
         "Boots of Bearing",
         "Octarine Core",
         "Bloodstone",
-        "Kaya and Sange",
         "Aghanim's Scepter",
         "Wind Waker",
-        "Shiva's Guard",
-        "Guardian Greaves"
+        "Kaya and Sange"
       ],
       "relics": [
-        "Spell Prism",
-        "Timeless Relic"
+        "Trident",
+        "Spell Prism"
       ],
       "souvenirs": [
         "Spiteblood Gland",
@@ -1232,40 +1449,36 @@
         "Noxious Plague • число распространений",
         "Noxious Plague • начальный и периодический урон"
       ],
-      "cogs": "Заклинания → Сила (примочки) → Выживание",
+      "cogs": "Заклинания → Атака → Ресурсы",
       "early": "Начинай с цели в центре плотной группы. Отступай за заслон из вардов, пока идёт урон.",
       "hard": "Без подкреплений боссу опаснее частые применения, чем лишнее распространение.",
-      "uncertainty": "Авторский порядок. Есть победы героя на D4–6+, точное совпадение сборки не проверено. Замены подобраны по механике. Доступность второй реликвии сверяйте по лавке.",
+      "uncertainty": "Midway Builds до 17.12: 51 победных сборок героя, сложности смешаны. Riggola · число примеров на D5 — 4 (Magic), включая №9144998801. Матчи до и после правок не разделены. Это ориентир, не винрейт варианта.",
       "sources": [
-        "https://midwaymadness.org/hero",
-        "https://midwaymadness.org/augments",
-        "https://midwaymadness.org/souvenirs",
-        "https://midwaymadness.org/antiques",
-        "https://midwaymadness.org/upgrade-planner",
-        "https://midwaymadness.org/best-heroes",
+        "https://midwaybuilds.me/heroes/venomancer/",
+        "https://riggola.github.io/midway-of-madness/",
         "https://midwaymadness.org/changelog",
-        "https://midwaymadness.org/run-advisor"
+        "https://midwaymadness.org/augments",
+        "https://midwaymadness.org/souvenirs"
       ],
       "victory": "",
-      "report": ""
+      "report": "",
+      "id": "magic"
     },
     "Void Spirit": {
       "patch": "7.42a",
-      "date": "2026-12-26",
+      "date": "2026-12-27",
       "title": "Следы телепортации",
       "items": [
         "Octarine Core",
-        "Kaya and Sange",
-        "Bloodstone",
         "Daedalus",
         "Aghanim's Scepter",
-        "Wind Waker",
-        "Black King Bar",
-        "Mjollnir"
+        "Satanic",
+        "Kaya and Sange",
+        "Bloodstone"
       ],
       "relics": [
-        "Spell Prism",
-        "Paladin Sword"
+        "Treads of Ermacor",
+        "Trident"
       ],
       "souvenirs": [
         "Aether Echoes",
@@ -1275,40 +1488,36 @@
         "Astral Step • восстановление заряда и мана",
         "Aether Remnant • урон"
       ],
-      "cogs": "Заклинания → Сила (примочки) → Выживание",
+      "cogs": "Заклинания → Выживание → Мощь",
       "early": "Прокладывай рывок так, чтобы и начальная, и конечная точки были возле врагов.",
       "hard": "Один заряд храни для уклонения. Подними барьер Resonant Pulse перед входом.",
-      "uncertainty": "Авторский порядок. Есть победы героя на D8, точное совпадение сборки не проверено. Замены подобраны по механике. Доступность второй реликвии сверяйте по лавке.",
+      "uncertainty": "Midway Builds до 17.12: 87 победных сборок героя, сложности смешаны. Riggola · число примеров на D5 — 2 (Hybrid), включая №9145151357. Матчи до и после правок не разделены. Это ориентир, не винрейт варианта.",
       "sources": [
-        "https://midwaymadness.org/hero",
-        "https://midwaymadness.org/augments",
-        "https://midwaymadness.org/souvenirs",
-        "https://midwaymadness.org/antiques",
-        "https://midwaymadness.org/upgrade-planner",
-        "https://midwaymadness.org/best-heroes",
+        "https://midwaybuilds.me/heroes/void-spirit/",
+        "https://riggola.github.io/midway-of-madness/",
         "https://midwaymadness.org/changelog",
-        "https://midwaymadness.org/run-advisor"
+        "https://midwaymadness.org/augments",
+        "https://midwaymadness.org/souvenirs"
       ],
       "victory": "",
-      "report": ""
+      "report": "",
+      "id": "hybrid"
     },
     "Windranger": {
       "patch": "7.42a",
-      "date": "2026-12-26",
+      "date": "2026-12-27",
       "title": "Длинный фокус",
       "items": [
         "Mjollnir",
         "Daedalus",
         "Satanic",
-        "Butterfly",
-        "Black King Bar",
-        "Desolator",
-        "Sange and Yasha",
-        "Aghanim's Scepter"
+        "Power Treads",
+        "Hydra's Breath",
+        "Octarine Core"
       ],
       "relics": [
-        "Ballista",
-        "Trident"
+        "Watcher's Gaze",
+        "Treads of Ermacor"
       ],
       "souvenirs": [
         "Bladed Fletchettes",
@@ -1318,22 +1527,20 @@
         "Focus Fire • длительность",
         "Windrun • перезарядка и мана"
       ],
-      "cogs": "Атака → Выживание → Ресурсы",
+      "cogs": "Атака → Заклинания → Выживание",
       "early": "Выбирай цель, которая не исчезнет во время Focus Fire. Меняй позицию, сохраняя линию огня.",
       "hard": "Береги Windrun для опасной фазы и не преследуй босса через зону урона.",
-      "uncertainty": "Авторский порядок. Есть победы героя на D4 / 5, точное совпадение сборки не проверено. Замены подобраны по механике. Доступность второй реликвии сверяйте по лавке.",
+      "uncertainty": "Midway Builds до 17.12: 89 победных сборок героя, сложности смешаны. Riggola · число примеров на D5 — 21 (Physical damage), включая №9145259945. Матчи до и после правок не разделены. Это ориентир, не винрейт варианта.",
       "sources": [
-        "https://midwaymadness.org/hero",
-        "https://midwaymadness.org/augments",
-        "https://midwaymadness.org/souvenirs",
-        "https://midwaymadness.org/antiques",
-        "https://midwaymadness.org/upgrade-planner",
-        "https://midwaymadness.org/best-heroes",
+        "https://midwaybuilds.me/heroes/windranger/",
+        "https://riggola.github.io/midway-of-madness/",
         "https://midwaymadness.org/changelog",
-        "https://midwaymadness.org/run-advisor"
+        "https://midwaymadness.org/augments",
+        "https://midwaymadness.org/souvenirs"
       ],
       "victory": "",
-      "report": ""
+      "report": "",
+      "id": "physical-damage"
     }
   }
 }

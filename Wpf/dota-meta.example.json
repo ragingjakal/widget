@@ -1,23 +1,23 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "heroes": {
     "Snapfire": {
       "patch": "7.42a",
-      "date": "2026-12-26",
+      "date": "2026-12-27",
       "title": "Залп по группе",
       "items": [
         "Mjollnir",
         "Daedalus",
+        "Hydra's Breath",
         "Satanic",
-        "Butterfly",
+        "Aghanim's Scepter",
         "Black King Bar",
         "Desolator",
-        "Octarine Core",
-        "Aghanim's Scepter"
+        "Butterfly"
       ],
       "relics": [
-        "Ballista",
-        "Watcher's Gaze"
+        "Watcher's Gaze",
+        "Ballista"
       ],
       "souvenirs": [
         "Spread Shooter",
@@ -27,22 +27,20 @@
         "Lil' Shredder • число атак",
         "Lil' Shredder • урон выстрела"
       ],
-      "cogs": "Атака → Выживание → Ресурсы",
+      "cogs": "Атака → Заклинания → Мощь",
       "early": "Выбери живучую цель рядом с волной. Побочные выстрелы расчистят пространство, пока основной залп идёт в капитана.",
       "hard": "На одиночном боссе бери откат Lil' Shredder вместо расширения охвата. Держи Cookie для отхода.",
-      "uncertainty": "Авторский порядок. Точный победный набор не проверен. Замены подобраны по механике. Доступность второй реликвии сверяйте по лавке.",
+      "uncertainty": "Midway Builds до 17.12: 170 победных сборок героя, сложности смешаны. Riggola · число примеров на D5 — 12 (Physical damage), включая №9145173593. Матчи до и после правок не разделены. Это ориентир, не винрейт варианта.",
       "sources": [
-        "https://midwaymadness.org/hero",
-        "https://midwaymadness.org/augments",
-        "https://midwaymadness.org/souvenirs",
-        "https://midwaymadness.org/antiques",
-        "https://midwaymadness.org/upgrade-planner",
-        "https://midwaymadness.org/best-heroes",
+        "https://midwaybuilds.me/heroes/snapfire/",
+        "https://riggola.github.io/midway-of-madness/",
         "https://midwaymadness.org/changelog",
-        "https://midwaymadness.org/run-advisor"
+        "https://midwaymadness.org/augments",
+        "https://midwaymadness.org/souvenirs"
       ],
       "victory": "",
-      "report": ""
+      "report": "",
+      "id": "physical-damage"
     }
   }
 }

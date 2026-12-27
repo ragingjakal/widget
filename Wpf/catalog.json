@@ -256,6 +256,31 @@
       "alias": "сабатоны мордигиана",
       "asset": "",
       "hint": "ботинки бойца"
+    },
+    "Ristul's Devotion": {
+      "alias": "",
+      "asset": "",
+      "hint": "Для команды без такой ауры. Помогает восстанавливать здоровье атаками и заклинаниями."
+    },
+    "Hydra's Breath": {
+      "alias": "",
+      "asset": "",
+      "hint": "Дальним героям против плотных волн. Дополнительные снаряды требуют соседних целей."
+    },
+    "Yasha and Kaya": {
+      "alias": "",
+      "asset": "",
+      "hint": "Если не успеваешь закончить заклинание до выхода из опасной зоны."
+    },
+    "Power Treads": {
+      "alias": "",
+      "asset": "",
+      "hint": "Ранний темп атак. Меняй атрибут под запас здоровья или маны."
+    },
+    "Phase Boots": {
+      "alias": "",
+      "asset": "",
+      "hint": "Для ближнего героя, которому трудно занять позицию в толпе."
     }
   },
   "relics": {
@@ -564,6 +589,46 @@
     "Scattering Prism": {
       "alias": "Windranger",
       "asset": ""
+    },
+    "Tiny Boat": {
+      "alias": "",
+      "asset": "",
+      "hint": ""
+    },
+    "Dragon Wings": {
+      "alias": "",
+      "asset": "",
+      "hint": ""
+    },
+    "Rocket Rig": {
+      "alias": "",
+      "asset": "",
+      "hint": ""
+    },
+    "Fishing Pole": {
+      "alias": "",
+      "asset": "",
+      "hint": ""
+    },
+    "Aviator's Radio": {
+      "alias": "",
+      "asset": "",
+      "hint": ""
+    },
+    "Nightsilver Glaive": {
+      "alias": "",
+      "asset": "",
+      "hint": ""
+    },
+    "Trick Hatchets": {
+      "alias": "",
+      "asset": "",
+      "hint": ""
+    },
+    "Berserker's Kit": {
+      "alias": "",
+      "asset": "",
+      "hint": ""
     }
   },
   "augments": {
@@ -818,6 +883,51 @@
     "Gladiators, Unite! • радиус и длительность": {
       "alias": "Legion Commander лк легионка гладиаторы",
       "asset": ""
+    },
+    "Captain's Wheel • длительность": {
+      "alias": "",
+      "asset": "",
+      "hint": ""
+    },
+    "Tiny Boat • сила эффекта": {
+      "alias": "",
+      "asset": "",
+      "hint": ""
+    },
+    "Dragon Wings • дальность": {
+      "alias": "",
+      "asset": "",
+      "hint": ""
+    },
+    "Splintered Bolt • урон": {
+      "alias": "",
+      "asset": "",
+      "hint": ""
+    },
+    "Rocket Rig • длительность": {
+      "alias": "",
+      "asset": "",
+      "hint": ""
+    },
+    "Wingman's Badge • число ударов": {
+      "alias": "",
+      "asset": "",
+      "hint": ""
+    },
+    "Claddish Cutlass • предел зарядов": {
+      "alias": "",
+      "asset": "",
+      "hint": ""
+    },
+    "Hexbloom Orchid • шанс": {
+      "alias": "",
+      "asset": "",
+      "hint": ""
+    },
+    "Trick Hatchets • радиус и число топоров": {
+      "alias": "",
+      "asset": "",
+      "hint": ""
     }
   }
 }

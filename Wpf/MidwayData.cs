@@ -15,8 +15,10 @@ internal sealed class MidwayData
     internal record Presets(int SchemaVersion,Dictionary<string,List<Pick>> Heroes);
     internal record Guide(string Patch,string Date,string Title,string[] Items,string[] Relics,
         string[] Souvenirs,string[] Augments,string Cogs,string Early,string Hard,string Uncertainty,
-        string[] Sources,string Victory,string Report)
+        string[] Sources,string Victory,string Report,string Id,
+        [property:JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] Guide[]? Alternatives=null)
     {
+        public IEnumerable<Guide> Variants() => (Alternatives ?? []).Prepend(this);
         public List<Pick> Picks() => Items.Select(s=>new Pick("items",s))
             .Concat(Relics.Select(s=>new Pick("relics",s)))
             .Concat(Souvenirs.Select(s=>new Pick("souvenirs",s)))
@@ -97,7 +99,7 @@ internal sealed class MidwayData
                 if(spec.TryGetProperty("format",out _))
                     Require(DateOnly.TryParseExact(s,"yyyy-MM-dd",CultureInfo.InvariantCulture,DateTimeStyles.None,out _),"нужна дата ГГГГ-ММ-ДД");
                 if(spec.TryGetProperty("pattern",out var pattern))
-                    Require(Regex.IsMatch(s,pattern.GetString()!.Replace("$",@"\z"),RegexOptions.NonBacktracking),"нужен адрес HTTPS");
+                    Require(Regex.IsMatch(s,pattern.GetString()!.Replace("$",@"\z"),RegexOptions.NonBacktracking),path.EndsWith(".id")?"неверный ID варианта":"нужен адрес HTTPS");
                 break;
             case "array":
                 Require(value.ValueKind==JsonValueKind.Array,"нужен список");
@@ -107,7 +109,7 @@ internal sealed class MidwayData
                 foreach(var item in value.EnumerateArray())
                 {
                     Check(item,spec.GetProperty("items"),$"{path}[{i++}]");
-                    Require(seen.Add(item.GetString()!),"повтор элемента");
+                    if(item.ValueKind==JsonValueKind.String) Require(seen.Add(item.GetString()!),"повтор элемента");
                 }
                 break;
             case "object":
@@ -138,11 +140,34 @@ internal sealed class MidwayData
     internal Meta ReadMeta(string path)
     {
         var root=Read(path,MetaLimit);
+        if(root.ValueKind==JsonValueKind.Object && root.TryGetProperty("schemaVersion",out var version)
+            && version.ValueKind==JsonValueKind.Number && version.TryGetInt32(out int v) && v==1)
+        {
+            // Migrate in memory. Keep the original file until a confirmed update.
+            var legacy=System.Text.Json.Nodes.JsonNode.Parse(root.GetRawText())!.AsObject();
+            if(legacy["heroes"] is not System.Text.Json.Nodes.JsonObject heroes)
+                throw new InvalidDataException("Нет списка героев");
+            foreach(var (_,value) in heroes)
+            {
+                if(value is not System.Text.Json.Nodes.JsonObject guide || guide.ContainsKey("id") || guide.ContainsKey("alternatives"))
+                    throw new InvalidDataException("Неверная запись v1");
+                guide.Add("id","legacy");
+            }
+            legacy["schemaVersion"]=2;
+            root=JsonSerializer.SerializeToElement(legacy,Options);
+        }
         Check(root,schema,"meta");
         var result=root.Deserialize<Meta>(Options)!;
-        foreach(var (hero,guide) in result.Heroes)
-            if(!Catalog["heroes"].ContainsKey(hero)||guide.Picks().Any(p=>!Catalog[p.Type].ContainsKey(p.Name)))
-                throw new InvalidDataException("Нет ID в catalog.json • "+hero);
+        foreach(var (hero,primary) in result.Heroes)
+        {
+            var ids=new HashSet<string>();
+            foreach(var guide in primary.Variants())
+            {
+                if(!ids.Add(guide.Id)) throw new InvalidDataException(hero+" • повтор ID варианта");
+                if(!Catalog["heroes"].ContainsKey(hero)||guide.Picks().Any(p=>!Catalog[p.Type].ContainsKey(p.Name)))
+                    throw new InvalidDataException("Нет ID в catalog.json • "+hero);
+            }
+        }
         return result;
     }
     Meta Complete(Meta m)
@@ -180,7 +205,7 @@ internal sealed class MidwayData
         frame.Freeze();
         return frame;
     }
-    static void Write<T>(string path,T value,Func<string,T> validate)
+    static void Write<T>(string path,T value,Func<string,T> validate,bool replace=true)
     {
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         string temp=path+"."+Guid.NewGuid().ToString("N")+".tmp";
@@ -188,13 +213,13 @@ internal sealed class MidwayData
         {
             File.WriteAllBytes(temp,JsonSerializer.SerializeToUtf8Bytes(value,Options));
             validate(temp);
-            File.Move(temp,path,true);
+            File.Move(temp,path,replace);
         }
         finally { if(File.Exists(temp)) File.Delete(temp); }
     }
     internal void Update(Meta patch)
     {
-        var next=new Meta(1,new(Current.Heroes));
+        var next=new Meta(2,new(Current.Heroes));
         foreach(var pair in patch.Heroes) next.Heroes[pair.Key]=pair.Value;
         Complete(next);
         if(metaWarning!="" && File.Exists(Active)) File.Copy(Active,Active+"."+Guid.NewGuid().ToString("N")+".broken");
@@ -216,8 +241,8 @@ internal sealed class MidwayData
     internal void Export(string path,bool meta)
     {
         if(File.Exists(path)) throw new IOException("Выберите новое имя файла.");
-        if(meta) Write(path,Current,ReadMeta);
-        else Write(path,Mine,ReadPresets);
+        if(meta) Write(path,Current,ReadMeta,false);
+        else Write(path,Mine,ReadPresets,false);
     }
     internal static string Prompt()
     {
