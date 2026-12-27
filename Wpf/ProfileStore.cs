@@ -71,18 +71,25 @@ internal sealed partial class Storage
             if (ext is not {Schema:2, Fields:not null, Modules:not null, Theme:not null} ||
                 ext.Fields.Any(f=>LegacyKeys.Contains(f.Key)) || ext.Modules.Any(string.IsNullOrEmpty))
                 throw new InvalidDataException("Invalid or incompatible profile.v2.json.");
-            var obj = JsonSerializer.SerializeToNode(p.Settings,Options)!.AsObject();
-            foreach (var field in ext.Fields) obj[field.Key] = field.Value?.DeepClone();
-            p.Settings = obj.Deserialize<Preferences>(Options)!;
-            // Accept changes made by e2. Keep modern-only tabs at their saved positions.
-            if (p.Settings.Modules.SequenceEqual(LegacyOrder(ext.Modules))) p.Settings.Modules = ext.Modules;
-            else
+            // The former module picker stored its active selection separately.
+            // Read only that selection. Never carry names, ordering or inactive layouts forward.
+            var selected=ext.Modules;
+            if(ext.Fields["layouts"] is JsonArray layouts)
             {
-                var ids = p.Settings.Modules.Intersect(LegacyTabs).ToList();
-                for (int i=0;i<ext.Modules.Length;i++)
-                    if (!LegacyTabs.Contains(ext.Modules[i])) ids.Insert(Math.Min(i,ids.Count),ext.Modules[i]);
-                p.Settings.Modules = ids.ToArray();
+                string id=ext.Fields["layout_id"]?.GetValue<string>() ?? "default";
+                var active=layouts.OfType<JsonObject>().FirstOrDefault(x=>x["id"]?.GetValue<string>()==id);
+                if(active?["visible"] is JsonArray visible &&
+                    visible.Deserialize<string[]>(Options) is {Length:>0} saved && saved.Intersect(Preferences.Tabs).Any())
+                    selected=saved;
             }
+            var obj = JsonSerializer.SerializeToNode(p.Settings,Options)!.AsObject();
+            foreach (var field in ext.Fields)
+                if(field.Key is not ("layouts" or "layout_id")) obj[field.Key] = field.Value?.DeepClone();
+            p.Settings = obj.Deserialize<Preferences>(Options)!;
+            // e2 writes only its own tabs. Retain any later edits to that projection.
+            p.Settings.Modules=p.Settings.Modules.SequenceEqual(LegacyOrder(ext.Modules))
+                ? selected
+                : p.Settings.Modules.Intersect(LegacyTabs).Union(selected.Except(LegacyTabs)).ToArray();
             if (p.Settings.Theme == LegacyTheme(ext.Theme)) p.Settings.Theme = ext.Theme;
         }
         p.Settings.Normalize();

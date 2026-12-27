@@ -406,7 +406,6 @@ internal sealed partial class MainWindow : Window
             "Double-click or Alt+Enter to maximize / restore");
         Add(header, caption, 0);
         var tools = new StackPanel { Orientation = Orientation.Horizontal };
-        if(!settings && Pref.Layouts.Count>1) tools.Children.Add(LayoutMenu());
         tools.Children.Add(Tool("\uE72C", T("Обновить (F5)","Refresh (F5)"), Refresh));
         tools.Children.Add(Tool(settings ? "\uE72B" : Glyph("settings"),
             settings ? T("Назад","Back") : NameOf("settings"), () => { if (settings) CloseSettings(); else OpenSettings(); }));

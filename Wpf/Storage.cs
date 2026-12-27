@@ -88,9 +88,8 @@ internal sealed partial class Preferences
         if (Theme is not ("light" or "navy" or "glass" or "amoled")) Theme = "dark";
         AlarmVolume = Math.Clamp(AlarmVolume,0,100);
         if (Lat == null || Lon == null) Lat = Lon = null;
-        Modules = Modules.Intersect(Tabs).ToArray();
+        Modules = Tabs.Intersect(Modules).ToArray();
         if (Modules.Length == 0) Modules = ["currency"];
-        EnsureLayouts();
         MetricsShown = MetricsShown.Intersect(Metrics).ToArray();
         Currencies = Currencies.Select(x => x.ToUpperInvariant()).Distinct().ToArray();
         Width = Math.Max(Width, 280);

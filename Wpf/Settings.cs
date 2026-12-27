@@ -78,7 +78,17 @@ internal sealed partial class MainWindow
         }
         Heading(T("Модули","Modules"));
         var boxes = new Dictionary<string,CheckBox>();
-        list.Children.Add(Card(ModulePicker(draft,boxes)));
+        var modules = new UniformGrid { Columns=2, MaxWidth=490 };
+        modules.SizeChanged+=(_,_)=>modules.Columns=modules.ActualWidth<286 ? 1 : 2;
+        foreach (var key in Preferences.Tabs)
+        {
+            var box=Check(NameOf(key),draft.Modules.Contains(key));
+            box.Margin=new(6,3,6,3);
+            AutomationProperties.SetAutomationId(box,"module-"+key);
+            boxes.Add(key,box);
+            modules.Children.Add(box);
+        }
+        list.Children.Add(Card(modules));
         void Section(string key, FrameworkElement content)
         {
             var block = new StackPanel { Margin = new(0,7,0,1) };
@@ -175,9 +185,8 @@ internal sealed partial class MainWindow
         save.Click += async (_, _) => await SaveDraft();
         async Task<bool> SaveDraft()
         {
-            draft.Modules = draft.CurrentLayout.Order.Where(k => boxes[k].IsChecked == true).ToArray();
+            draft.Modules = Preferences.Tabs.Where(k => boxes[k].IsChecked == true).ToArray();
             if (draft.Modules.Length == 0) { Warn(T("Включите хотя бы один модуль","Enable at least one module")); return false; }
-            draft.SetLayout(draft.CurrentLayout.Order,draft.Modules);
             draft.Currencies = currencies.ToArray();
             draft.MetricsShown = sensors.Where(p => p.Value.IsChecked == true).Select(p => p.Key).ToArray();
             draft.ProbeGateway = probe.IsChecked == true;
@@ -263,7 +272,7 @@ internal sealed partial class MainWindow
         root.Children.Add(line);
         var grid = new UniformGrid { Columns = 3, MaxWidth=360 };
         root.Children.Add(grid);
-        var nav = Columns(30,0,30,0);
+        var nav = Columns(28,0,28);
         nav.HorizontalAlignment=HorizontalAlignment.Center;
         int page = 0;
         var prev = Tool("\uE76B",T("Предыдущая","Previous"), () => { page--; refreshCatalog?.Invoke(); });
@@ -274,8 +283,9 @@ internal sealed partial class MainWindow
         Add(nav,count,1);
         Add(nav,next,2);
         var total=Text("",11,"Muted");
-        Add(nav,total,3);
+        total.HorizontalAlignment=HorizontalAlignment.Center;
         root.Children.Add(nav);
+        root.Children.Add(total);
         var order = selected.Concat(Preferences.Defaults).Distinct().ToList();
         void Render()
         {
@@ -293,7 +303,7 @@ internal sealed partial class MainWindow
             void Count()
             {
                 count.Text = matches.Length == 0 ? T("Нет","None") : $"{page+1}/{last+1}";
-                total.Text = "  ·  "+T("Выбрано ","Selected ")+selected.Count;
+                total.Text = T("Выбрано ","Selected ")+selected.Count;
             }
             foreach (string code in matches.Skip(page * 9).Take(9))
             {

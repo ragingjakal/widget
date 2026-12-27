@@ -40,7 +40,7 @@ internal sealed partial class MainWindow
         {
             c.IsDropDownOpen=true;
             await Dispatcher.Yield(DispatcherPriority.ContextIdle);
-            Assert(c.Template.FindName("Menu",c) is Border { ActualHeight:>20 },"profile and filters");
+            Assert(c.Template.FindName("Menu",c) is Border { ActualHeight:>20 },"settings dropdowns");
             c.IsDropDownOpen=false;
         }
     }

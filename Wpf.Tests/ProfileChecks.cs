@@ -19,13 +19,38 @@ internal static class ProfileChecks
         var migrated = removed.Load();
         Assert(migrated.Settings.Modules.SequenceEqual(["currency"]) && !migrated.Settings.Snow,"obsolete only");
         migrated.Settings.Snow = true;
-        migrated.Settings.Modules = ["split","notes","tasks","split"];
+        migrated.Settings.Modules = ["split","tasks","notes","split"];
         migrated.Settings.Normalize();
         Assert(migrated.Settings.Copy().Snow,"session effects survive draft");
         removed.Save(migrated);
         var reopened = new Storage(removed.Folder).Load();
         Assert(!reopened.Settings.Snow && reopened.Settings.Theme=="navy","clean start preserves theme");
         Assert(reopened.Settings.Modules.SequenceEqual(["notes","tasks"]) && reopened.Notes=="safe","remove only old tab");
+        foreach(bool edited in new[]{false,true})
+        {
+            var layouts=new Storage(Directory.CreateDirectory(Path.Combine(root,edited?"edited":"unchanged")).FullName);
+            File.WriteAllText(layouts.StatePath, """
+                {"settings":{"modules":["notes"],"theme":"navy","clip_paused":true,"timer_seconds":987},"notes":"fixture"}
+                """.Replace("[\"notes\"]",edited?"[\"timer\",\"tasks\"]":"[\"notes\"]"));
+            File.WriteAllText(layouts.Side, """
+                {"schema":2,"modules":["calculator","notes"],"theme":"navy",
+                 "fields":{"clip_consent":true,"clip_background":true,"city_prompt_seen":true,"layout_id":"games",
+                 "layouts":[{"id":"default","name":"Default","order":["notes","calculator"],"visible":["notes","calculator"]},
+                            {"id":"games","name":"Games","order":["json","dota","notes","currency"],"visible":["json","dota","currency"]}]}}
+                """);
+            string[] expected=edited ? new[]{"tasks","timer","json"} : ["currency","dota","json"];
+            var imported=layouts.Load();
+            Assert(imported.Settings.Modules.SequenceEqual(expected),edited?"legacy edits plus active modern tabs":"active layout wins");
+            layouts.Save(imported);
+            using var side=JsonDocument.Parse(File.ReadAllText(layouts.Side));
+            var fields=side.RootElement.GetProperty("fields");
+            Assert(!fields.TryGetProperty("layouts",out _) && !fields.TryGetProperty("layout_id",out _),"retire layouts");
+            var restored=new Storage(layouts.Folder).Load();
+            var prefs=restored.Settings;
+            Assert(prefs.Modules.SequenceEqual(expected) && prefs.Theme=="navy" && prefs.ClipConsent &&
+                prefs.ClipBackground && prefs.ClipPaused && prefs.CityPromptSeen && prefs.TimerSeconds==987 &&
+                restored.Notes=="fixture","preserve migrated settings");
+        }
         var s = new Storage(root);
         Assert(s.FirstRun,"first run");
         const string old = """{"settings":{"modules":["tasks","notes"],"city":"Тест"},"notes":"original"}""";
@@ -34,7 +59,7 @@ internal static class ProfileChecks
         p.Settings.CityPromptSeen = true;
         var copy = p.Settings.Copy();
         copy.Modules[0] = "dota";
-        Assert(p.Settings.Modules[0]=="tasks","copy");
+        Assert(p.Settings.Modules.SequenceEqual(["notes","tasks"]),"copy and fixed order");
         s.Save(p);
         Assert(File.ReadAllText(Directory.GetFiles(root,"profile.before-v2.*").Single())==old,"snapshot");
         Assert(!File.ReadAllText(s.StatePath).Contains("city_prompt_seen"),"old projection");
@@ -44,7 +69,7 @@ internal static class ProfileChecks
         File.WriteAllText(s.StatePath,old.Replace("original","edit").Replace("tasks","timer"));
         Reject(()=>s.Save(p));
         p = s.Load();
-        Assert(p.Settings.CityPromptSeen && p.Notes=="edit" && p.Settings.Modules[0]=="timer","merge edits");
+        Assert(p.Settings.CityPromptSeen && p.Notes=="edit" && p.Settings.Modules.SequenceEqual(["notes","timer"]),"merge edits");
         s.AfterLegacyWrite = ()=>throw new IOException("power loss");
         p.Notes = "recover";
         p.Settings.CityPromptSeen=false;
