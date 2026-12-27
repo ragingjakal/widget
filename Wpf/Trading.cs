@@ -31,6 +31,15 @@ internal sealed partial class MainWindow
         return new(pair,binance?"Binance":"Kraken",values);
     }
 
+    record HistoryPoint(DateTimeOffset At,decimal Value);
+
+    static async Task<HistoryPoint[]> CryptoHistory(string id,int days,CancellationToken token)
+    {
+        var data=await Feed.Json($"https://api.coingecko.com/api/v3/coins/{id}/market_chart?vs_currency=usd&days={days}",token);
+        return data.GetProperty("prices").EnumerateArray().Select(row=>new HistoryPoint(
+            DateTimeOffset.FromUnixTimeMilliseconds(row[0].GetInt64()),NumberOf(row[1]))).ToArray();
+    }
+
     FrameworkElement TradingChartView(string code, bool crypto)
     {
         var page=new StackPanel();
@@ -53,43 +62,42 @@ internal sealed partial class MainWindow
             page.Children.Add(Paragraph($"ЦБ · {fiatQuote.Nominal} {code} = {fiatQuote.Value:F2} ₽","Muted",10));
         if(coinQuote!=null)
             page.Children.Add(Paragraph($"1 {code} = ${coinQuote.Value.ToString(coinQuote.Value>=1?"N2":"F4")}","Muted",10));
-        var line=Columns(-1,0);
+        var line=Columns(0,-1);
         line.Margin=new(0,6,0,3);
         var periods=new StackPanel {Orientation=Orientation.Horizontal};
         Add(line,periods,0);
+        var modes=new StackPanel {Orientation=Orientation.Horizontal,Margin=new(6,0,0,0)};
+        Add(line,modes,1);
         page.Children.Add(line);
         var price=Text("",14,"Ink",true);
         var details=Paragraph("", "Muted",10);
         var graph=new CandleGraph {Height=145,Margin=new(0,4,0,0)};
         var hover=Paragraph("","Muted",10);
-        graph.Hover=c=>hover.Text=c==null?"":$"{c.At.LocalDateTime:dd.MM HH:mm}   O {Money(c.Open)}   H {Money(c.High)}   L {Money(c.Low)}   C {Money(c.Close)}";
+        graph.Hover=c=>hover.Text=c==null?"":graph.ShowLine?$"{c.At.LocalDateTime:dd.MM HH:mm}   {Money(c.Close)}":$"{c.At.LocalDateTime:dd.MM HH:mm}   O {Money(c.Open)}   H {Money(c.High)}   L {Money(c.Low)}   C {Money(c.Close)}";
         page.Children.Add(price);
         page.Children.Add(details);
         page.Children.Add(graph);
         page.Children.Add(hover);
         int period=1;
+        bool showLine=true;
         CancellationTokenSource? chartRequest=null;
         async void LoadSeries()
         {
             chartRequest?.Cancel();
             chartRequest?.Dispose();
             graph.Data=null;
+            graph.History=null;
+            graph.ShowLine=showLine;
             price.Foreground=B("Ink");
             hover.Text=price.Text=details.Text="";
             if(token.IsCancellationRequested) return;
-            if(symbol is "USD/RUB" or "USD/CNY")
-            {
-                graph.Visibility=Visibility.Collapsed;
-                details.Text=T("Нет данных OHLC","OHLC unavailable");
-                return;
-            }
-            graph.Visibility=Visibility.Visible;
             chartRequest=CancellationTokenSource.CreateLinkedTokenSource(token);
             var ct=chartRequest.Token;
             var path=Path.Combine(store.Folder,"Markets",symbol.Replace("/","-")+period+".json");
             details.Text=T("Загрузка…","Loading…");
             try
             {
+                if(symbol is "USD/RUB" or "USD/CNY") throw new InvalidDataException();
                 var result=await FetchMarket(path,()=>Candles(symbol,period,ct),ct);
                 if(ct.IsCancellationRequested) return;
                 var series=result.Value;
@@ -102,7 +110,66 @@ internal sealed partial class MainWindow
                     (result.Cached?T("кеш","cached"):T("сеть","online"));
                 graph.Data=values;
             }
-            catch(Exception) { if(!ct.IsCancellationRequested) details.Text=T("Нет данных OHLC","OHLC unavailable"); }
+            catch(Exception)
+            {
+                if(ct.IsCancellationRequested) return;
+                details.Text=T("Нет данных OHLC","OHLC unavailable");
+                if(!graph.ShowLine) return;
+                TimeSpan span=period switch {0=>TimeSpan.FromHours(1),1=>TimeSpan.FromDays(1),2=>TimeSpan.FromDays(7),_=>TimeSpan.FromDays(30)};
+                var id=code switch
+                {
+                    "BTC"=>"bitcoin","ETH"=>"ethereum","SOL"=>"solana","BNB"=>"binancecoin",
+                    "XRP"=>"ripple","TON"=>"the-open-network","DOGE"=>"dogecoin",_=>null
+                };
+                try
+                {
+                    HistoryPoint[] history;
+                    bool cached;
+                    string source;
+                    if(crypto && id!=null)
+                    {
+                        int days=Math.Max(1,(int)span.TotalDays);
+                        var result=await FetchMarket(Path.Combine(store.Folder,"Markets",$"cg-{id}-{days}.json"),
+                            ()=>CryptoHistory(id,days,ct),ct);
+                        (history,cached)=result;
+                        source="CoinGecko · "+code+"/USD";
+                    }
+                    else if(fiatQuote!=null)
+                    {
+                        var result=await FetchMarket(Path.Combine(store.Folder,"Markets",$"cbr-{code}.json"),
+                            ()=>Feed.History(fiatQuote.Id,ct),ct);
+                        history=result.Value.Select(p=>new HistoryPoint(
+                            new DateTimeOffset(p.Date.ToDateTime(TimeOnly.MinValue)),(decimal)p.Value)).ToArray();
+                        cached=result.Cached;
+                        source=$"CBR · {fiatQuote.Nominal} {code}/RUB";
+                    }
+                    else return;
+                    if(ct.IsCancellationRequested) return;
+                    history=history.Where(p=>p.At>=DateTimeOffset.Now-span && p.Value>0).ToArray();
+                    if(history.Length<2) { details.Text=T("Недостаточно данных за период","Not enough data for this period"); return; }
+                    var last=history[^1];
+                    price.Text=Money(last.Value);
+                    details.Text=$"{source} · {last.At.LocalDateTime:dd.MM HH:mm} · "+
+                        (cached?T("кеш","cached"):T("сеть","online"));
+                    graph.History=history;
+                    graph.InvalidateVisual();
+                }
+                catch(Exception) { if(!ct.IsCancellationRequested) details.Text=T("История недоступна","History unavailable"); }
+            }
+        }
+        foreach(bool isLine in new[]{true,false})
+        {
+            var button=ActionButton(isLine?T("Линия","Line"):T("Свечи","Candles"),()=>{
+                if(showLine==isLine) return;
+                showLine=isLine;
+                modes.Children[0].SetValue(Control.BackgroundProperty,B(showLine?"Hover":"Back"));
+                modes.Children[1].SetValue(Control.BackgroundProperty,B(showLine?"Back":"Hover"));
+                LoadSeries();
+            });
+            button.Padding=new(4,0,4,0);
+            button.FontSize=11;
+            button.Background=B(isLine?"Hover":"Back");
+            modes.Children.Add(button);
         }
         string[] labels=Pref.Lang=="ru"?["1ч","24ч","7д","30д"]:["1h","24h","7d","30d"];
         foreach(var label in labels)
@@ -146,10 +213,19 @@ internal sealed partial class MainWindow
         Candle[]? data;
         public Candle[]? Data {get=>data;set {data=value; InvalidateVisual();}}
         public Action<Candle?>? Hover;
+        public bool ShowLine;
+        public HistoryPoint[]? History;
         int cursor=-1;
         protected override void OnMouseMove(MouseEventArgs e)
         {
-            if(data==null || ActualWidth<=0) return;
+            if(ActualWidth<=0) return;
+            if(History is {Length:>0} history)
+            {
+                var point=history[Math.Clamp((int)(e.GetPosition(this).X/ActualWidth*history.Length),0,history.Length-1)];
+                Hover?.Invoke(new(point.At,0,0,0,point.Value));
+                return;
+            }
+            if(data==null) return;
             cursor=Math.Clamp((int)(e.GetPosition(this).X/ActualWidth*data.Length),0,data.Length-1);
             Hover?.Invoke(data[cursor]);
             InvalidateVisual();
@@ -163,6 +239,18 @@ internal sealed partial class MainWindow
         protected override void OnRender(DrawingContext dc)
         {
             dc.DrawRoundedRectangle(B("Back"),null,new Rect(RenderSize),7,7);
+            if(ShowLine)
+            {
+                var values=History?.Select(p=>p.Value).ToArray() ?? data?.Select(c=>c.Close).ToArray();
+                if(values is not {Length:>=2} || ActualWidth<=0) return;
+                decimal min=values.Min(),max=values.Max();
+                Point At(int i)=>new(ActualWidth*(i+.5)/values.Length,
+                    max==min?ActualHeight/2:6+(ActualHeight-12)*(double)((max-values[i])/(max-min)));
+                var pen=new Pen(B("Ink"),1.5);
+                for(int i=1;i<values.Length;i++) dc.DrawLine(pen,At(i-1),At(i));
+                if(cursor>=0 && cursor<values.Length) dc.DrawEllipse(B("Ink"),null,At(cursor),3,3);
+                return;
+            }
             if(data==null || ActualWidth<=0) return;
             decimal low=data.Min(c=>c.Low),high=data.Max(c=>c.High);
             double Y(decimal v)=>6+(ActualHeight-12)*(double)((high-v)/Math.Max(.000000000001m,high-low));

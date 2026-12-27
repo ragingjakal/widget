@@ -8,8 +8,8 @@
     <ImplicitUsings>disable</ImplicitUsings>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>widget.ico</ApplicationIcon>
-    <Version>1.7.0-beta.2</Version>
-    <FileVersion>1.7.0.2</FileVersion>
+    <Version>1.7.0-beta.3</Version>
+    <FileVersion>1.7.0.3</FileVersion>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <SelfContained>true</SelfContained>
     <ServerGarbageCollection>false</ServerGarbageCollection>
