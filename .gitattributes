@@ -4,3 +4,4 @@ Wpf.Tests/** text eol=lf
 .gitignore text eol=lf
 .gitattributes text eol=lf
 Wpf/Fonts/*.ttf binary
+Wpf/HorrorAudio/*.wav binary
