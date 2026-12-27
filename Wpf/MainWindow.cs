@@ -282,6 +282,7 @@ internal sealed partial class MainWindow : Window
         "weather" => T("Погода","Weather"), "notes" => T("Заметки","Notes"),
         "tasks" => T("Задачи","Tasks"), "system" => T("Система","System"),
         "clipboard" => T("Буфер обмена","Clipboard"),
+        "json" => "JSON",
         "calculator" => T("Калькулятор","Calculator"),
         "dota" => "Dota 2",
         "network" => T("Сеть","Network"), "reminders" => T("Напоминания","Reminders"),
@@ -294,6 +295,7 @@ internal sealed partial class MainWindow : Window
     {
         "currency" => "\uE9D2", "crypto" => "\uE8C7", "weather" => "\uE706",
         "notes" => "\uE70B", "tasks" => "\uE9D5", "system" => "\uE9D9",
+        "json" => "\uE943",
         "calculator" => "\uE8EF",
         "dota" => "\uE7FC",
         "clipboard" => "\uE77F", "network" => "\uE839", "reminders" => "\uE7ED", "timer" => "\uE916", _ => "\uE713"
@@ -494,6 +496,7 @@ internal sealed partial class MainWindow : Window
             "currency" => RatesView(), "crypto" => CryptoView(),
             "weather" => WeatherView(), "notes" => NotesView(),
             "clipboard" => ClipboardView(),
+            "json" => JsonEditor(),
             "calculator" => CalculatorView(),
             "dota" => DotaView(),
             "network" => NetworkView(), "reminders" => RemindersView(),

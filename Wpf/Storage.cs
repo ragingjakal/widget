@@ -44,7 +44,7 @@ internal sealed class Cache
 internal sealed partial class Preferences
 {
     public static readonly string[] StandardTabs = ["currency","crypto","weather","notes","tasks","system","timer"];
-    public static readonly string[] Tabs = [..StandardTabs, "network", "reminders", "clipboard", "dota", "calculator"];
+    public static readonly string[] Tabs = [..StandardTabs, "network", "reminders", "clipboard", "dota", "calculator", "json"];
     public bool CityPromptSeen { get; set; }
     public bool ClipConsent { get; set; }
     public bool ClipBackground { get; set; }
