@@ -54,14 +54,25 @@ internal sealed partial class MainWindow
     FrameworkElement UpdatePanel(Func<Task<bool>> saveDraft)
     {
         var box=new StackPanel();
-        var versions = new StackPanel();
-        bool browsing = false;
+        var controls = new StackPanel();
+        var versions = new StackPanel { Visibility = Visibility.Collapsed };
+        box.Children.Add(controls);
+        box.Children.Add(versions);
+        CancellationTokenSource? activeBrowse = null;
+        void CloseVersions()
+        {
+            versions.Visibility = Visibility.Collapsed;
+            var request = activeBrowse;
+            activeBrowse = null;
+            request?.Cancel();
+        }
         async void Select(string channel)
         {
             if(installing || Channel == channel) return;
             try
             {
                 Storage.Atomic(ChannelPath,System.Text.Encoding.UTF8.GetBytes(channel));
+                CloseVersions();
                 selectedChannel=channel;
                 available=null;
                 updateInfo="";
@@ -78,6 +89,7 @@ internal sealed partial class MainWindow
                 "Install and restart? Yes saves your settings. No discards the draft. Cancel stays here."),
                 Title,MessageBoxButton.YesNoCancel,MessageBoxImage.Question,MessageBoxResult.Cancel);
             if(decision==MessageBoxResult.Cancel) return;
+            CloseVersions();
             installing=true;
             checkNumber++;
             try
@@ -104,25 +116,26 @@ internal sealed partial class MainWindow
 
         async void Browse()
         {
-            if (browsing || installing) return;
-            browsing=true;
+            if (versions.Visibility == Visibility.Visible) { CloseVersions(); return; }
+            if (installing) return;
+            versions.Visibility = Visibility.Visible;
             versions.Children.Clear();
             versions.Children.Add(Paragraph(T("Загрузка…","Loading…"),"Muted",11));
             using var timeout=CancellationTokenSource.CreateLinkedTokenSource(shutdown.Token);
             timeout.CancelAfter(TimeSpan.FromSeconds(15));
-            void Cancel(object sender, RoutedEventArgs args) => timeout.Cancel();
-            box.Unloaded+=Cancel;
+            activeBrowse = timeout;
+            var token = timeout.Token;
             async Task<(string Title, WidgetUpdate.Verified? Data)> Query(string generation,string channel)
             {
                 string name = (generation=="wpf" ? "C# " : "Python ")+channel;
                 try
                 {
-                    if(!offline) return (name,await WidgetUpdate.FetchCatalog(generation,channel,timeout.Token));
+                    if(!offline) return (name+T(" · кэш"," · cache"),await Task.Run(()=>WidgetUpdate.CachedCatalog(generation,channel),token));
                 }
                 catch(Exception) { }
                 try
                 {
-                    if(!offline) return (name+T(" · кэш"," · cache"),await Task.Run(()=>WidgetUpdate.CachedCatalog(generation,channel)));
+                    if(!offline && !token.IsCancellationRequested) return (name,await WidgetUpdate.FetchCatalog(generation,channel,token));
                 }
                 catch(Exception) { }
                 return (name,null);
@@ -130,7 +143,7 @@ internal sealed partial class MainWindow
             try
             {
                 var catalogs = await Task.WhenAll(Query("wpf","beta"),Query("wpf","stable"),Query("python","stable"));
-                if(!box.IsLoaded) return;
+                if(!box.IsLoaded || activeBrowse != timeout) return;
                 versions.Children.Clear();
                 foreach(var (name, data) in catalogs)
                 {
@@ -161,12 +174,12 @@ internal sealed partial class MainWindow
                     }
                 }
             }
-            finally { box.Unloaded-=Cancel; browsing=false; }
+            finally { if (activeBrowse == timeout) activeBrowse = null; }
         }
         void Render()
         {
-            box.Children.Clear();
-            box.Children.Add(Paragraph(T("Установлена ","Installed ")+WidgetUpdate.Label,"Ink",12));
+            controls.Children.Clear();
+            controls.Children.Add(Paragraph(T("Установлена ","Installed ")+WidgetUpdate.Label,"Ink",12));
             var choices=Columns(-1,-1);
             foreach(var (channel,title,col) in new[]{("stable",T("Стабильный","Stable"),0),("beta",T("Бета","Beta"),1)})
             {
@@ -177,22 +190,21 @@ internal sealed partial class MainWindow
                 segment.IsEnabled=!installing;
                 Add(choices,segment,col);
             }
-            box.Children.Add(choices);
-            box.Children.Add(Paragraph(T("Канал сохраняется сразу","Channel saved immediately"),"Muted",11));
+            controls.Children.Add(choices);
+            controls.Children.Add(Paragraph(T("Канал сохраняется сразу","Channel saved immediately"),"Muted",11));
             if(File.Exists(Path.Combine(WidgetUpdate.Root,".widget-update-failed")))
-                box.Children.Add(Paragraph(T("Последнее обновление не завершено. Сохранена прежняя версия.",
+                controls.Children.Add(Paragraph(T("Последнее обновление не завершено. Сохранена прежняя версия.",
                     "The last update failed. The previous version was retained."),"Warning",11));
-            if(updateInfo!="") box.Children.Add(Paragraph(updateInfo,"Muted",11));
+            if(updateInfo!="") controls.Children.Add(Paragraph(updateInfo,"Muted",11));
             if(!installing)
             {
-                box.Children.Add(ActionButton(T("Проверить обновления","Check for updates"),()=>_=CheckChannel()));
-                if(available is {} release) box.Children.Add(ActionButton(T("Установить ","Install ")+release.Item.Label,()=>Install(release),primary:true));
-                box.Children.Add(ActionButton(T("Выбрать версию","Choose version"),Browse));
-                box.Children.Add(versions);
+                controls.Children.Add(ActionButton(T("Проверить обновления","Check for updates"),()=>_=CheckChannel()));
+                if(available is {} release) controls.Children.Add(ActionButton(T("Установить ","Install ")+release.Item.Label,()=>Install(release),primary:true));
+                controls.Children.Add(ActionButton(T("Выбрать версию","Choose version"),Browse));
             }
         }
         refreshUpdate=Render;
-        box.Unloaded+=(_,_)=>{if(refreshUpdate==Render) refreshUpdate=null;};
+        box.Unloaded+=(_,_)=>{CloseVersions(); if(refreshUpdate==Render) refreshUpdate=null;};
         Render();
         return box;
     }
