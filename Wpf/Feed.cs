@@ -17,6 +17,7 @@ internal static class Feed
 {
     static readonly HttpClient Client = new(new SocketsHttpHandler
     {
+        AllowAutoRedirect = false,
         ConnectTimeout = TimeSpan.FromSeconds(5),
         PooledConnectionLifetime = TimeSpan.FromMinutes(8),
         AutomaticDecompression = DecompressionMethods.All
@@ -35,7 +36,10 @@ internal static class Feed
             using var reply = await Client.GetAsync(url, token).ConfigureAwait(false);
             if (attempt < 2 && (int)reply.StatusCode is 429 or 500 or 502 or 503 or 504)
             {
-                await Task.Delay(TimeSpan.FromSeconds(1 << attempt), token).ConfigureAwait(false);
+                var retry=reply.Headers.RetryAfter;
+                var delay=retry?.Delta ?? (retry?.Date-DateTimeOffset.UtcNow) ?? TimeSpan.FromSeconds(1 << attempt);
+                if (delay>TimeSpan.FromSeconds(12)) reply.EnsureSuccessStatusCode();
+                await Task.Delay(delay>TimeSpan.Zero?delay:TimeSpan.FromSeconds(1),token).ConfigureAwait(false);
                 continue;
             }
             reply.EnsureSuccessStatusCode();
@@ -43,7 +47,7 @@ internal static class Feed
         }
     }
 
-    static async Task<JsonElement> Json(string url, CancellationToken token) =>
+    internal static async Task<JsonElement> Json(string url, CancellationToken token) =>
         JsonSerializer.Deserialize<JsonElement>(await Bytes(url, token).ConfigureAwait(false));
     static async Task<XElement> Xml(string url, CancellationToken token)
     {

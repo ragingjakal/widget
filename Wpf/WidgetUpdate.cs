@@ -76,7 +76,7 @@ internal static partial class WidgetUpdate
     {
         var catalog=VerifyModern(bytes,"wpf",channel);
         return catalog.Choices.SingleOrDefault(x=>x.Item.Kind=="modern" &&
-            x.Item.Version==version && Upgrade(VersionText,version))?.Item
+            x.Item.Version==version && CanInstall(version))?.Item
             ?? throw new InvalidDataException("Пакет недоступен для этой версии");
     }
 
@@ -95,6 +95,8 @@ internal static partial class WidgetUpdate
                 CheckHash(zip,item.Sha256);
                 File.WriteAllBytes(Path.Combine(dir,"catalog-v1.json"),choice.Source.Bytes);
                 File.WriteAllText(Path.Combine(dir,"target.txt"),item.Version);
+                if (IsRollback(item.Version))
+                    AtomicWrite(Path.Combine(dir,"rollback.bin"),Protect(new Approval(item.Version,item.Sha256),dir));
                 File.Copy(Environment.ProcessPath!,Path.Combine(dir,"DesktopWidget.exe"));
             },token);
             token.ThrowIfCancellationRequested();
@@ -189,11 +191,21 @@ internal static partial class WidgetUpdate
         }
     }
 
-    static bool LaunchChecked(string parent,bool portable)
+    static bool LaunchChecked(string parent,bool portable,string folder)
     {
         string id=Guid.NewGuid().ToString("N");
         using var ready=new EventWaitHandle(false,EventResetMode.ManualReset,@"Local\DesktopWidget.Ready."+id);
+        AtomicWrite(Path.Combine(folder,"launch.bin"),Protect(new Candidate(0,DateTime.UtcNow.Ticks),folder));
         using var app=StartWidget(parent,portable,"--update-ready",id);
+        try
+        {
+            AtomicWrite(Path.Combine(folder,"candidate.bin"),Protect(new Candidate(app.Id,app.StartTime.ToUniversalTime().Ticks),folder));
+        }
+        catch
+        {
+            if (!app.HasExited) { app.Kill(); app.WaitForExit(); }
+            throw;
+        }
         for(int i=0;i<300 && !app.HasExited;i++)
             if(ready.WaitOne(150)) return !app.WaitForExit(1200);
         if(!app.HasExited) { app.Kill(); app.WaitForExit(); }
@@ -206,7 +218,8 @@ internal static partial class WidgetUpdate
             !Regex.IsMatch(Path.GetFileName(Root),@"\A\.widget-stage-[a-f0-9]{32}\z")) return false;
         string parent=Directory.GetParent(Root)!.FullName;
         string exe=Path.Combine(parent,"DesktopWidget.exe");
-        bool portable=args.Contains("--portable"), replaced=false;
+        string? snapshot=null;
+        bool portable=args.Contains("--portable");
         using var gate=new Mutex(false,@"Local\DesktopWidget.Update."+Convert.ToHexString(
             SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(parent.ToUpperInvariant()))));
         try { if(!gate.WaitOne(0)) return true; } catch(AbandonedMutexException) { }
@@ -226,9 +239,32 @@ internal static partial class WidgetUpdate
             string input=Path.Combine(Root,"new");
             Extract(Path.Combine(Root,"package.zip"),input,new Release(args[0],item.Version,item.Sha256,""));
             CheckHash(exe,Hash(Environment.ProcessPath!));
+            if (IsRollback(version))
+            {
+                // Older clients must accept the same hero IDs and bundled validation rules.
+                foreach(string name in new[]{"catalog.json","dota-meta.schema.json"})
+                {
+                    var current=JsonSerializer.Deserialize<JsonElement>(File.ReadAllBytes(Path.Combine(parent,name)));
+                    var candidate=JsonSerializer.Deserialize<JsonElement>(File.ReadAllBytes(Path.Combine(input,name)));
+                    if(!JsonElement.DeepEquals(current,candidate)) throw new InvalidDataException("Incompatible Dota schema");
+                }
+                var approval=Unprotect<Approval>(File.ReadAllBytes(Path.Combine(Root,"rollback.bin")),Root);
+                if (approval!=new Approval(version,item.Sha256)) throw new InvalidDataException("Rollback approval mismatch");
+            }
+            snapshot=SaveSnapshot(parent,portable);
+            using var watchdog=StartWidget(Path.Combine(snapshot,"app"),portable,"--recover-profile",parent);
             ReplaceFiles(parent,Root,input);
-            replaced=true;
-            if(!LaunchChecked(parent,portable)) throw new IOException("Не подтверждён запуск новой версии");
+
+            if (IsRollback(version))
+            {
+                var store=new Storage(ProfilePath(parent,portable));
+                var modules=store.Load().Settings.Modules;
+                Storage.Atomic(Path.Combine(store.Folder,"modules-170.json"),JsonSerializer.SerializeToUtf8Bytes(
+                    modules));
+                Storage.Atomic(Path.Combine(store.Folder,"channel.txt"),System.Text.Encoding.UTF8.GetBytes(args[0]));
+            }
+            if(!LaunchChecked(parent,portable,snapshot)) throw new IOException("Не подтверждён запуск новой версии");
+            FinishSnapshot(parent,portable);
             try { File.Delete(Path.Combine(parent,".widget-update-failed")); }
             catch(Exception e) when(e is IOException or UnauthorizedAccessException) { }
         }
@@ -238,15 +274,9 @@ internal static partial class WidgetUpdate
             {
                 try { AtomicWrite(Path.Combine(parent,".widget-update-failed"),System.Text.Encoding.UTF8.GetBytes(ex.Message)); }
                 catch(Exception e) when(e is IOException or UnauthorizedAccessException) { }
-                if(replaced)
-                {
-                    WaitForExit(exe);
-                    ValidateBackup(Backup(parent));
-                    ReplaceFiles(parent,Path.Combine(Root,"recovery"),Backup(parent));
-                    Thread.Sleep(1000);
-                }
+                if(snapshot!=null) RestoreSnapshot(parent,portable,snapshot);
                 CheckHash(exe,Hash(Environment.ProcessPath!));
-                using var restored=StartWidget(parent,portable);
+                using var restored=StartWidget(parent,portable,"--update-ready",Guid.NewGuid().ToString("N"));
             }
             catch(Exception failure)
             {

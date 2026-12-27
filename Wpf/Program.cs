@@ -19,14 +19,14 @@ internal static class Program
     [STAThread]
     public static void Main(string[] args)
     {
-        if (RestartHelper(args) || WidgetUpdate.Helper(args)) return;
+        if (RestartHelper(args) || WidgetUpdate.Recover(args) || WidgetUpdate.Helper(args)) return;
         string? readiness=args.Length>=2 && args[0]=="--update-ready" && Guid.TryParseExact(args[1],"N",out _)
             ? @"Local\DesktopWidget.Ready."+args[1] : null;
         bool portable=args.Contains("--portable");
         string instance=Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(
             System.Text.Encoding.UTF8.GetBytes(AppContext.BaseDirectory.ToUpperInvariant())));
-        string folder=portable ? Path.Combine(AppContext.BaseDirectory,"Data") :
-            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"DesktopWidget.Wpf.Next",instance[..16]);
+        string folder=WidgetUpdate.ProfilePath(AppContext.BaseDirectory,portable);
+        if (readiness==null && WidgetUpdate.Pending(AppContext.BaseDirectory,portable)) return;
         using var show = new EventWaitHandle(false, EventResetMode.AutoReset,
             @"Local\DesktopWidget.Wpf."+instance, out bool first);
         if (!first) { show.Set(); return; }
@@ -36,9 +36,10 @@ internal static class Program
         MainWindow window;
         try
         {
-            if (store.FirstRun && WidgetUpdate.Beta)
-                store.Save(new Profile { Settings=new Preferences { Modules=["dota",..Preferences.StandardTabs.Where(t=>t!="weather")] } });
-            window = new MainWindow(store);
+            bool firstRun=store.FirstRun;
+            if (firstRun && WidgetUpdate.Beta)
+                store.Save(new Profile { Settings=new Preferences { Modules=["dota","fortnite","paint",..Preferences.StandardTabs] } });
+            window = new MainWindow(store,firstRun:firstRun);
         }
         catch (Exception ex)
         {

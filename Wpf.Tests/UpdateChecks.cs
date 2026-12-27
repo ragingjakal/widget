@@ -7,24 +7,36 @@ namespace DesktopWidget;
 
 internal static class UpdateChecks
 {
-    internal static void CheckHorrorUpdate(string temp,string dir)
+    internal static void VerifyRelease(string temp,string dir)
     {
+        using var key=System.Security.Cryptography.RSA.Create();
+        using var reader=new StreamReader(typeof(Checks).Assembly.GetManifestResourceStream("publisher.pem")!);
+        key.ImportFromPem(reader.ReadToEnd());
         var bytes=File.ReadAllBytes(Path.Combine(dir,"catalog-v1.json"));
-        var verified=VerifyModern(bytes,"wpf","beta");
-        var choice=verified.Latest("1.6.2-beta.1")!;
-        Checks.Assert(choice.Item.Version=="1.6.6-beta.6","signed beta upgrade selected");
-        var release=new Release(choice.Channel,choice.Item.Version,choice.Item.Sha256,"");
-        var input=Path.Combine(temp,"in");
+        long now=DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        var catalog=Validate(bytes,"wpf","beta",now,key);
+        var latest=new Verified(catalog,bytes).Latest("1.6.6-beta.6")!;
+        Checks.Assert(latest.Item.Version=="1.7.0-beta.1","signed upgrade");
+        var bad=Read<Envelope>(bytes);
+        var broken=Convert.FromBase64String(bad.Signature);
+        broken[0]^=1;
+        try
+        {
+            Validate(JsonSerializer.SerializeToUtf8Bytes(bad with {Signature=Convert.ToBase64String(broken)}),"wpf","beta",now,key);
+            throw new Exception("Invalid signature accepted");
+        }
+        catch(InvalidDataException) { Checks.Assert(true,"bad signature refused"); }
+        var release=new Release("beta",latest.Item.Version,latest.Item.Sha256,"");
+        string input=Path.Combine(temp,"input");
         Extract(Path.Combine(dir,release.FileName),input,release);
         var root=Path.Combine(temp,"install");
         Directory.CreateDirectory(Path.Combine(root,"licenses"));
-        foreach(var name in Files) File.WriteAllText(Path.Combine(root,name),"old");
-        var profile=Path.Combine(root,"Data","profile.json");
-        Directory.CreateDirectory(Path.GetDirectoryName(profile)!);
-        File.WriteAllText(profile,"original");
+        foreach(var file in Files) File.WriteAllText(Path.Combine(root,file),"old");
         ReplaceFiles(root,Path.Combine(temp,"stage"),input);
-        Checks.Assert(File.ReadAllText(profile)=="original" &&
-            new FileInfo(Path.Combine(root,"DesktopWidget.exe")).Length>1000000,"signed archive installs and preserves profile");
+        Checks.Assert(Files.All(f=>File.Exists(Path.Combine(root,f))),"installation");
+        Checks.Assert(Files.All(f=>File.ReadAllText(Path.Combine(Backup(root),f))=="old"),"backup");
+        Checks.Assert(ShopFeed.Score("Beggin'","beggin'")==0 && ShopFeed.Score("Beggin'","BEGGLN")<99 &&
+            ShopFeed.Score("Космонавт","космонафт")<99 && ShopFeed.Score("Космонавт","abcd")==99,"shop search");
     }
 
     internal static void CheckUpdate(string temp,string dir)

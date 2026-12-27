@@ -23,6 +23,10 @@ foreach ($item in $config.runtimeOptions.includedFrameworks) { $versions[$item.n
 $core = Join-Path $packages ('microsoft.netcore.app.runtime.win-x64/' + $versions['Microsoft.NETCore.App'])
 $desktop = Join-Path $packages ('microsoft.windowsdesktop.app.runtime.win-x64/' + $versions['Microsoft.WindowsDesktop.App'])
 
+$skia = Join-Path $packages 'skiasharp.nativeassets.win32/3.119.1'
+Get-Content -LiteralPath (Join-Path $core 'THIRD-PARTY-NOTICES.TXT'), (Join-Path $skia 'LICENSE.txt'), (Join-Path $skia 'THIRD-PARTY-NOTICES.txt') |
+    Set-Content -LiteralPath (Join-Path $dist 'notices.txt') -Encoding utf8NoBOM
+
 # Содержимое задано явно. Даже при повторной сборке профиль и кеш не попадут в ZIP.
 $files = [ordered]@{
     'DesktopWidget.exe' = Join-Path $publish 'DesktopWidget.exe'
@@ -36,7 +40,7 @@ $files = [ordered]@{
     'licenses/Inter-OFL.txt' = Join-Path $PSScriptRoot 'Fonts/OFL.txt'
     'licenses/dotnet.txt' = Join-Path $core 'LICENSE.TXT'
     'licenses/windowsdesktop.txt' = Join-Path $desktop 'LICENSE'
-    'licenses/third-party-notices.txt' = Join-Path $core 'THIRD-PARTY-NOTICES.TXT'
+    'licenses/third-party-notices.txt' = Join-Path $dist 'notices.txt'
 }
 $tmp = $zip + '.' + [Guid]::NewGuid().ToString('N') + '.tmp'
 try {

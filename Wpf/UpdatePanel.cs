@@ -84,6 +84,10 @@ internal sealed partial class MainWindow
         async void Install(WidgetUpdate.Choice release)
         {
             if(installing || offline || release!=available || release.Channel!=Channel) return;
+            if (WidgetUpdate.IsRollback(release.Item.Version) &&
+                MessageBox.Show(this,T($"Откатить виджет до {release.Item.Version} ({release.Channel})? Перед заменой будет сохранена копия данных.",
+                    $"Roll back to {release.Item.Version} ({release.Channel})? Your data will be backed up first."),
+                    Title,MessageBoxButton.YesNo,MessageBoxImage.Warning,MessageBoxResult.No)!=MessageBoxResult.Yes) return;
             var decision=MessageBox.Show(this,T(
                 "Установить обновление и перезапустить виджет? Да — сохранить настройки. Нет — отбросить черновик. Отмена — остаться здесь.",
                 "Install and restart? Yes saves your settings. No discards the draft. Cancel stays here."),
@@ -158,10 +162,10 @@ internal sealed partial class MainWindow
                         string compatibility=choice.Historical ? T("Только справка","History only") :
                             choice.SideBySide ? T("Нужен загрузчик","Launcher required") :
                             choice.Item.Version==WidgetUpdate.VersionText ? T("Установлена","Installed") :
-                            WidgetUpdate.Upgrade(WidgetUpdate.VersionText,choice.Item.Version)
-                                ? T("Совместима","Compatible") : T("Понижение недоступно","Downgrade unavailable");
+                            WidgetUpdate.CanInstall(choice.Item.Version)
+                                ? T("Совместима","Compatible") : T("Несовместима","Incompatible");
                         if(!choice.Historical && !choice.SideBySide && choice.Channel==Channel &&
-                            WidgetUpdate.Upgrade(WidgetUpdate.VersionText,choice.Item.Version))
+                            WidgetUpdate.CanInstall(choice.Item.Version))
                             versions.Children.Add(Chip(T("Выбрать ","Select ")+choice.Item.Label,()=>{
                                 if(installing || choice.Channel!=Channel) return;
                                 checkNumber++;
@@ -193,8 +197,8 @@ internal sealed partial class MainWindow
             controls.Children.Add(choices);
             controls.Children.Add(Paragraph(T("Канал сохраняется сразу","Channel saved immediately"),"Muted",11));
             if(File.Exists(Path.Combine(WidgetUpdate.Root,".widget-update-failed")))
-                controls.Children.Add(Paragraph(T("Последнее обновление не завершено. Сохранена прежняя версия.",
-                    "The last update failed. The previous version was retained."),"Warning",11));
+                controls.Children.Add(Paragraph(T("Последняя установка завершилась ошибкой.",
+                    "The last installation failed."),"Warning",11));
             if(updateInfo!="") controls.Children.Add(Paragraph(updateInfo,"Muted",11));
             if(!installing)
             {

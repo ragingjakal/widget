@@ -227,9 +227,63 @@ internal sealed partial class MainWindow
             return shape;
         }
 
+        static readonly Color[] Glass=[Colors.Tomato,Colors.Gold,Colors.DeepSkyBlue,Colors.SpringGreen,Colors.HotPink];
+        static readonly Pen Wire=new(new SolidColorBrush(Color.FromRgb(14,86,54)),2.3);
+        void Garland(DrawingContext dc)
+        {
+            int spans=Math.Max(1,(int)Math.Round(ActualWidth/188));
+            double width=ActualWidth/spans;
+            dc.DrawRectangle(new SolidColorBrush(Color.FromArgb(193,196,233,251)),null,new Rect(0,0,ActualWidth,2.4));
+            for(int i=0;i<ActualWidth;i+=13)
+            {
+                double tip=3+Math.Abs(Math.Sin(i*2.7))*6;
+                var ice=new StreamGeometry();
+                using(var shape=ice.Open())
+                {
+                    shape.BeginFigure(new(i,1),true,true);
+                    shape.LineTo(new(i+2,tip),true,false);
+                    shape.LineTo(new(i+4,1),true,false);
+                }
+                dc.DrawGeometry(Brushes.LightCyan,null,ice);
+            }
+            for(int span=0;span<spans;span++)
+            {
+                double x=span*width;
+                var wire=new StreamGeometry();
+                using(var path=wire.Open())
+                {
+                    path.BeginFigure(new(x,2),false,false);
+                    path.QuadraticBezierTo(new(x+width/2,18),new(x+width,2),true,true);
+                }
+                dc.DrawGeometry(null,Wire,wire);
+                int bulbs=Math.Max(3,(int)(width/29));
+                for(int i=0;i<bulbs;i++)
+                {
+                    double t=(i+.5)/bulbs;
+                    int id=span*bulbs+i;
+                    var color=Glass[id%Glass.Length];
+                    var glow=new RadialGradientBrush(color,Color.FromArgb(0,color.R,color.G,color.B));
+                    double sway=5*Math.Sin(phase*2.3+id*.43)+2*Math.Sin(phase*3.1+id);
+                    dc.PushTransform(new TranslateTransform(x+t*width,2+32*t*(1-t)));
+                    dc.PushTransform(new RotateTransform(sway+8*(t-.5)));
+                    dc.PushOpacity(.43);
+                    dc.DrawEllipse(glow,null,new(0,8),12,13);
+                    dc.Pop();
+                    dc.DrawRoundedRectangle(Wire.Brush,null,new Rect(-2.6,-1,5.2,5),1,1);
+                    var glass=new LinearGradientBrush(Colors.White,color,38);
+                    glass.GradientStops.Add(new GradientStop(color,.48));
+                    dc.DrawEllipse(glass,null,new(0,8),3.1,5.7);
+                    dc.DrawEllipse(Brushes.White,null,new(-1,6.6),.65,2.2);
+                    dc.Pop();
+                    dc.Pop();
+                }
+            }
+        }
+
         protected override void OnRender(DrawingContext dc)
         {
             if (!enabled || paused) return;
+            Garland(dc);
             for (int i=0;i<count;i++)
             {
                 ref var f = ref flakes[i];

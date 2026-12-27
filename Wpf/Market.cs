@@ -10,10 +10,14 @@ internal sealed partial class MainWindow
     Action? refreshCatalog;
     bool cacheFailed;
 
+    Action? refreshModule;
+    CancellationTokenSource? moduleWork;
+
     void Refresh()
     {
         if (offline || shuttingDown || !VisualActive) return;
         lastVisualFetch = Environment.TickCount64;
+        refreshModule?.Invoke();
         var p = Pref.Copy();
         if (p.Modules.Contains("currency") || settings)
             Fetch("currency", Feed.Currency, v => { cache.Currency = v; if (VisualActive) refreshCatalog?.Invoke(); });
@@ -44,7 +48,7 @@ internal sealed partial class MainWindow
         }
         finally { if (version == generation) loading.Remove(key); }
         if (!VisualActive) { repaintOnReturn = true; return; }
-        if (!settings && key == CurrentFeed) ShowPage();
+        if (!settings && key == CurrentFeed && (active=="weather" || chart!=null)) ShowPage();
         else UpdateStatus();
     }
 
@@ -64,6 +68,7 @@ internal sealed partial class MainWindow
                 T("Обновлено","Updated")) + updated.Value.LocalDateTime.ToString(" · HH:mm") : "";
         if (!settings && cacheFailed && updated != null) info = T("Кеш не сохранён","Cache not saved");
         if (viewOnly) info = T("◉  Только просмотр","◉  View only");
+        if (!viewOnly && !settings && active is "currency" or "crypto" && chart==null) info="";
         status.Text = info;
         status.Foreground = B(error || cacheFailed ? "Warning" : "Muted");
         status.Visibility = info.Length == 0 ? Visibility.Collapsed : Visibility.Visible;

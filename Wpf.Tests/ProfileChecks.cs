@@ -14,6 +14,13 @@ internal static class ProfileChecks
             catch(Exception e) when (e is IOException or InvalidDataException or JsonException)
             { Assert(true,"rejected"); }
         }
+        var resume=new Storage(Directory.CreateDirectory(Path.Combine(root,"return")).FullName);
+        File.WriteAllText(resume.StatePath,"""{"settings":{"modules":["notes"],"theme":"navy"},"notes":"stable edits"}""");
+        File.WriteAllText(Path.Combine(resume.Folder,"modules-170.json"),"""["paint","fortnite"]""");
+        var restoredTabs=resume.Load();
+        Assert(restoredTabs.Notes=="stable edits" && restoredTabs.Settings.Modules.Contains("paint"),"restore extra tabs");
+        resume.Save(restoredTabs);
+        Assert(new Storage(resume.Folder).Load().Settings.Modules.Contains("fortnite"),"persist restored tabs");
         var removed = new Storage(Directory.CreateDirectory(Path.Combine(root,"legacy")).FullName);
         File.WriteAllText(removed.StatePath,"""{"settings":{"modules":["split"],"snow":true,"theme":"navy"},"notes":"safe"}""");
         var migrated = removed.Load();

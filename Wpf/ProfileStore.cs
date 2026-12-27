@@ -121,6 +121,16 @@ internal sealed partial class Storage
         if (old == null) result.Settings.Normalize();
         loaded = Hash(old);
         loadedSide = Hash(side);
+        var savedModules=Path.Combine(Folder,"modules-170.json");
+        if (Read(savedModules,4096) is {} saved)
+        {
+            var tabs=JsonSerializer.Deserialize<string[]>(saved) ?? [];
+            var extra=tabs.Intersect(new[]{"paint","fortnite"}).ToArray();
+            if(tabs.Length>0 && extra.Length==tabs.Length && result.Settings.Modules.SequenceEqual(new[]{"currency"}))
+                result.Settings.Modules=extra;
+            else result.Settings.Modules=result.Settings.Modules.Union(extra).ToArray();
+            result.Settings.Normalize();
+        }
         return result;
     }
 
@@ -159,7 +169,11 @@ internal sealed partial class Storage
         var legacy = JsonSerializer.SerializeToUtf8Bytes(tree,Options);
         var next = JsonSerializer.SerializeToUtf8Bytes(new Extra(2,fields,data.Settings.Modules,data.Settings.Theme),Options);
         if (legacy.Length>Limit || next.Length>Limit) throw new IOException("Profile exceeds the size limit.");
-        if (loaded == Hash(legacy) && loadedSide == Hash(next)) return;
+        if (loaded == Hash(legacy) && loadedSide == Hash(next))
+        {
+            File.Delete(Path.Combine(Folder,"modules-170.json"));
+            return;
+        }
         Decode(legacy,next);
         if (old != null && side == null)
         {
@@ -170,5 +184,6 @@ internal sealed partial class Storage
         var tx = new Transaction(Hash(old),Hash(side),legacy,next,Hash(legacy)+Hash(next));
         Atomic(Journal,JsonSerializer.SerializeToUtf8Bytes(tx,Options));
         Apply(tx);
+        File.Delete(Path.Combine(Folder,"modules-170.json"));
     }
 }

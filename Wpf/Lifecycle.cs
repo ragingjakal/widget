@@ -69,7 +69,6 @@ internal sealed partial class MainWindow
         presentation = next;
         Listen();
         snow.Paused = !VisualActive;
-        SyncHorrorEffects();
         if (!VisualActive)
         {
             StopMonitor();
@@ -98,7 +97,7 @@ internal sealed partial class MainWindow
                 {
                     repaintOnReturn = false;
                     if (settings) refreshCatalog?.Invoke();
-                    else if (active is "currency" or "weather" or "crypto") ShowPage();
+                    else if (active == "weather") ShowPage();
                 }
                 refreshReminders?.Invoke();
                 UpdateStatus();

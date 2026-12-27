@@ -31,7 +31,7 @@ internal sealed partial class MainWindow : Window
     int pageVersion;
     readonly bool offline;
 
-    public MainWindow(Storage store, bool offline = false)
+    public MainWindow(Storage store, bool offline = false, bool firstRun = false)
     {
         this.store = store;
         this.offline = offline;
@@ -90,7 +90,6 @@ internal sealed partial class MainWindow : Window
         Grid.SetRowSpan(glassOutline,3);
         glassOutline.Margin = new(-9,-6,-9,-8);
         shell.Children.Add(glassOutline);
-        AddHorrorEffects(shell);
         Content = shell;
         SetupResize();
         SetupHeaderDrag();
@@ -111,11 +110,10 @@ internal sealed partial class MainWindow : Window
         Loaded += (_, _) =>
         {
             SyncPresentation();
-            bool first = !File.Exists(store.StatePath);
+
             RenderShell();
             ShowPage();
-            if (first && !offline && Pref.Modules.Contains("weather") && Pref.Lat is null)
-                OpenSettings();
+            if (firstRun && !offline && Pref.City.Length==0 && Pref.Lat is null) _=LocateCity();
             KeepOnScreen();
             Listen();
             CheckReminders();
@@ -290,6 +288,7 @@ internal sealed partial class MainWindow : Window
     string T(string ru, string en) => Pref.Lang == "en" ? en : ru;
     string NameOf(string key) => key switch
     {
+        "fortnite" => "Fortnite", "paint" => T("Рисование","Paint"),
         "currency" => T("Валюты","Rates"), "crypto" => T("Крипто","Crypto"),
         "weather" => T("Погода","Weather"), "notes" => T("Заметки","Notes"),
         "tasks" => T("Задачи","Tasks"), "system" => T("Система","System"),
@@ -305,6 +304,7 @@ internal sealed partial class MainWindow : Window
     };
     static string Glyph(string key) => key switch
     {
+        "fortnite" => "\uE719", "paint" => "\uE790",
         "currency" => "\uE9D2", "crypto" => "\uE8C7", "weather" => "\uE706",
         "notes" => "\uE70B", "tasks" => "\uE9D5", "system" => "\uE9D9",
         "json" => "\uE943",
@@ -327,17 +327,15 @@ internal sealed partial class MainWindow : Window
         Application.Current.Resources[key] = new SolidColorBrush(color);
     }
 
-    string DisplayTheme => horror ? "horror" : Appearance.Theme;
-
     void Theme()
     {
-        bool dark = DisplayTheme != "light";
+        bool dark = Appearance.Theme != "light";
         void Set(string key, string night, string day)
         {
             SetColor(key,Tint(dark ? night : day));
         }
         string[] names = ["Back","Card","Field","Line","Hover","Ink","Muted"];
-        for (int i=0;i<names.Length;i++) Set(names[i],Palettes[DisplayTheme][i],Palettes["light"][i]);
+        for (int i=0;i<names.Length;i++) Set(names[i],Palettes[Appearance.Theme][i],Palettes["light"][i]);
         Set("Gain","#A8DBBB","#19633D");
         Set("Loss","#FFAAAA","#9F3030");
         Set("Warning","#F6BD81","#8E4B0A");
@@ -377,7 +375,7 @@ internal sealed partial class MainWindow : Window
     {
         return new Border
         {
-            Background = DisplayTheme == "glass" && padding > 0 ? Brushes.Transparent : B(color),
+            Background = Appearance.Theme == "glass" && padding > 0 ? Brushes.Transparent : B(color),
             Child = content, CornerRadius = new(8), Padding = new(padding)
         };
     }
@@ -498,6 +496,10 @@ internal sealed partial class MainWindow : Window
     {
         if (Keyboard.FocusedElement is TextBox) Keyboard.ClearFocus();
         pageVersion++;
+        refreshModule=null;
+        moduleWork?.Cancel();
+        moduleWork?.Dispose();
+        moduleWork=CancellationTokenSource.CreateLinkedTokenSource(shutdown.Token);
         CancelImages(leavingPage:true);
         StopMonitor();
         resumeMonitor = null;
@@ -509,7 +511,8 @@ internal sealed partial class MainWindow : Window
         FrameworkElement next = settings ? SettingsView() : active switch
         {
             "currency" when chart != null => ChartView(chart),
-            "currency" => RatesView(), "crypto" => CryptoView(),
+            "currency" or "crypto" => TradingView(active=="crypto"),
+            "fortnite" => ShopView(), "paint" => PaintView(),
             "weather" => WeatherView(), "notes" => NotesView(),
             "clipboard" => ClipboardView(),
             "json" => JsonEditor(),

@@ -44,15 +44,15 @@ internal static class Checks
         var folder = Directory.CreateTempSubdirectory("WidgetChecks-");
         try
         {
-            if(args is ["--catalog"])
+            if(args is ["--release",var directory])
             {
-                CatalogChecks.Run(folder.FullName);
+                UpdateChecks.VerifyRelease(folder.FullName,directory);
                 Console.WriteLine($"PASS {checks}");
                 return 0;
             }
-            if(args is ["--horror-update",var package])
+            if(args is ["--catalog"])
             {
-                UpdateChecks.CheckHorrorUpdate(folder.FullName,package);
+                CatalogChecks.Run(folder.FullName);
                 Console.WriteLine($"PASS {checks}");
                 return 0;
             }
@@ -74,8 +74,7 @@ internal static class Checks
                 started = true;
                 try
                 {
-                    if (args.Contains("--horror")) window.CheckHorror();
-                    else if (args.Contains("--winter")) await window.TestWinter();
+                    if (args.Contains("--winter")) await window.TestWinter();
                     else if (args.Contains("--json")) await window.TestJsonEditor();
                     else if (args.Contains("--menus")) await window.TestMenus();
                     else if (args.Contains("--calculator")) await window.TestCalculator();
@@ -117,47 +116,6 @@ internal static class Checks
 
 internal sealed partial class MainWindow
 {
-    internal void CheckHorror()
-    {
-        Assert(!horror && !horrorTimer.IsEnabled,"Horror starts off");
-        var city=Pref.City;
-        var theme=Pref.Theme;
-        SetHorror(true);
-        Assert(horrorTimer.IsEnabled && DisplayTheme=="horror" && !horrorFrame.IsHitTestVisible,"Horror theme and overlay");
-        var drop=horrorDrops[0].Shape;
-        drop.Opacity=0;
-        wipedDrops[drop]=Environment.TickCount64-1;
-        nextHorrorMessage=Environment.TickCount64-1;
-        TickHorror();
-        Assert(drop.Opacity==1 && HorrorMessages.Contains(horrorMessage.Text),"drop recovery and caption");
-        hideHorrorMessage=Environment.TickCount64-1;
-        TickHorror();
-        Assert(horrorMessage.Text=="","caption expires");
-        PlayHorrorSound();
-        int scream=previousScream;
-        PlayHorrorSound();
-        Assert(scream>=0 && previousScream!=scream,"embedded sounds and no immediate repetition");
-        SetHorror(false);
-        Assert(!horrorTimer.IsEnabled && horrorMessage.Text=="" && horrorAudioFolder==null &&
-            Pref.City==city && DisplayTheme==theme,"Horror restores city and theme");
-
-        var data=new MidwayData(store.Folder);
-        var original=data.Current;
-        var valid=File.ReadAllText(MidwayData.Bundled("dota-meta.example.json"));
-        var patch=data.ReadPastedMeta(valid);
-        data.Update(patch);
-        Assert(patch.Heroes.Keys.All(k=>data.Current.Heroes[k]==patch.Heroes[k]) &&
-            original.Heroes.Keys.Except(patch.Heroes.Keys).All(k=>data.Current.Heroes[k]==original.Heroes[k]),"pasted patch updates selected heroes");
-        var active=File.ReadAllBytes(data.Active);
-        var backup=File.ReadAllBytes(data.Active+".bak");
-        try { data.ReadPastedMeta("{invalid"); throw new Exception("Invalid pasted JSON accepted"); }
-        catch (InvalidDataException) { }
-        Assert(active.SequenceEqual(File.ReadAllBytes(data.Active)) &&
-            backup.SequenceEqual(File.ReadAllBytes(data.Active+".bak")),"invalid paste changes no files");
-        data.Update(data.ReadMeta(data.Active+".bak"));
-        Assert(data.Current.Heroes["Snapfire"].Title==original.Heroes["Snapfire"].Title,"paste rollback");
-    }
-
     static IEnumerable<T> All<T>(DependencyObject root) where T : DependencyObject
     {
         if (root is T item) yield return item;

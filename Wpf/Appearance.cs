@@ -8,7 +8,6 @@ internal sealed partial class MainWindow
 {
     static readonly Dictionary<string,string[]> Palettes = new()
     {
-        ["horror"] = ["#270009","#380712","#4B0D1C","#A9213D","#74203A","#FFF3F5","#F2BBC8"],
         ["dark"] = ["#141414","#202020","#2B2B2B","#383838","#414141","#F5F5F5","#B9B9B9"],
         ["light"] = ["#F3F3F3","#FFFFFF","#F4F4F4","#DEDEDE","#E4E4E4","#1D1D1D","#585858"],
         ["navy"] = ["#0C1422","#142236","#1E3049","#314766","#3C5270","#F3F7FF","#B5C9E0"],
@@ -66,7 +65,7 @@ internal sealed partial class MainWindow
 
     void Backdrop()
     {
-        bool glass = DisplayTheme == "glass";
+        bool glass = Appearance.Theme == "glass";
         bool supported = source != null && OperatingSystem.IsWindowsVersionAtLeast(10,0,22621);
         if (accentActive) { AccentBlur(false); accentActive = false; }
         clearGlass = false;
@@ -75,7 +74,7 @@ internal sealed partial class MainWindow
             bool enabled = glass && TransparentEffects();
             if (supported)
             {
-                int none = 1, night = DisplayTheme == "light" ? 0 : 1;
+                int none = 1, night = Appearance.Theme == "light" ? 0 : 1;
                 DwmSetWindowAttribute(source.Handle,20,ref night,4);
                 DwmSetWindowAttribute(source.Handle,38,ref none,4);
             }
@@ -91,7 +90,7 @@ internal sealed partial class MainWindow
                 DwmExtendFrameIntoClientArea(source.Handle,ref margins);
             }
             if (source.CompositionTarget != null)
-                source.CompositionTarget.BackgroundColor = clearGlass ? Colors.Transparent : Tint(Palettes[DisplayTheme][0]);
+                source.CompositionTarget.BackgroundColor = clearGlass ? Colors.Transparent : Tint(Palettes[Appearance.Theme][0]);
         }
         if (glass && !clearGlass)
         {
@@ -107,10 +106,16 @@ internal sealed partial class MainWindow
         panel.BorderBrush = glass ? Brushes.Transparent : B("Line");
         glassOutline.Visibility = glass ? Visibility.Visible : Visibility.Collapsed;
         glassOutline.BorderBrush = new SolidColorBrush(Tint(clearGlass ? "#35FFFFFF" : "#18000000"));
-        snow.Light = DisplayTheme == "light" || (glass && !clearGlass);
+        snow.Light = Appearance.Theme == "light" || (glass && !clearGlass);
         snow.Level = Appearance.SnowHeight;
         snow.Blizzard = Appearance.Blizzard;
-        snow.Enabled = !horror && Appearance.Snow;
+        SetHoliday(Appearance.Snow);
+    }
+
+    void SetHoliday(bool enabled)
+    {
+        header.Margin=enabled ? new Thickness(0,18,0,0) : default;
+        snow.Enabled=enabled;
     }
 
     FrameworkElement ThemePicker(Preferences draft)

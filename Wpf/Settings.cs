@@ -15,7 +15,33 @@ internal sealed partial class MainWindow
         Pref.Snow = Pref.Blizzard = false;
         if (preview != null) preview.Snow = preview.Blizzard = false;
         if (holidaySwitch != null) holidaySwitch.IsChecked = false;
-        snow.Enabled = snow.Blizzard = false;
+        snow.Blizzard=false;
+        SetHoliday(false);
+    }
+
+    async Task LocateCity()
+    {
+        var original=Pref;
+        try
+        {
+            var location=await Feed.Json("https://ipwho.is/?fields=success,city,latitude,longitude&lang="+Pref.Lang,shutdown.Token);
+            if (!location.GetProperty("success").GetBoolean()) throw new InvalidDataException();
+            var city=location.GetProperty("city").GetString();
+            var lat=location.GetProperty("latitude").GetDouble();
+            var lon=location.GetProperty("longitude").GetDouble();
+            if (string.IsNullOrWhiteSpace(city) || lat is < -90 or > 90 || lon is < -180 or > 180)
+                throw new InvalidDataException();
+            if (settings || shuttingDown || original!=Pref || Pref.City.Length>0 || Pref.Lat!=null) return;
+            Pref.City=city;
+            Pref.Lat=lat;
+            Pref.Lon=lon;
+            Save();
+            Refresh();
+        }
+        catch (Exception)
+        {
+            if (!settings && !shuttingDown && Pref==original && Pref.City.Length==0) OpenSettings();
+        }
     }
 
     void OpenSettings()
@@ -173,7 +199,7 @@ internal sealed partial class MainWindow
             draft.Snow = snowMode.IsChecked == true;
             if (!draft.Snow) draft.Blizzard = false;
             snow.Blizzard = draft.Blizzard;
-            snow.Enabled = draft.Snow;
+            SetHoliday(draft.Snow);
         }
         snowMode.Checked += PreviewHoliday;
         snowMode.Unchecked += PreviewHoliday;
@@ -240,38 +266,15 @@ internal sealed partial class MainWindow
         Add(language,en,1);
         list.Children.Add(Card(language, "Back",2));
         Heading(T("Версии","Versions"));
-        var horrorControls = HorrorControls();
         list.Children.Add(Card(UpdatePanel(SaveDraft), "Back", 6));
-        list.Children.Add(horrorControls);
         void Warn(string message)
         {
             warning.Text = message;
             warning.Visibility = Visibility.Visible;
         }
-
-        bool HandleHorrorCode()
-        {
-            if (city.Text != "666") return false;
-            city.Text = Pref.City;
-            var decision = MessageBox.Show(this, horror
-                ? T("Отключить Horror?", "Turn off Horror?")
-                : T("Включить Horror? В режиме есть короткие звуки крика.", "Turn on Horror? This mode plays short screams."),
-                Title, MessageBoxButton.OKCancel, MessageBoxImage.Question, MessageBoxResult.Cancel);
-            if (decision == MessageBoxResult.OK)
-            {
-                SetHorror(!horror);
-                horrorControls.Visibility = horror ? Visibility.Visible : Visibility.Collapsed;
-            }
-            return true;
-        }
-        city.KeyDown += (_, e) =>
-        {
-            if (e.Key == System.Windows.Input.Key.Enter && HandleHorrorCode()) e.Handled = true;
-        };
         save.Click += async (_, _) => await SaveDraft();
         async Task<bool> SaveDraft()
         {
-            if (HandleHorrorCode()) return false;
             draft.Modules = Preferences.Tabs.Where(k => boxes[k].IsChecked == true).ToArray();
             if (draft.Modules.Length == 0) { Warn(T("Включите хотя бы один модуль","Enable at least one module")); return false; }
             draft.Currencies = currencies.ToArray();

@@ -8,8 +8,8 @@
     <ImplicitUsings>disable</ImplicitUsings>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>widget.ico</ApplicationIcon>
-    <Version>1.6.6-beta.6</Version>
-    <FileVersion>1.6.6.6</FileVersion>
+    <Version>1.7.0-beta.1</Version>
+    <FileVersion>1.7.0.1</FileVersion>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <SelfContained>true</SelfContained>
     <ServerGarbageCollection>false</ServerGarbageCollection>
@@ -20,7 +20,7 @@
     <SatelliteResourceLanguages>ru;en</SatelliteResourceLanguages>
   </PropertyGroup>
   <ItemGroup>
-    <EmbeddedResource Include="HorrorAudio/*.wav" LogicalName="HorrorAudio.%(Filename)%(Extension)" />
+    <PackageReference Include="SkiaSharp" Version="3.119.1" />
     <Resource Include="Fonts/*.ttf" />
     <EmbeddedResource Include="publisher.pem" LogicalName="publisher.pem" />
     <Content Include="catalog.json;dota-meta*.json;../docs/DOTA_META_PROMPT.md" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
