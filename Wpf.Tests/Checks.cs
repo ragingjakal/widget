@@ -68,7 +68,7 @@ internal static class Checks
                 started = true;
                 try
                 {
-                    if (args.Contains("--usage")) await window.TestUsage();
+                    if (args.Contains("--winter")) await window.TestWinter();
                     else if (args.Contains("--json")) await window.TestJsonEditor();
                     else if (args.Contains("--menus")) await window.TestMenus();
                     else if (args.Contains("--calculator")) await window.TestCalculator();

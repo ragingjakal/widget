@@ -53,7 +53,10 @@ internal sealed partial class MainWindow : Window
         FontFamily = new FontFamily(new Uri("pack://application:,,,/"), "./Fonts/#Inter, Segoe UI");
         FontSize = 12;
         UseLayoutRounding = true;
-        TextOptions.SetTextFormattingMode(this, TextFormattingMode.Display);
+        SnapsToDevicePixels = true;
+        TextOptions.SetTextFormattingMode(this, TextFormattingMode.Ideal);
+        TextOptions.SetTextHintingMode(this, TextHintingMode.Fixed);
+        DpiChanged += (_,_) => { InvalidateMeasure(); ResizeLayout(); };
         ApplyGeometry();
         var shell = new Grid { Margin = new(9,6,9,8) };
         shell.RowDefinitions.Add(new RowDefinition { Height = new GridLength(39) });
@@ -63,26 +66,33 @@ internal sealed partial class MainWindow : Window
         panel.Child = stage;
         Grid.SetRow(panel, 1);
         shell.Children.Add(panel);
+        Theme();
         BuildNavigation(shell);
+        tabBar.SizeChanged += (_,_) =>
+        {
+            if (tabBar.ActualHeight > 0) snow.PanelDepth = tabBar.ActualHeight*chromeScale.ScaleY+8;
+        };
         Grid.SetRowSpan(snow,3);
         snow.Margin = new(-9,-6,-9,-8);
         shell.Children.Add(snow);
         PreviewMouseMove += (_, e) =>
         {
-            if (!viewOnly && Pref.Snow && e.LeftButton == MouseButtonState.Released)
+            if (!viewOnly && snow.Running && e.LeftButton == MouseButtonState.Released)
                 snow.Sweep(e.GetPosition(snow));
             else snow.Release();
         };
         MouseLeave += (_,_) => snow.Release();
-        PreviewMouseDown += (_,_) => snow.Release();
+        PreviewMouseDown += (_,e) =>
+        {
+            snow.Release();
+            if (snow.Covered(e.GetPosition(snow))) e.Handled = true;
+        };
         Grid.SetRowSpan(glassOutline,3);
         glassOutline.Margin = new(-9,-6,-9,-8);
         shell.Children.Add(glassOutline);
         Content = shell;
-        Theme();
         SetupResize();
         SetupHeaderDrag();
-        SetupUsageMeter();
         reminderTimer.Tick += (_, _) => CheckReminders();
         PreviewKeyDown += Hotkey;
         PreviewGotKeyboardFocus += (_,e) => { if (viewOnly) e.Handled = true; };
@@ -302,37 +312,39 @@ internal sealed partial class MainWindow : Window
         "clipboard" => "\uE77F", "network" => "\uE839", "reminders" => "\uE7ED", "timer" => "\uE916", _ => "\uE713"
     };
 
-    static Brush B(string key) => (Brush)Application.Current.Resources[key];
+    static readonly Dictionary<string,SolidColorBrush> paletteBrushes = new();
+    static Brush B(string key) => paletteBrushes[key];
+    Preferences? preview;
+    Preferences Appearance => preview ?? Pref;
+
+    static void SetColor(string key, Color color)
+    {
+        // WPF freezes application resources. Keep brushes referenced directly by
+        // controls mutable, and publish separate copies for DynamicResource.
+        if (paletteBrushes.TryGetValue(key,out var brush)) brush.Color = color;
+        else paletteBrushes[key] = new SolidColorBrush(color);
+        Application.Current.Resources[key] = new SolidColorBrush(color);
+    }
+
     void Theme()
     {
-        bool dark = Pref.Theme != "light";
+        bool dark = Appearance.Theme != "light";
         void Set(string key, string night, string day)
         {
-            var brush = new SolidColorBrush((Color)ColorConverter.ConvertFromString(dark ? night : day));
-            brush.Freeze();
-            Application.Current.Resources[key] = brush;
+            SetColor(key,Tint(dark ? night : day));
         }
         string[] names = ["Back","Card","Field","Line","Hover","Ink","Muted"];
-        for (int i=0;i<names.Length;i++) Set(names[i],Palettes[Pref.Theme][i],Palettes["light"][i]);
+        for (int i=0;i<names.Length;i++) Set(names[i],Palettes[Appearance.Theme][i],Palettes["light"][i]);
         Set("Gain","#A8DBBB","#19633D");
         Set("Loss","#FFAAAA","#9F3030");
         Set("Warning","#F6BD81","#8E4B0A");
         Backdrop();
-        if (clearGlass)
-        {
-            var shadow = new System.Windows.Media.Effects.DropShadowEffect
-                { Color = Colors.Black, Opacity = .92, BlurRadius = 3, ShadowDepth = .7, Direction = 270 };
-            shadow.Freeze();
-            Application.Current.Resources["GlassText"] = shadow;
-        }
-        else Application.Current.Resources.Remove("GlassText");
         Foreground = B("Ink");
         panel.BorderThickness = new(1);
     }
 
     static TextBlock Text(string text, double size = 12, string color = "Ink", bool bold = false) => new()
     {
-        Effect = Application.Current.Resources["GlassText"] as System.Windows.Media.Effects.Effect,
         Text = text, Foreground = B(color), FontSize = size, FontWeight = bold ? FontWeights.SemiBold : FontWeights.Normal,
         VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis
     };
@@ -362,7 +374,7 @@ internal sealed partial class MainWindow : Window
     {
         return new Border
         {
-            Background = Pref.Theme == "glass" && padding > 0 ? Brushes.Transparent : B(color),
+            Background = Appearance.Theme == "glass" && padding > 0 ? Brushes.Transparent : B(color),
             Child = content, CornerRadius = new(8), Padding = new(padding)
         };
     }
@@ -412,24 +424,7 @@ internal sealed partial class MainWindow : Window
             settings ? T("Назад","Back") : NameOf("settings"), () => { if (settings) CloseSettings(); else OpenSettings(); }));
         tools.Children.Add(Tool("\uE711", tray == null ? T("Выход","Quit") : T("Скрыть","Hide"), Toggle));
         tools.HorizontalAlignment=HorizontalAlignment.Right;
-        if(Pref.ShowProcessUsage)
-        {
-            header.ColumnDefinitions.Add(new ColumnDefinition());
-            Add(header,tools,2);
-            usageLabel=Text("",10.5,"Muted",true);
-            usageLabel.TextAlignment=TextAlignment.Center;
-            usageLabel.ToolTip=T("Процесс Widget · доля CPU и рабочий набор памяти",
-                "Widget process · CPU share and working set");
-            AutomationProperties.SetAutomationId(usageLabel,"process-usage");
-            Add(header,usageLabel,1);
-        }
-        else
-        {
-            usageLabel=null;
-            Add(header,tools,1);
-        }
-        SyncUsageMeter();
-        DrawUsage();
+        Add(header,tools,1);
         UpdateStatus();
         dock.Children.Clear();
         dock.ColumnDefinitions.Clear();

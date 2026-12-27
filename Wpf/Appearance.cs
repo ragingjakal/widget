@@ -65,7 +65,7 @@ internal sealed partial class MainWindow
 
     void Backdrop()
     {
-        bool glass = Pref.Theme == "glass";
+        bool glass = Appearance.Theme == "glass";
         bool supported = source != null && OperatingSystem.IsWindowsVersionAtLeast(10,0,22621);
         if (accentActive) { AccentBlur(false); accentActive = false; }
         clearGlass = false;
@@ -74,7 +74,7 @@ internal sealed partial class MainWindow
             bool enabled = glass && TransparentEffects();
             if (supported)
             {
-                int none = 1, night = Pref.Theme == "light" ? 0 : 1;
+                int none = 1, night = Appearance.Theme == "light" ? 0 : 1;
                 DwmSetWindowAttribute(source.Handle,20,ref night,4);
                 DwmSetWindowAttribute(source.Handle,38,ref none,4);
             }
@@ -90,24 +90,25 @@ internal sealed partial class MainWindow
                 DwmExtendFrameIntoClientArea(source.Handle,ref margins);
             }
             if (source.CompositionTarget != null)
-                source.CompositionTarget.BackgroundColor = clearGlass ? Colors.Transparent : Tint(Palettes[Pref.Theme][0]);
+                source.CompositionTarget.BackgroundColor = clearGlass ? Colors.Transparent : Tint(Palettes[Appearance.Theme][0]);
         }
         if (glass && !clearGlass)
         {
             // Светлая матовая подложка для систем без размытия.
             string[] keys = ["Back","Card","Field","Line","Hover","Ink","Muted","Gain","Loss","Warning"];
             string[] colors = ["#F5F5F5","#00000000","#40FFFFFF","#70FFFFFF","#BFFFFFFF","#151515","#323232","#145335","#912B2B","#804000"];
-            for (int i=0;i<keys.Length;i++) Application.Current.Resources[keys[i]] = new SolidColorBrush(Tint(colors[i]));
+            for (int i=0;i<keys.Length;i++) SetColor(keys[i],Tint(colors[i]));
         }
         // Одна равномерная подложка на всё окно. Контур не участвует в компоновке.
-        Background = glass ? new SolidColorBrush(Tint(clearGlass ? "#63000000" : "#E8E8E8")) : B("Back");
+        Background = glass ? new SolidColorBrush(Tint(clearGlass ? "#98000000" : "#E8E8E8")) : B("Back");
         Foreground = B("Ink");
         panel.Background = glass ? Brushes.Transparent : B("Card");
         panel.BorderBrush = glass ? Brushes.Transparent : B("Line");
         glassOutline.Visibility = glass ? Visibility.Visible : Visibility.Collapsed;
         glassOutline.BorderBrush = new SolidColorBrush(Tint(clearGlass ? "#35FFFFFF" : "#18000000"));
-        snow.Light = Pref.Theme == "light" || (glass && !clearGlass);
-        snow.Enabled = Pref.Snow;
+        snow.Light = Appearance.Theme == "light" || (glass && !clearGlass);
+        snow.Blizzard = Appearance.Blizzard;
+        snow.Enabled = Appearance.Snow;
     }
 
     FrameworkElement ThemePicker(Preferences draft)
@@ -150,6 +151,7 @@ internal sealed partial class MainWindow
             {
                 menu.IsOpen = false;
                 draft.Theme = key;
+                Theme();
                 picker.Content = Sample(key,"\uE70D");
                 for (int i=0;i<options.Children.Count;i++)
                 {

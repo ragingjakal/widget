@@ -9,6 +9,7 @@ internal sealed partial class MainWindow
     {
         struct Flake
         {
+            public bool Landed;
             public double X, Y, Speed, Radius, Wind, Phase, Frequency, Swing, Alpha;
         }
 
@@ -19,7 +20,19 @@ internal sealed partial class MainWindow
         readonly double[] heights = new double[129];
         readonly double[] limits = new double[129];
         readonly double[] targetDepth = new double[129];
-        double? previousX;
+        Point? previous;
+        public bool Blizzard;
+        public double PanelDepth = 50;
+        double phase;
+        double Limit(int i) => Blizzard ? ActualHeight :
+            Math.Min(ActualHeight,PanelDepth + 10 - limits[i]);
+        public bool Covered(Point p)
+        {
+            if (!enabled || !Blizzard || ActualWidth <= 0) return false;
+            double x = Math.Clamp(p.X*128/ActualWidth,0,128);
+            int i = Math.Min(127,(int)x);
+            return ActualHeight-p.Y <= heights[i]+(heights[i+1]-heights[i])*(x-i);
+        }
         double idle;
         StreamGeometry? bank;
         int count;
@@ -30,7 +43,7 @@ internal sealed partial class MainWindow
         }
         internal bool Running => timer.IsEnabled;
         public bool Light;
-        public bool Enabled { set { enabled = value; Update(); } }
+        public bool Enabled { set { if (enabled != value) { enabled = value; Update(); } else InvalidateVisual(); } }
 
         public SnowLayer()
         {
@@ -48,7 +61,7 @@ internal sealed partial class MainWindow
                 Release();
                 bank = null;
             };
-            for (int i=0;i<limits.Length;i+=8) limits[i] = Range(9.5,14.5);
+            for (int i=0;i<limits.Length;i+=8) limits[i] = Range(0,14);
             for (int i=0;i<limits.Length-1;i++)
             {
                 int left = i/8*8;
@@ -85,7 +98,7 @@ internal sealed partial class MainWindow
         Flake Spawn(bool initial) => new()
         {
             X = Range(0,ActualWidth), Y = initial ? Range(-8,ActualHeight) : -Range(2,22),
-            Radius = Range(.55,1.8), Speed = Range(15,48), Wind = Range(-5,5),
+            Radius = Range(.55,1.8), Speed = Range(20,58), Wind = Range(-5,5),
             Swing = Range(3,14), Phase = Range(0,Math.Tau), Frequency = Range(.5,1.8),
             Alpha = Range(.28,.87)
         };
@@ -96,39 +109,49 @@ internal sealed partial class MainWindow
             for (int i=Math.Max(0,(int)(pos-reach)); i<=Math.Min(128,pos+reach); i++)
             {
                 double d = (i-pos)/reach;
-                targetDepth[i] = Math.Clamp(targetDepth[i] + amount*(1-d*d)*(1-d*d),0,limits[i]);
+                targetDepth[i] = Math.Clamp(targetDepth[i] + amount*(1-d*d)*(1-d*d),0,Limit(i));
             }
+        }
+
+        public Action Snapshot()
+        {
+            var surface = heights.ToArray();
+            var depth = targetDepth.ToArray();
+            return () =>
+            {
+                surface.CopyTo(heights,0);
+                depth.CopyTo(targetDepth,0);
+                bank = null;
+                InvalidateVisual();
+            };
         }
 
         public void Release()
         {
-            previousX = null;
+            previous = null;
         }
 
         public void Sweep(Point p)
         {
-            if (!timer.IsEnabled || ActualWidth < 1) return;
+            if (!enabled || ActualWidth < 1) return;
             if (p.X < 0 || p.X > ActualWidth || p.Y > ActualHeight) { Release(); return; }
-            double dx = ActualWidth/128;
-            int index = Math.Clamp((int)Math.Round(p.X/dx),0,128);
-            if (ActualHeight-p.Y > heights[index]+1.5) { Release(); return; }
-            if (previousX is not double start) { previousX = p.X; return; }
-            double travel = p.X-start;
-            if (Math.Abs(travel) < .5) return;
-            previousX = p.X;
+            double dx = ActualWidth/128, radius = Math.Max(23,dx*2);
+            var from = previous ?? p;
+            previous = p;
             idle = 0;
-
-            // Интегрируем по пройденному отрезку, включая промежутки между событиями мыши.
-            double brush = Math.Max(7,dx*1.5);
-            double left = Math.Min(start,p.X), right = Math.Max(start,p.X);
-            for (int i=Math.Max(0,(int)((left-brush)/dx)); i<=Math.Min(128,(right+brush)/dx); i++)
+            double left = Math.Min(from.X,p.X), right = Math.Max(from.X,p.X);
+            for (int i=Math.Max(0,(int)((left-radius)/dx)); i<=Math.Min(128,(right+radius)/dx); i++)
             {
                 double x = i*dx;
-                double overlap = Math.Min(x+brush,right)-Math.Max(x-brush,left);
-                if (overlap <= 0) continue;
-                double take = Math.Min(targetDepth[i],heights[i])*(1-Math.Exp(-1.25*overlap/brush));
-                targetDepth[i] -= take;
+                double t = right-left < .1 ? 1 : Math.Clamp((x-from.X)/(p.X-from.X),0,1);
+                double y = from.Y+(p.Y-from.Y)*t;
+                double d = (x-Math.Clamp(x,left,right))/radius;
+                double cut = Math.Max(0,ActualHeight-y-18);
+                double weight = Math.Min(1,1.35*Math.Pow(1-d*d,2));
+                targetDepth[i] -= Math.Max(0,targetDepth[i]-cut)*weight;
+                if (!timer.IsEnabled) heights[i] = targetDepth[i];
             }
+            if (!timer.IsEnabled) { bank = null; InvalidateVisual(); }
         }
 
         void Settle(double dt)
@@ -137,9 +160,11 @@ internal sealed partial class MainWindow
             for (int i=0;i<heights.Length;i++)
             {
                 // Равномерный мелкий снег заполняет просветы, отдельные хлопья дают рельеф.
-                targetDepth[i] = Math.Min(limits[i],targetDepth[i]+dt*.65);
+                const double rate = 1.15;
+                targetDepth[i] = Math.Min(Limit(i),targetDepth[i]+dt*rate*(1+.09*Math.Sin(i*.21+phase*.6)));
+                heights[i] = Math.Min(ActualHeight,heights[i]);
                 double delta = targetDepth[i]-heights[i];
-                if (Math.Abs(delta) < .001) continue;
+                if (Math.Abs(delta) < .001) { heights[i] = targetDepth[i]; continue; }
                 heights[i] += delta*(1-Math.Exp(-dt*(delta < 0 ? 24 : 4)));
                 bank = null;
             }
@@ -150,13 +175,21 @@ internal sealed partial class MainWindow
             double dt = Math.Min(.12,elapsed.Elapsed.TotalSeconds);
             elapsed.Restart();
             if (ActualWidth < 1 || ActualHeight < 1) return;
+            phase += dt;
             Settle(dt);
-            int target = Math.Clamp((int)(ActualWidth*ActualHeight/5200),16,flakes.Length);
+            int target = Math.Clamp((int)(ActualWidth*ActualHeight/3600),16,flakes.Length);
             while (count < target) flakes[count++] = Spawn(true);
             count = target;
             for (int i=0;i<count;i++)
             {
                 ref var f = ref flakes[i];
+                // Keep the particle lifetime independent of the height of the bank.
+                if (f.Landed)
+                {
+                    f.Y += f.Speed*dt;
+                    if (f.Y >= ActualHeight) f = Spawn(false);
+                    continue;
+                }
                 f.Phase += f.Frequency*dt;
                 f.X += (f.Wind+Math.Sin(f.Phase)*f.Swing)*dt;
                 f.Y += f.Speed*dt;
@@ -164,7 +197,7 @@ internal sealed partial class MainWindow
                 int index = Math.Clamp((int)Math.Round(f.X*128/ActualWidth),0,128);
                 if (f.Y + f.Radius < ActualHeight-heights[index]) continue;
                 ChangeDepth(f.X,Range(18,34),Range(.45,1.05));
-                f = Spawn(false);
+                f.Landed = true;
             }
             InvalidateVisual();
         }
@@ -188,12 +221,36 @@ internal sealed partial class MainWindow
             return shape;
         }
 
+        static readonly Pen wire = new(new SolidColorBrush(Color.FromRgb(35,76,54)),1);
+        static readonly Brush[] bulbs = [Brushes.Salmon, Brushes.Gold, Brushes.Turquoise, Brushes.CornflowerBlue, Brushes.Plum];
+        void Lights(DrawingContext dc)
+        {
+            int n = Math.Max(8,(int)(ActualWidth/24));
+            Point At(int i) => new(i*ActualWidth/n,2+5*Math.Pow(Math.Sin(i*Math.PI/6),2));
+            for (int i=1;i<=n;i++)
+            {
+                var p = At(i);
+                dc.DrawLine(wire,At(i-1),p);
+                if (i==n) break;
+                var color = bulbs[i%bulbs.Length];
+                p.Y += 2;
+                dc.PushOpacity(.83+.16*Math.Sin(phase*1.6+i*7));
+                dc.PushOpacity(.13);
+                dc.DrawEllipse(color,null,p,5,5.5);
+                dc.Pop();
+                dc.DrawEllipse(color,null,p,2,2.6);
+                dc.Pop();
+            }
+        }
+
         protected override void OnRender(DrawingContext dc)
         {
-            if (!timer.IsEnabled) return;
+            if (!enabled || paused) return;
+            Lights(dc);
             for (int i=0;i<count;i++)
             {
                 ref var f = ref flakes[i];
+                if (f.Landed) continue;
                 dc.PushOpacity(f.Alpha);
                 dc.DrawEllipse(Light ? Brushes.SlateGray : Brushes.White,null,new Point(f.X,f.Y),f.Radius,f.Radius);
                 dc.Pop();

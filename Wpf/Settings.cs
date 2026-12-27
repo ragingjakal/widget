@@ -7,11 +7,23 @@ namespace DesktopWidget;
 
 internal sealed partial class MainWindow
 {
+    CheckBox? holidaySwitch;
+    Action? restoreSnow;
+    void StopHoliday()
+    {
+        restoreSnow = null;
+        Pref.Snow = Pref.Blizzard = false;
+        if (preview != null) preview.Snow = preview.Blizzard = false;
+        if (holidaySwitch != null) holidaySwitch.IsChecked = false;
+        snow.Enabled = snow.Blizzard = false;
+    }
+
     void OpenSettings()
     {
         if (settings) return;
         Save();
         settings = true;
+        restoreSnow = Pref.Snow ? snow.Snapshot() : null;
         RenderShell();
         ShowPage(1);
         if (cache.Currency == null) Refresh();
@@ -21,6 +33,11 @@ internal sealed partial class MainWindow
     {
         refreshCatalog = null;
         settings = false;
+        if (preview != Pref && (preview?.Snow != Pref.Snow || preview?.Blizzard != Pref.Blizzard)) restoreSnow?.Invoke();
+        restoreSnow = null;
+        preview = null;
+        holidaySwitch = null;
+        Theme();
         RenderShell();
         ShowPage(-1);
     }
@@ -32,7 +49,6 @@ internal sealed partial class MainWindow
         loading.Clear();
         chart = null;
         if (!Pref.Modules.Contains(active)) active = Pref.Modules[0];
-        Theme();
         Listen();
         Topmost = Pref.Topmost;
         TrayMenu();
@@ -46,11 +62,11 @@ internal sealed partial class MainWindow
     FrameworkElement SettingsView()
     {
         int version = pageVersion;
-        var draft = Pref.Copy();
+        var draft = preview = Pref.Copy();
         var root = new DockPanel();
         var buttons = Columns(-1,-1.3);
         buttons.Margin = new(0,5,0,2);
-        var cancel = ActionButton(T("Назад","Back"),CloseSettings);
+        var cancel = ActionButton(T("Отмена","Cancel"),CloseSettings);
         cancel.Margin = new(0,0,5,0);
         cancel.Background = B("Field");
         Add(buttons,cancel,0);
@@ -142,13 +158,50 @@ internal sealed partial class MainWindow
         Heading(NameOf("clipboard"));
         list.Children.Add(Card(privacy));
         Heading(T("Вид и язык","Appearance and language"));
-        var snowMode = Check(T("Новогодний снег","Holiday snow"),draft.Snow);
+        var snowMode = holidaySwitch = Check(T("Новогодний режим","Holiday mode"),draft.Snow);
+        var presses = new Queue<long>(10);
+        bool pressed = false;
+        snowMode.PreviewMouseLeftButtonDown += (_,_) => pressed = true;
+        snowMode.PreviewMouseLeftButtonUp += (_,_) =>
+            Dispatcher.InvokeAsync(() => pressed = false);
+        snowMode.PreviewKeyDown += (_,e) => pressed = !e.IsRepeat && e.Key == System.Windows.Input.Key.Space;
+        snowMode.LostKeyboardFocus += (_,_) => pressed = false;
+        var message = Text("",11,"Gain");
+        message.Visibility = Visibility.Collapsed;
+        void PreviewHoliday(object sender,RoutedEventArgs args)
+        {
+            draft.Snow = snowMode.IsChecked == true;
+            if (!draft.Snow) draft.Blizzard = false;
+            snow.Blizzard = draft.Blizzard;
+            snow.Enabled = draft.Snow;
+        }
+        snowMode.Checked += PreviewHoliday;
+        snowMode.Unchecked += PreviewHoliday;
+        snowMode.Click += (_,_) =>
+        {
+            if (pressed)
+            {
+                long now = Environment.TickCount64;
+                while (presses.TryPeek(out long first) && now-first > 1000) presses.Dequeue();
+                presses.Enqueue(now);
+            }
+            pressed = false;
+            draft.Blizzard = presses.Count == 10;
+            if (draft.Blizzard)
+            {
+                presses.Clear();
+                snowMode.IsChecked = true;
+                message.Text = T("Метель! Выключить можно в трее.","Blizzard! Turn it off in the tray.");
+            }
+            message.Visibility = draft.Blizzard ? Visibility.Visible : Visibility.Collapsed;
+            snow.Blizzard = draft.Blizzard;
+        };
+        snowMode.Unchecked += (_,_) => message.Visibility = Visibility.Collapsed;
         var top = Check(T("Поверх всех окон","Always on top"), draft.Topmost);
         list.Children.Add(ThemePicker(draft));
         list.Children.Add(snowMode);
+        list.Children.Add(message);
         list.Children.Add(top);
-        var usage=Check(T("CPU и RAM виджета","Widget CPU and RAM"),draft.ShowProcessUsage);
-        list.Children.Add(usage);
         Heading(T("Только просмотр","View only"));
         var shortcutEnabled = Check(T("Глобальная клавиша","Global shortcut"),draft.ViewShortcut.Length>0);
         var shortcut = new TextBox { Height=27, MaxLength=32, IsEnabled=shortcutEnabled.IsChecked==true,
@@ -192,7 +245,6 @@ internal sealed partial class MainWindow
             draft.Currencies = currencies.ToArray();
             draft.MetricsShown = sensors.Where(p => p.Value.IsChecked == true).Select(p => p.Key).ToArray();
             draft.ProbeGateway = probe.IsChecked == true;
-            draft.ShowProcessUsage = usage.IsChecked==true;
             draft.Topmost = top.IsChecked == true;
             draft.Snow = snowMode.IsChecked == true;
             draft.TaskTools = taskTools.IsChecked == true;

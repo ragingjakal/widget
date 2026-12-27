@@ -51,8 +51,14 @@ internal sealed partial class MainWindow
     bool FitNavigation()
     {
         double w = Math.Max(0,ActualWidth-36), h = Math.Max(0,ActualHeight-105);
-        double content = Math.Clamp(Math.Min(w/342,h/212),1,1.85);
-        double chrome = 1 + .42*(content-1);
+        // LayoutTransform measures vector content at the new size. Snap the base
+        // text em to device pixels, then return to DIPs before WPF renders glyphs.
+        double dpi = VisualTreeHelper.GetDpi(this).DpiScaleY;
+        double EmScale(double scale,double em) =>
+            Math.Clamp(Math.Round(em*scale*dpi)/(em*dpi),1,1.85);
+        double content = EmScale(Math.Clamp(Math.Min(w/342,h/212),1,1.85),12);
+        double chrome = EmScale(1 + .42*(content-1),16);
+        snow.PanelDepth = tabBar.ActualHeight > 0 ? tabBar.ActualHeight*chrome+8 : snow.PanelDepth;
         pageScale.ScaleX = pageScale.ScaleY = content;
         chromeScale.ScaleX = chromeScale.ScaleY = chrome;
         double slot = (ActualWidth-20)/chrome/Math.Max(1,tabs.Count);

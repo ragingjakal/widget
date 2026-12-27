@@ -16,19 +16,11 @@ internal sealed partial class MainWindow
             try{Arithmetic.Evaluate(bad);throw new Exception("accepted "+bad);}
             catch(Exception e) when(e is ArithmeticException or FormatException){Assert(true,"rejected");}
         }
-        Assert(Arithmetic.ConvertUnit("volume","m³","mm³",1)==1000000000,"volume");
-        Assert(Arithmetic.ConvertUnit("volume","cm³","ml",1)==1,"ml");
-        Assert(Arithmetic.ConvertUnit("area","km²","mm²",1)==1000000000000,"area");
-        Assert(Arithmetic.ConvertUnit("temperature","°F","K",32)==273.15m,"temperature");
-        Assert(Arithmetic.ConvertUnit("speed","km/h","m/s",36)==10,"speed");
-        Assert(Arithmetic.ConvertUnit("length","ft","cm",1)==30.48m,"length");
-        Assert(Arithmetic.ConvertUnit("mass","kg","mg",1)==1000000,"mass");
         Pref.Modules=["calculator"];
         active="calculator";
         foreach(int width in new[]{280,420,900})
         {
             Width=width;Height=width==280?260:500;
-            convertMode=false;
             RenderShell();
             ShowPage();
             await Dispatcher.Yield(DispatcherPriority.ContextIdle);
@@ -37,9 +29,7 @@ internal sealed partial class MainWindow
             Assert(calcInput=="3","button arithmetic");
             Click("÷"); Click("0"); Click("=");
             Assert(All<TextBlock>(current!).Any(t=>t.Text=="Деление на ноль"),"zero error");
-            Click("Единицы");
-            await Dispatcher.Yield(DispatcherPriority.ContextIdle);
-            Assert(All<ComboBox>(current!).Count()==3 && All<TextBox>(current!).Last().Text=="0,1","converter");
+            Assert(!All<ComboBox>(current!).Any(),"no unit picker");
         }
     }
 }

@@ -1,7 +1,8 @@
 #requires -Version 7.5
 param(
-    [Parameter(Mandatory)][string]$E2Dir,
-    [Parameter(Mandatory)][string]$BridgeDir,
+    [Parameter(Mandatory,ParameterSetName='Bridge')][string]$E2Dir,
+    [Parameter(Mandatory,ParameterSetName='Bridge')][string]$BridgeDir,
+    [Parameter(Mandatory,ParameterSetName='Beta')][string]$PreviousBetaDir,
     [Parameter(Mandatory)][string]$BetaDir,
     [switch]$UserProfile,
     [switch]$FailStartup
@@ -34,7 +35,7 @@ function Assert-Publisher([byte[]]$Message,[string]$Signature) {
     }
 }
 
-function Read-Package([string]$Dir,[string]$Version,[string]$Label,[string]$Manifest) {
+function Read-Package([string]$Dir,[string]$Version,[string]$Label,[string]$Manifest,[switch]$Extract) {
     $folder=(Resolve-Path -LiteralPath $Dir).Path
     $manifestPath=Join-Path $folder $Manifest
     $zip=Join-Path $folder "DesktopWidget-$Label-win-x64.zip"
@@ -64,7 +65,7 @@ function Read-Package([string]$Dir,[string]$Version,[string]$Label,[string]$Mani
                 try { $files.Add($entry.FullName,[Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($source))) }
                 finally { $source.Dispose() }
             }
-            if($Version -eq '1.2.0-e.2'){[IO.Compression.ZipFileExtensions]::ExtractToDirectory($archive,$root)}
+            if($Extract){[IO.Compression.ZipFileExtensions]::ExtractToDirectory($archive,$root)}
         } finally { $archive.Dispose() }
     } finally { $stream.Dispose() }
     return @{Version=$Version;Files=$files;Zip=$zip;Manifest=$manifestPath}
@@ -138,13 +139,13 @@ function Invoke-FixtureUpdate($Target,[switch]$BlockStartup) {
                 Start-Sleep -Milliseconds 35
                 if($worker.HasExited){throw 'Helper exited before recovery'}
                 if((Test-Path -LiteralPath $failure) -and
-                    [Diagnostics.FileVersionInfo]::GetVersionInfo($exe).ProductVersion.Split('+')[0] -eq $bridge.Version){
+                    [Diagnostics.FileVersionInfo]::GetVersionInfo($exe).ProductVersion.Split('+')[0] -eq $prior.Version){
                     $lock.Dispose()
                     $lock=$null
                     break
                 }
             } while([DateTime]::UtcNow -lt $deadline)
-            if($lock){throw 'Startup did not fail and restore the bridge in time'}
+            if($lock){throw 'Startup did not fail and restore the prior version in time'}
         }
         if(!$worker.WaitForExit(180000) -or $worker.ExitCode -ne 0){throw "Update helper failed $helper"}
         $worker.Dispose()
@@ -154,21 +155,28 @@ function Invoke-FixtureUpdate($Target,[switch]$BlockStartup) {
 $rsa=[Security.Cryptography.RSA]::Create()
 try {
     $rsa.ImportFromPem([IO.File]::ReadAllText((Join-Path $PSScriptRoot '../Wpf/publisher.pem')))
-    $e2=Read-Package $E2Dir '1.2.0-e.2' '1.2.e2' 'channel.json'
-    $bridge=Read-Package $BridgeDir '1.2.0-e.3' '1.2.e3' 'channel.json'
-    $beta=Read-Package $BetaDir '1.5.0-beta.1' '1.5.0-beta.1' 'catalog-v1.json'
+    if($PreviousBetaDir){
+        $initial=Read-Package $PreviousBetaDir '1.5.0-beta.1' '1.5.0-beta.1' 'catalog-v1.json' -Extract
+        $beta=Read-Package $BetaDir '1.6.0-beta.1' '1.6.0-beta.1' 'catalog-v1.json'
+    } else {
+        $initial=Read-Package $E2Dir '1.2.0-e.2' '1.2.e2' 'channel.json' -Extract
+        $bridge=Read-Package $BridgeDir '1.2.0-e.3' '1.2.e3' 'channel.json'
+        $beta=Read-Package $BetaDir '1.5.0-beta.1' '1.5.0-beta.1' 'catalog-v1.json'
+    }
 } finally { $rsa.Dispose() }
 
 try {
-    Assert-Installation $root $e2
+    Assert-Installation $root $initial
     $seed=@{settings=@{width=200;height=340;theme='navy';modules=@('notes','tasks');timer_seconds=987}
         notes='Заметка e2';tasks=@(@{text='Проверка задачи';done=$false});reminders=@()}
     $seed | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath $profile -Encoding utf8NoBOM
     $launch=@{}
     if(!$UserProfile){ $launch.ArgumentList=$mode }
     Start-Process -FilePath $exe -WorkingDirectory $root @launch -WindowStyle Hidden
-    Wait-Installation $e2 $seed.notes
+    Wait-Installation $initial $seed.notes
+    $prior=$initial
     foreach($target in @($bridge,$beta)){
+        if(!$target){continue}
         # A fresh width correction proves that this particular launch read and saved the portable profile.
         $state=Get-Content -LiteralPath $profile -Raw | ConvertFrom-Json
         $state.notes="Заметка перед $($target.Version)"
@@ -177,14 +185,14 @@ try {
         $block=$FailStartup -and $target.Version -eq $beta.Version
         Invoke-FixtureUpdate $target -BlockStartup:$block
         if($block){
-            Wait-Installation $bridge $state.notes
+            Wait-Installation $prior $state.notes
             Assert-Installation $previous $beta
             Write-Output 'PASS rejected startup and automatic rollback'
         } else {
             if(Test-Path -LiteralPath $failure){throw 'Unexpected failed startup'}
             Wait-Installation $target $state.notes
-            if($target.Version -eq $bridge.Version){Assert-Installation $previous $e2}
-            else {Assert-Installation $previous $bridge}
+            Assert-Installation $previous $prior
+            $prior=$target
         }
     }
 } finally {

@@ -221,6 +221,7 @@ internal sealed partial class MainWindow
             (registeredKey.Length==0 ? "" : "   "+registeredKey)) { Checked=viewOnly };
         viewItem.Click += (_,_) => { if (!IsVisible) Reveal(); SetViewOnly(!viewOnly); };
         menu.Items.Add(viewItem);
+        menu.Items.Add(T("Выключить новогодний режим","Turn off holiday mode"), null, (_,_) => StopHoliday());
         menu.Items.Add(T("Показать / скрыть", "Show / hide"), null, (_, _) => Toggle());
         menu.Items.Add(T("Обновить", "Refresh"), null, (_, _) => Refresh());
         menu.Items.Add(T("Настройки", "Settings"), null, (_, _) => { SetViewOnly(false); Reveal(); OpenSettings(); });
