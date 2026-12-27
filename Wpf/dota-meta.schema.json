@@ -120,8 +120,7 @@
                 "Power Treads",
                 "Phase Boots"
               ]
-            },
-            "minItems": 1
+            }
           },
           "relics": {
             "type": "array",
@@ -711,7 +710,27 @@
               "minLength": 1
             }
           }
-        }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "id": {
+                  "not": {
+                    "const": "legacy"
+                  }
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "items": {
+                  "minItems": 1
+                }
+              }
+            }
+          }
+        ]
       }
     }
   }

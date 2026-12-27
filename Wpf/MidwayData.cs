@@ -129,6 +129,9 @@ internal sealed class MidwayData
                     Check(p.Value,child,path+"."+p.Name);
                 }
                 Require(names.Count>=Limit("minProperties",0)&&names.Count<=Limit("maxProperties",31),"неверное число записей");
+                // Only a primary guide migrated from v1 can have no item data.
+                if(spec.TryGetProperty("allOf",out _) && value.GetProperty("id").GetString()!="legacy")
+                    Require(value.GetProperty("items").GetArrayLength()>0,"пустой список предметов");
                 if(spec.TryGetProperty("if",out _))
                     Require((value.GetProperty("victory").GetString()=="")==(value.GetProperty("report").GetString()==""),
                         "победу и ссылку на отчёт заполняйте вместе");

@@ -107,6 +107,18 @@ internal sealed partial class MainWindow
         var legacy=migrated.Heroes["Snapfire"];
         Assert(migrated.SchemaVersion==2 && legacy.Id=="legacy" && legacy.Alternatives is null &&
             legacy.Title==original.Title && legacy.Items.SequenceEqual(original.Items),"v1 upgrade");
+        var oldItems=snap["items"]!.DeepClone();
+        snap["items"]=new JsonArray();
+        File.WriteAllText(bad,root.ToJsonString());
+        var isolated=new MidwayData(Path.Combine(folder,"empty-v1"));
+        var incomplete=isolated.ReadMeta(bad);
+        isolated.Update(incomplete);
+        var emptyExport=Path.Combine(folder,"empty-v1-export.json");
+        isolated.Export(emptyExport,true);
+        var imported=db.ReadMeta(emptyExport).Heroes["Snapfire"];
+        Assert(imported.Id=="legacy" && imported.Items.Length==0 &&
+            imported.Augments.SequenceEqual(original.Augments),"empty v1 items survive export");
+        snap["items"]=oldItems;
         root["schemaVersion"]=2;
         Reject(root.ToJsonString());
         foreach(var id in new[]{"","Axe","9start","bad_id","abc\n",new string('a',41)})

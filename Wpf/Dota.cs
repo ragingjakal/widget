@@ -245,7 +245,7 @@ internal sealed partial class MainWindow
                 foreach(var option in primary.Variants())
                 {
                     var tab=Chip(option.Title,()=>{midwayVariants[name]=option.Id;showMine=false;Detail();},!own&&guide==option);
-                    tab.Content=Paragraph(option.Title,!own&&guide==option?"Ink":"Muted",11);
+                    tab.Content=Paragraph(option.Title,!own&&guide==option?"Back":"Ink",11);
                     tab.MaxWidth=208;
                     variants.Children.Add(tab);
                 }
@@ -263,6 +263,7 @@ internal sealed partial class MainWindow
             var items=picks.Where(p=>p.Type=="items").Select((p,i)=>p with {
                 Note=(i+1)+" · "+data.Catalog["items"][p.Name].Hint }).ToList();
             if(items.Count>0) Section("Ядро",PickList(items.Take(3),false));
+            else Section(Category("items"),Paragraph(T("Нет данных в v1","No item data in v1"),"Muted"));
             if(items.Count>3) Section("По ситуации · нажмите для пояснения",PickList(items.Skip(3),false));
             foreach(var t in new[]{"souvenirs","relics","augments"})
             {
