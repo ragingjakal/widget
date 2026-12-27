@@ -11,7 +11,7 @@ namespace DesktopWidget;
 
 internal static partial class WidgetUpdate
 {
-    internal const string BridgeVersion = "2.0.0-e.1", FirstBeta = "2.0.0-beta.1";
+    internal const string BridgeVersion = "1.2.0-e.3", FirstBeta = "1.5.0-beta.1";
     internal static readonly string VersionText = Assembly.GetExecutingAssembly()
         .GetCustomAttribute<AssemblyInformationalVersionAttribute>()!.InformationalVersion.Split('+')[0];
     internal static bool Beta => Parse(VersionText).Channel == "beta";
@@ -35,7 +35,8 @@ internal static partial class WidgetUpdate
             match.Groups[5].Success ? Part(5) : 0);
     }
     internal static bool Upgrade(string current, string target) =>
-        current == BridgeVersion ? target == FirstBeta : Parse(target).CompareTo(Parse(current)) > 0 && target != BridgeVersion;
+        Parse(target).Rank!=1 && Parse(target).CompareTo(Parse(FirstBeta))>=0 &&
+        Parse(target).CompareTo(Parse(current))>0;
 
     internal sealed record Release(string Channel, string Version, string Sha256, string Signature)
     {
@@ -140,7 +141,7 @@ internal static partial class WidgetUpdate
                 Parse(e.Version).Channel != channel || !DateOnly.TryParseExact(e.Date, "yyyy-MM-dd",
                     CultureInfo.InvariantCulture, DateTimeStyles.None, out _) ||
                 e.Kind is not ("modern" or "history" or "launcher") ||
-                (e.Kind == "modern" && generation == "wpf" && (Parse(e.Version).Major < 2 || Parse(e.Version).Rank == 1)) ||
+                (e.Kind == "modern" && generation == "wpf" && (Parse(e.Version).CompareTo(Parse(FirstBeta))<0 || Parse(e.Version).Rank == 1)) ||
                 (e.Kind == "history" ? e.Sha256 != "" || e.Url != "" :
                     !IsHash(e.Sha256) || e.Url != prefix + PackageName(generation, e.Version)))
                 throw new InvalidDataException("Invalid catalog entry");

@@ -1,16 +1,18 @@
-param([string]$Destination = (Join-Path $PSScriptRoot '..\dist'))
+param([string]$Destination = (Join-Path $PSScriptRoot '..\dist'),[switch]$Bridge)
 
 $ErrorActionPreference = 'Stop'
-$dist = [IO.Directory]::CreateDirectory($Destination).FullName
+$dist = [IO.Directory]::CreateDirectory($ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Destination)).FullName
 $publish = Join-Path $dist 'app'
 $project = Join-Path $PSScriptRoot 'DesktopWidget.csproj'
 $version=([xml](Get-Content $project -Raw)).Project.PropertyGroup.Version
+if ($Bridge) { $version='1.2.0-e.3' }
 if ($version -match '^(\d+\.\d+)\.0-e\.(\d+)$') { $label="$($Matches[1]).e$($Matches[2])" }
-elseif ($version -match '^\d+\.\d+\.\d+$') { $label=$version }
+elseif ($version -match '^\d+\.\d+\.\d+(-beta\.[1-9]\d*)?$') { $label=$version }
 else { throw "Invalid version $version" }
 $zip=Join-Path $dist "DesktopWidget-$label-win-x64.zip"
 if(Test-Path -LiteralPath $zip){throw "Already exists: $zip"}
-dotnet publish $project -c Release -r win-x64 --self-contained true -o $publish -p:UseSharedCompilation=false
+$fileVersion=if($Bridge){'1.2.0.3'}else{($version -replace '-beta\.','.') }
+dotnet publish $project "-p:Version=$version" "-p:FileVersion=$fileVersion" -c Release -r win-x64 --self-contained true -o $publish -p:UseSharedCompilation=false
 if ($LASTEXITCODE -ne 0) { throw 'Ошибка сборки Desktop Widget' }
 
 $assets = Get-Content -Raw (Join-Path $PSScriptRoot 'obj/project.assets.json') | ConvertFrom-Json

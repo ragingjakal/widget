@@ -19,6 +19,8 @@ internal static class Program
     public static void Main(string[] args)
     {
         if (WidgetUpdate.Helper(args)) return;
+        string? readiness=args.Length>=2 && args[0]=="--update-ready" && Guid.TryParseExact(args[1],"N",out _)
+            ? @"Local\DesktopWidget.Ready."+args[1] : null;
         bool portable=args.Contains("--portable");
         string instance=Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(
             System.Text.Encoding.UTF8.GetBytes(AppContext.BaseDirectory.ToUpperInvariant())));
@@ -39,9 +41,20 @@ internal static class Program
         }
         catch (Exception ex)
         {
+            if(readiness!=null) return;
             MessageBox.Show($"Не удалось открыть виджет. Файлы профиля сохранены.\nCould not open widget. Profile files are intact.\n{ex.Message}",
                 "Desktop Widget", MessageBoxButton.OK, MessageBoxImage.Error);
             return;
+        }
+        if(readiness!=null)
+        {
+            void Ready(object? sender,EventArgs e)
+            {
+                window.ContentRendered-=Ready;
+                if(EventWaitHandle.TryOpenExisting(readiness,out var handle))
+                    using(handle) handle.Set();
+            }
+            window.ContentRendered+=Ready;
         }
         var wait = ThreadPool.RegisterWaitForSingleObject(show, (_, _) =>
             app.Dispatcher.InvokeAsync(window.Reveal), null, Timeout.Infinite, false);

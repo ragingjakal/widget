@@ -6,7 +6,7 @@ internal sealed partial class MainWindow
 {
     string ChannelPath=>Path.Combine(store.Folder,"channel.txt");
     string? selectedChannel;
-    WidgetUpdate.Release? available;
+    WidgetUpdate.Choice? available;
     string updateInfo="";
     Action? refreshUpdate;
     int checkNumber;
@@ -38,11 +38,11 @@ internal sealed partial class MainWindow
         refreshUpdate?.Invoke();
         try
         {
-            var result=await WidgetUpdate.Check(Channel,shutdown.Token);
+            var result=await WidgetUpdate.FetchCatalog("wpf",Channel,shutdown.Token);
             if(ticket!=checkNumber || shuttingDown) return;
-            updateInfo="В канале "+result.Version.Replace(".0-e.",".e");
-            if(WidgetUpdate.Available(result)) available=result;
-            else updateInfo+=" · обновлений нет";
+            available=result.Latest(WidgetUpdate.VersionText);
+            updateInfo=available==null ? T("Обновлений нет","Up to date") :
+                T("Проверена подпись · ","Signature verified · ")+available.Item.Date;
         }
         catch(Exception ex)
         {
@@ -70,7 +70,7 @@ internal sealed partial class MainWindow
             }
             catch(Exception e) { MessageBox.Show(this,e.Message); }
         }
-        async void Install(WidgetUpdate.Release release)
+        async void Install(WidgetUpdate.Choice release)
         {
             if(installing || offline || release!=available || release.Channel!=Channel) return;
             var decision=MessageBox.Show(this,T(
@@ -144,7 +144,19 @@ internal sealed partial class MainWindow
                     {
                         string compatibility=choice.Historical ? T("Только справка","History only") :
                             choice.SideBySide ? T("Нужен загрузчик","Launcher required") :
-                            T("Установка пока недоступна","Installation unavailable");
+                            choice.Item.Version==WidgetUpdate.VersionText ? T("Установлена","Installed") :
+                            WidgetUpdate.Upgrade(WidgetUpdate.VersionText,choice.Item.Version)
+                                ? T("Совместима","Compatible") : T("Понижение недоступно","Downgrade unavailable");
+                        if(!choice.Historical && !choice.SideBySide && choice.Channel==Channel &&
+                            WidgetUpdate.Upgrade(WidgetUpdate.VersionText,choice.Item.Version))
+                            versions.Children.Add(Chip(T("Выбрать ","Select ")+choice.Item.Label,()=>{
+                                if(installing || choice.Channel!=Channel) return;
+                                checkNumber++;
+                                available=choice;
+                                updateInfo=T("Выбрана версия ","Selected ")+choice.Item.Label;
+                                Render();
+                                box.BringIntoView();
+                            }));
                         versions.Children.Add(Paragraph($"{choice.Item.Label} · {choice.Item.Date} · {compatibility}","Muted",11));
                     }
                 }
@@ -167,11 +179,14 @@ internal sealed partial class MainWindow
             }
             box.Children.Add(choices);
             box.Children.Add(Paragraph(T("Канал сохраняется сразу","Channel saved immediately"),"Muted",11));
+            if(File.Exists(Path.Combine(WidgetUpdate.Root,".widget-update-failed")))
+                box.Children.Add(Paragraph(T("Последнее обновление не завершено. Сохранена прежняя версия.",
+                    "The last update failed. The previous version was retained."),"Warning",11));
             if(updateInfo!="") box.Children.Add(Paragraph(updateInfo,"Muted",11));
             if(!installing)
             {
                 box.Children.Add(ActionButton(T("Проверить обновления","Check for updates"),()=>_=CheckChannel()));
-                if(available is {} release) box.Children.Add(ActionButton(T("Установить ","Install ")+WidgetUpdate.Display(release.Version),()=>Install(release),primary:true));
+                if(available is {} release) box.Children.Add(ActionButton(T("Установить ","Install ")+release.Item.Label,()=>Install(release),primary:true));
                 box.Children.Add(ActionButton(T("Выбрать версию","Choose version"),Browse));
                 box.Children.Add(versions);
             }

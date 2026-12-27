@@ -1,10 +1,12 @@
 param(
     [Parameter(Mandatory)][string]$Archive,
-    [Parameter(Mandatory)][string]$KeyPath
+    [Parameter(Mandatory)][string]$KeyPath,
+    [switch]$Bridge
 )
 $ErrorActionPreference='Stop'
-$version=([xml](Get-Content "$PSScriptRoot/DesktopWidget.csproj" -Raw)).Project.PropertyGroup.Version
-$channel='stable'
+if(!$Bridge){throw 'Use SignBetaCatalog.ps1 for SemVer beta packages'}
+$version='1.2.0-e.3'
+$channel='beta'
 $label=$version
 if($version -match '^(\d+\.\d+)\.0-e\.(\d+)$') {
     $channel='beta'

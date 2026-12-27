@@ -26,11 +26,11 @@ internal static class CatalogChecks
             "2.0.0-beta.10","2.0.0-e.1","2.0.0","2.0.1-beta.1","2.0.1"];
         Assert(ordered.Reverse().OrderBy(Parse).SequenceEqual(ordered), "SemVer numeric precedence");
         Assert(Display("1.2.0-e.2") == "1.2.e2" && Display(FirstBeta) == FirstBeta, "display labels");
-        Assert(PackageName("wpf", BridgeVersion) == "DesktopWidget-2.0.e1-win-x64.zip", "legacy ZIP");
-        Assert(PackageName("wpf", FirstBeta) == "DesktopWidget-2.0.0-beta.1-win-x64.zip", "modern ZIP");
-        Assert(Upgrade(BridgeVersion, FirstBeta) && !Upgrade(BridgeVersion, "2.0.0-beta.2") &&
+        Assert(PackageName("wpf", BridgeVersion) == "DesktopWidget-1.2.e3-win-x64.zip", "legacy ZIP");
+        Assert(PackageName("wpf", FirstBeta) == "DesktopWidget-1.5.0-beta.1-win-x64.zip", "modern ZIP");
+        Assert(Upgrade(BridgeVersion, FirstBeta) && Upgrade(BridgeVersion, "1.5.1-beta.1") && !Upgrade(BridgeVersion,"1.4.4-beta.1") &&
             !Upgrade(FirstBeta, BridgeVersion) && !Upgrade("2.0.0", FirstBeta) &&
-            Upgrade(FirstBeta, "2.0.0") && !Upgrade(FirstBeta, "1.2.0"), "exact bridge edge and stable crossing");
+            Upgrade(FirstBeta, "2.0.0") && !Upgrade(FirstBeta, "1.2.0"), "bridge floor and stable crossing");
         foreach (var invalid in new[] {"2.0.0-beta.01","2.0.0-beta.0","2.0.0-e.0","01.1.1","1.2.e2",
             "2.0.0-beta.1+other"," 1.2.0","1.2.1-e.2","1.2.0\n","1.２.0"})
             Reject(() => Parse(invalid), invalid);
@@ -47,7 +47,7 @@ internal static class CatalogChecks
         using var other = RSA.Create(2048);
         const long now = 1800000000;
         var item = new Entry(FirstBeta, FirstBeta, "2027-01-15", "modern", new string('A',64),
-            Releases + "widget-beta/DesktopWidget-2.0.0-beta.1-win-x64.zip");
+            Releases + "widget-beta/DesktopWidget-1.5.0-beta.1-win-x64.zip");
         var old = new Entry("1.2.0-e.2", "1.2.e2", "2026-01-01", "history", "", "");
         var c = new Catalog(1, "DesktopWidget", "wpf", "beta", "win-x64", 12, now, now + 86400, [old,item]);
         byte[] EnvelopeOf(byte[] payload, string domain = "DesktopWidget|catalog|1\n")
@@ -88,7 +88,7 @@ internal static class CatalogChecks
         foreach (var invalid in new[] { item with { Url = item.Url + "?test" }, item with { Sha256 = new string('a',64) },
             item with { Version = "2.0.0" }, item with { Label = "1.2.e2" }, item with { Kind = "history" },
             item with { Date = "2026-02-29" }, item with { Kind = "other" }, old with { Kind = "modern" },
-            old with { Version = BridgeVersion, Label = "2.0.e1" } })
+            old with { Version = BridgeVersion, Label = "1.2.e3" } })
             Reject(() => Check(Pack(c with { Entries = [invalid] })), "entry constraints");
 
         var stable = c with { Channel = "stable", Sequence = 1, Entries = [

@@ -72,32 +72,49 @@ internal static partial class WidgetUpdate
         }
         throw new IOException("Слишком много перенаправлений");
     }
-    internal static async Task<Release> Check(string channel,CancellationToken token)
+    static Entry SelectPackage(byte[] bytes,string channel,string version)
     {
-        using var data=new MemoryStream();
-        await Get(Route("wpf",channel),"channel.json",data,8192,token);
-        return Verify(data.ToArray(),channel);
+        var catalog=VerifyModern(bytes,"wpf",channel);
+        return catalog.Choices.SingleOrDefault(x=>x.Item.Kind=="modern" &&
+            x.Item.Version==version && Upgrade(VersionText,version))?.Item
+            ?? throw new InvalidDataException("Пакет недоступен для этой версии");
     }
-    internal static async Task Stage(Release? release,CancellationToken token)
+
+    internal static async Task Stage(Choice choice,CancellationToken token)
     {
+        if(Files.Any(file=>!File.Exists(Path.Combine(Root,file))))
+            throw new InvalidDataException("Нужен полный комплект Widget. Установка не начата.");
+        var item=await Task.Run(()=>SelectPackage(choice.Source.Bytes,choice.Channel,choice.Item.Version),token);
         var dir=Directory.CreateDirectory(Path.Combine(Root,".widget-stage-"+Guid.NewGuid().ToString("N"))).FullName;
-        if(release!=null)
+        string zip=Path.Combine(dir,"package.zip");
+        try
         {
-            string zip=Path.Combine(dir,"package.zip");
-            using(var output=File.Create(zip)) await Get(Route("wpf",release.Channel),release.FileName,output,MaxZip,token);
-            await Task.Run(()=>CheckHash(zip,release.Sha256),token);
-            File.WriteAllBytes(Path.Combine(dir,"channel.json"),JsonSerializer.SerializeToUtf8Bytes(release));
+            using(var output=File.Create(zip))
+                await Get(Route("wpf",choice.Channel),PackageName("wpf",item.Version),output,MaxZip,token);
+            await Task.Run(()=>{
+                CheckHash(zip,item.Sha256);
+                File.WriteAllBytes(Path.Combine(dir,"catalog-v1.json"),choice.Source.Bytes);
+                File.WriteAllText(Path.Combine(dir,"target.txt"),item.Version);
+                File.Copy(Environment.ProcessPath!,Path.Combine(dir,"DesktopWidget.exe"));
+            },token);
+            token.ThrowIfCancellationRequested();
+            using var child=StartWidget(dir,Environment.GetCommandLineArgs().Contains("--portable"),choice.Channel,"--apply");
         }
-        else ValidateBackup(Backup(Root));
-        token.ThrowIfCancellationRequested();
-        string helper=Path.Combine(dir,"DesktopWidget.exe");
-        File.Copy(Environment.ProcessPath!,helper);
-        var start=new ProcessStartInfo(helper){UseShellExecute=false};
-        start.ArgumentList.Add(release?.Channel??"rollback");
-        start.ArgumentList.Add("--apply");
-        if(Environment.GetCommandLineArgs().Contains("--portable")) start.ArgumentList.Add("--portable");
-        if(Process.Start(start)==null) throw new IOException("Не удалось запустить обновление");
+        catch
+        {
+            File.Delete(zip);
+            throw;
+        }
     }
+
+    static Process StartWidget(string directory,bool portable,params string[] args)
+    {
+        var start=new ProcessStartInfo(Path.Combine(directory,"DesktopWidget.exe")){UseShellExecute=false,WorkingDirectory=directory};
+        foreach(var arg in args) start.ArgumentList.Add(arg);
+        if(portable) start.ArgumentList.Add("--portable");
+        return Process.Start(start)??throw new IOException("Не удалось запустить виджет");
+    }
+
     static string Hash(string path)
     {
         using var f=File.OpenRead(path);
@@ -159,51 +176,97 @@ internal static partial class WidgetUpdate
             throw;
         }
     }
+    static void WaitForExit(string exe)
+    {
+        for(int i=0;;i++)
+        {
+            try
+            {
+                using var exclusive=File.Open(exe,FileMode.Open,FileAccess.ReadWrite,FileShare.None);
+                return;
+            }
+            catch(IOException) when(i<150) { Thread.Sleep(200); }
+        }
+    }
+
+    static bool LaunchChecked(string parent,bool portable)
+    {
+        string id=Guid.NewGuid().ToString("N");
+        using var ready=new EventWaitHandle(false,EventResetMode.ManualReset,@"Local\DesktopWidget.Ready."+id);
+        using var app=StartWidget(parent,portable,"--update-ready",id);
+        for(int i=0;i<300 && !app.HasExited;i++)
+            if(ready.WaitOne(150)) return !app.WaitForExit(1200);
+        if(!app.HasExited) { app.Kill(); app.WaitForExit(); }
+        return false;
+    }
+
     internal static bool Helper(string[] args)
     {
-        if(args.Length<2 || args[1]!="--apply" || args[0] is not ("stable" or "beta" or "rollback") ||
-            !Regex.IsMatch(Path.GetFileName(Root),@"^\.widget-stage-[a-f0-9]{32}$")) return false;
+        if(args.Length<2 || args[1]!="--apply" || args[0] is not ("stable" or "beta") ||
+            !Regex.IsMatch(Path.GetFileName(Root),@"\A\.widget-stage-[a-f0-9]{32}\z")) return false;
         string parent=Directory.GetParent(Root)!.FullName;
         string exe=Path.Combine(parent,"DesktopWidget.exe");
+        bool portable=args.Contains("--portable"), replaced=false;
+        using var gate=new Mutex(false,@"Local\DesktopWidget.Update."+Convert.ToHexString(
+            SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(parent.ToUpperInvariant()))));
+        try { if(!gate.WaitOne(0)) return true; } catch(AbandonedMutexException) { }
         try
         {
             CheckHash(exe,Hash(Environment.ProcessPath!));
-            for(int i=0;;i++)
-            {
-                try
-                {
-                    using var exclusive=File.Open(exe,FileMode.Open,FileAccess.ReadWrite,FileShare.None);
-                    break;
-                }
-                catch(IOException) when(i<150) { Thread.Sleep(200); }
-            }
-            string input=Backup(parent);
-            if(args[0]=="rollback") ValidateBackup(input);
-            else
-            {
-                var release=Verify(File.ReadAllBytes(Path.Combine(Root,"channel.json")),args[0]);
-                if(!Available(release)) throw new InvalidDataException("Версия устарела");
-                input=Path.Combine(Root,"new");
-                Extract(Path.Combine(Root,"package.zip"),input,release);
-            }
+            WaitForExit(exe);
+            string manifest=Path.Combine(Root,"catalog-v1.json");
+            if(new FileInfo(manifest).Length>CatalogLimit) throw new InvalidDataException("Catalog too large");
+            var bytes=File.ReadAllBytes(manifest);
+            string target=Path.Combine(Root,"target.txt");
+            if(File.Exists(target) && new FileInfo(target).Length>128)
+                throw new InvalidDataException("Invalid target");
+            var version=File.Exists(target) ? File.ReadAllText(target) :
+                VerifyModern(bytes,"wpf",args[0]).Latest(VersionText)?.Item.Version ?? "";
+            var item=SelectPackage(bytes,args[0],version);
+            string input=Path.Combine(Root,"new");
+            Extract(Path.Combine(Root,"package.zip"),input,new Release(args[0],item.Version,item.Sha256,""));
+            CheckHash(exe,Hash(Environment.ProcessPath!));
             ReplaceFiles(parent,Root,input);
+            replaced=true;
+            if(!LaunchChecked(parent,portable)) throw new IOException("Не подтверждён запуск новой версии");
+            try { File.Delete(Path.Combine(parent,".widget-update-failed")); }
+            catch(Exception e) when(e is IOException or UnauthorizedAccessException) { }
         }
-        catch(Exception e)
+        catch(Exception ex)
         {
-            MessageBox.Show(e.Message,"Desktop Widget • обновление не выполнено");
-            return true;
-        }
-        Process.Start(new ProcessStartInfo(exe,args.Contains("--portable")?"--portable":""){WorkingDirectory=parent,UseShellExecute=false});
-        try
-        {
-            File.Delete(Path.Combine(Root,"package.zip"));
-            foreach(var file in Files)
+            try
             {
-                File.Delete(Path.Combine(Root,"older",file));
-                File.Delete(Path.Combine(Root,"new",file));
+                try { AtomicWrite(Path.Combine(parent,".widget-update-failed"),System.Text.Encoding.UTF8.GetBytes(ex.Message)); }
+                catch(Exception e) when(e is IOException or UnauthorizedAccessException) { }
+                if(replaced)
+                {
+                    WaitForExit(exe);
+                    ValidateBackup(Backup(parent));
+                    ReplaceFiles(parent,Path.Combine(Root,"recovery"),Backup(parent));
+                    Thread.Sleep(1000);
+                }
+                CheckHash(exe,Hash(Environment.ProcessPath!));
+                using var restored=StartWidget(parent,portable);
+            }
+            catch(Exception failure)
+            {
+                MessageBox.Show(ex.Message+"\n"+failure.Message,"Desktop Widget • восстановление");
             }
         }
-        catch(IOException) { /* Staging leftovers are never loaded on startup. */ }
+        finally
+        {
+            gate.ReleaseMutex();
+            try
+            {
+                File.Delete(Path.Combine(Root,"package.zip"));
+                foreach(var file in Files)
+                {
+                    File.Delete(Path.Combine(Root,"older",file));
+                    File.Delete(Path.Combine(Root,"new",file));
+                }
+            }
+            catch(Exception e) when(e is IOException or UnauthorizedAccessException) { }
+        }
         return true;
     }
 }
