@@ -8,7 +8,7 @@ internal sealed partial class MainWindow
     internal async Task CheckLayouts()
     {
         var before=Pref.Copy();
-        Assert(!Pref.ClipConsent && !Pref.ClipBackground && !listening,"no implicit clipboard consent");
+        Assert(Pref.ClipConsent == null && Pref.ClipBackground && !listening,"no implicit clipboard consent");
         profile.Notes="fixture";
         Pref.ClipPaused=true;
         Remember(new("fixture"));
@@ -46,7 +46,7 @@ internal sealed partial class MainWindow
         var saved=store.Load();
         string[] expected=["notes","tasks","calculator","json"];
         Assert(!settings && tabs.Keys.SequenceEqual(expected) && saved.Settings.Modules.SequenceEqual(expected),"fixed order");
-        Assert(saved.Settings.Theme==before.Theme && saved.Settings.ClipPaused && !saved.Settings.ClipConsent &&
+        Assert(saved.Settings.Theme==before.Theme && saved.Settings.ClipPaused && saved.Settings.ClipConsent != true &&
             !saved.Settings.ClipBackground && !listening && history.Count==1 && countdown.IsRunning &&
             saved.Notes=="fixture" && saved.Settings.City==before.City,"preserve unrelated settings and state");
         countdown.Reset();

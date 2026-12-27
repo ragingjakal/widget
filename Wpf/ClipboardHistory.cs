@@ -30,7 +30,7 @@ internal sealed partial class MainWindow
         if (source != null && listening) RemoveClipboardFormatListener(source.Handle);
         listening = false;
         clipStatus = "";
-        if (!Pref.ClipConsent || source == null || Pref.ClipPaused || shuttingDown || sleeping ||
+        if (Pref.ClipConsent != true || source == null || Pref.ClipPaused || shuttingDown || sleeping ||
             (!VisualActive && (!Pref.ClipBackground || tray?.Visible != true))) return;
         listening = AddClipboardFormatListener(source.Handle);
         if (!listening) clipStatus = T("Нет доступа к буферу","Clipboard unavailable");
@@ -181,7 +181,7 @@ internal sealed partial class MainWindow
         ClipEntry? preview = null;
         void Draw()
         {
-            statusLine.Text = $"{history.Count}/100 · " + (!Pref.ClipConsent ? T("Сбор выключен","Capture off") : Pref.ClipPaused ? T("Пауза","Paused") :
+            statusLine.Text = $"{history.Count}/100 · " + (Pref.ClipConsent != true ? T("Сбор выключен","Capture off") : Pref.ClipPaused ? T("Пауза","Paused") :
                 clipStatus.Length > 0 ? clipStatus : T("Только этот сеанс","This session only"));
             hint.Visibility = search.Text.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
             list.Children.Clear();

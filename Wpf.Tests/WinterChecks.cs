@@ -37,6 +37,15 @@ internal sealed partial class MainWindow
         var heights = (double[])typeof(SnowLayer).GetField("heights",System.Reflection.BindingFlags.Instance |
             System.Reflection.BindingFlags.NonPublic)!.GetValue(snow)!;
         snow.Blizzard=false;
+        for(int level=0;level<2;level++)
+        {
+            snow.Level=level;
+            for(int i=0;i<2000;i++) settle(.04);
+            Assert(level==0 ? heights.Min()>=9.5 && heights.Max()<=14.5 :
+                heights.Min()>20 && heights.Max()<snow.PanelDepth,"snow cap "+level);
+            origin();
+        }
+        snow.Level=2;
         for(int i=0;i<200;i++) settle(.04);
         var reference=heights.ToArray();
         for(int i=0;i<2000;i++) settle(.04);

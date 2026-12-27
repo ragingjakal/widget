@@ -107,6 +107,7 @@ internal sealed partial class MainWindow
         glassOutline.Visibility = glass ? Visibility.Visible : Visibility.Collapsed;
         glassOutline.BorderBrush = new SolidColorBrush(Tint(clearGlass ? "#35FFFFFF" : "#18000000"));
         snow.Light = Appearance.Theme == "light" || (glass && !clearGlass);
+        snow.Level = Appearance.SnowHeight;
         snow.Blizzard = Appearance.Blizzard;
         snow.Enabled = Appearance.Snow;
     }

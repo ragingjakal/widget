@@ -46,11 +46,12 @@ internal sealed partial class Preferences
     public static readonly string[] StandardTabs = ["currency","crypto","weather","notes","tasks","system","timer"];
     public static readonly string[] Tabs = [..StandardTabs, "network", "reminders", "clipboard", "dota", "calculator", "json"];
     public bool CityPromptSeen { get; set; }
-    public bool ClipConsent { get; set; }
-    public bool ClipBackground { get; set; }
+    public bool? ClipConsent { get; set; }
+    public bool ClipBackground { get; set; } = true;
     public bool ClipPaused { get; set; }
     public bool TaskTools { get; set; }
     public bool HideClips { get; set; } = true;
+    public int SnowHeight { get; set; }
     [JsonIgnore] public bool Snow { get; set; }
     public bool AlarmEnabled { get; set; } = true;
     public int AlarmVolume { get; set; } = 55;

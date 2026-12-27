@@ -33,7 +33,7 @@ internal sealed partial class MainWindow
     {
         refreshCatalog = null;
         settings = false;
-        if (preview != Pref && (preview?.Snow != Pref.Snow || preview?.Blizzard != Pref.Blizzard)) restoreSnow?.Invoke();
+        if (preview != Pref) restoreSnow?.Invoke();
         restoreSnow = null;
         preview = null;
         holidaySwitch = null;
@@ -145,7 +145,7 @@ internal sealed partial class MainWindow
         var taskTools = Check(T("Фильтр и отмена удаления","Filter and undo delete"),draft.TaskTools);
         Section("tasks",taskTools);
         var privacy = new StackPanel();
-        var capture=Check(T("Записывать буфер","Capture clipboard"),draft.ClipConsent);
+        var capture=Check(T("Записывать буфер","Capture clipboard"),draft.ClipConsent ?? true);
         var background=Check(T("В трее и при сворачивании","In tray and minimized"),draft.ClipBackground);
         privacy.Children.Add(capture);
         privacy.Children.Add(background);
@@ -159,7 +159,7 @@ internal sealed partial class MainWindow
         list.Children.Add(Card(privacy));
         Heading(T("Вид и язык","Appearance and language"));
         var snowMode = holidaySwitch = Check(T("Новогодний режим","Holiday mode"),draft.Snow);
-        var presses = new Queue<long>(10);
+        var presses = new Queue<long>(5);
         bool pressed = false;
         snowMode.PreviewMouseLeftButtonDown += (_,_) => pressed = true;
         snowMode.PreviewMouseLeftButtonUp += (_,_) =>
@@ -182,11 +182,11 @@ internal sealed partial class MainWindow
             if (pressed)
             {
                 long now = Environment.TickCount64;
-                while (presses.TryPeek(out long first) && now-first > 1000) presses.Dequeue();
+                if (presses.TryPeek(out long first) && now-first > 1000) presses.Clear();
                 presses.Enqueue(now);
             }
             pressed = false;
-            draft.Blizzard = presses.Count == 10;
+            draft.Blizzard = presses.Count == 5;
             if (draft.Blizzard)
             {
                 presses.Clear();
@@ -200,6 +200,15 @@ internal sealed partial class MainWindow
         var top = Check(T("Поверх всех окон","Always on top"), draft.Topmost);
         list.Children.Add(ThemePicker(draft));
         list.Children.Add(snowMode);
+        var snowHeight = new ComboBox
+        {
+            ItemsSource = new[]{T("Малый","Small"),T("Средний","Medium"),T("Большой","Large")},
+            SelectedIndex = Math.Clamp(draft.SnowHeight,0,2),
+            ToolTip = T("Высота сугробов","Snow depth")
+        };
+        AutomationProperties.SetName(snowHeight,T("Высота сугробов","Snow depth"));
+        snowHeight.SelectionChanged += (_,_) => snow.Level = draft.SnowHeight = snowHeight.SelectedIndex;
+        list.Children.Add(snowHeight);
         list.Children.Add(message);
         list.Children.Add(top);
         Heading(T("Только просмотр","View only"));
@@ -248,7 +257,7 @@ internal sealed partial class MainWindow
             draft.Topmost = top.IsChecked == true;
             draft.Snow = snowMode.IsChecked == true;
             draft.TaskTools = taskTools.IsChecked == true;
-            draft.ClipConsent = capture.IsChecked==true;
+
             draft.ClipBackground = background.IsChecked==true;
             draft.HideClips = hide.IsChecked == true;
             if (draft.Modules.Contains("weather"))
@@ -288,6 +297,16 @@ internal sealed partial class MainWindow
             { Warn(T("Введите сочетание клавиш","Enter a shortcut")); return false; }
             bool Commit()
             {
+                if (capture.IsChecked == true && old.ClipConsent != true)
+                {
+                    bool agreed = MessageBox.Show(this,T(
+                        "Разрешить виджету хранить до 100 скопированных записей в памяти?",
+                        "Allow the widget to keep up to 100 copied items in memory?"),
+                        NameOf("clipboard"),MessageBoxButton.YesNo,MessageBoxImage.Question,MessageBoxResult.No)
+                        == MessageBoxResult.Yes;
+                    capture.IsChecked = agreed;
+                }
+                draft.ClipConsent = capture.IsChecked == true;
                 profile.Settings = draft;
                 if (Save()) return true;
                 profile.Settings = old;

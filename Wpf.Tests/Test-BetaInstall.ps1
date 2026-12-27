@@ -112,7 +112,7 @@ function Wait-Installation($Package,[string]$Notes) {
         if($Package.Version -ne '1.2.0-e.2'){
             $extra=Get-Content -LiteralPath $side -Raw | ConvertFrom-Json
             if($extra.schema -ne 2 -or ($extra.modules -join ',') -ne 'notes,tasks' -or
-                $extra.theme -ne 'navy' -or $false -ne $extra.fields.clip_consent){throw 'Bad profile extension'}
+                $extra.theme -ne 'navy' -or $true -eq $extra.fields.clip_consent){throw 'Bad profile extension'}
         }
         if($app.HasExited){throw "Early exit $($Package.Version)"}
         Write-Output "PASS $($Package.Version) pid=$($app.Id) files, startup and profile"
@@ -156,8 +156,8 @@ $rsa=[Security.Cryptography.RSA]::Create()
 try {
     $rsa.ImportFromPem([IO.File]::ReadAllText((Join-Path $PSScriptRoot '../Wpf/publisher.pem')))
     if($PreviousBetaDir){
-        $initial=Read-Package $PreviousBetaDir '1.5.0-beta.1' '1.5.0-beta.1' 'catalog-v1.json' -Extract
-        $beta=Read-Package $BetaDir '1.6.0-beta.1' '1.6.0-beta.1' 'catalog-v1.json'
+        $initial=Read-Package $PreviousBetaDir '1.6.0-beta.1' '1.6.0-beta.1' 'catalog-v1.json' -Extract
+        $beta=Read-Package $BetaDir '1.6.1-beta.1' '1.6.1-beta.1' 'catalog-v1.json'
     } else {
         $initial=Read-Package $E2Dir '1.2.0-e.2' '1.2.e2' 'channel.json' -Extract
         $bridge=Read-Package $BridgeDir '1.2.0-e.3' '1.2.e3' 'channel.json'

@@ -22,10 +22,16 @@ internal sealed partial class MainWindow
         readonly double[] targetDepth = new double[129];
         Point? previous;
         public bool Blizzard;
+        public int Level;
         public double PanelDepth = 50;
         double phase;
         double Limit(int i) => Blizzard ? ActualHeight :
-            Math.Min(ActualHeight,PanelDepth + 10 - limits[i]);
+            Math.Min(ActualHeight,Level switch
+            {
+                2 => PanelDepth + 10 - limits[i],
+                1 => 8 + (PanelDepth-8)*.58 - limits[i]*.22,
+                _ => 14.5 - limits[i]*(5d/14)
+            });
         public bool Covered(Point p)
         {
             if (!enabled || !Blizzard || ActualWidth <= 0) return false;
@@ -221,32 +227,9 @@ internal sealed partial class MainWindow
             return shape;
         }
 
-        static readonly Pen wire = new(new SolidColorBrush(Color.FromRgb(35,76,54)),1);
-        static readonly Brush[] bulbs = [Brushes.Salmon, Brushes.Gold, Brushes.Turquoise, Brushes.CornflowerBlue, Brushes.Plum];
-        void Lights(DrawingContext dc)
-        {
-            int n = Math.Max(8,(int)(ActualWidth/24));
-            Point At(int i) => new(i*ActualWidth/n,2+5*Math.Pow(Math.Sin(i*Math.PI/6),2));
-            for (int i=1;i<=n;i++)
-            {
-                var p = At(i);
-                dc.DrawLine(wire,At(i-1),p);
-                if (i==n) break;
-                var color = bulbs[i%bulbs.Length];
-                p.Y += 2;
-                dc.PushOpacity(.83+.16*Math.Sin(phase*1.6+i*7));
-                dc.PushOpacity(.13);
-                dc.DrawEllipse(color,null,p,5,5.5);
-                dc.Pop();
-                dc.DrawEllipse(color,null,p,2,2.6);
-                dc.Pop();
-            }
-        }
-
         protected override void OnRender(DrawingContext dc)
         {
             if (!enabled || paused) return;
-            Lights(dc);
             for (int i=0;i<count;i++)
             {
                 ref var f = ref flakes[i];

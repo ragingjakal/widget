@@ -47,7 +47,7 @@ internal static class ProfileChecks
             Assert(!fields.TryGetProperty("layouts",out _) && !fields.TryGetProperty("layout_id",out _),"retire layouts");
             var restored=new Storage(layouts.Folder).Load();
             var prefs=restored.Settings;
-            Assert(prefs.Modules.SequenceEqual(expected) && prefs.Theme=="navy" && prefs.ClipConsent &&
+            Assert(prefs.Modules.SequenceEqual(expected) && prefs.Theme=="navy" && prefs.ClipConsent == true &&
                 prefs.ClipBackground && prefs.ClipPaused && prefs.CityPromptSeen && prefs.TimerSeconds==987 &&
                 restored.Notes=="fixture","preserve migrated settings");
         }
