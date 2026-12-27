@@ -69,6 +69,7 @@ internal sealed partial class MainWindow
         presentation = next;
         Listen();
         snow.Paused = !VisualActive;
+        SyncHorrorEffects();
         if (!VisualActive)
         {
             StopMonitor();

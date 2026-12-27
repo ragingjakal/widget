@@ -7,6 +7,26 @@ namespace DesktopWidget;
 
 internal static class UpdateChecks
 {
+    internal static void CheckHorrorUpdate(string temp,string dir)
+    {
+        var bytes=File.ReadAllBytes(Path.Combine(dir,"catalog-v1.json"));
+        var verified=VerifyModern(bytes,"wpf","beta");
+        var choice=verified.Latest("1.6.2-beta.1")!;
+        Checks.Assert(choice.Item.Version=="1.6.6-beta.6","signed beta upgrade selected");
+        var release=new Release(choice.Channel,choice.Item.Version,choice.Item.Sha256,"");
+        var input=Path.Combine(temp,"in");
+        Extract(Path.Combine(dir,release.FileName),input,release);
+        var root=Path.Combine(temp,"install");
+        Directory.CreateDirectory(Path.Combine(root,"licenses"));
+        foreach(var name in Files) File.WriteAllText(Path.Combine(root,name),"old");
+        var profile=Path.Combine(root,"Data","profile.json");
+        Directory.CreateDirectory(Path.GetDirectoryName(profile)!);
+        File.WriteAllText(profile,"original");
+        ReplaceFiles(root,Path.Combine(temp,"stage"),input);
+        Checks.Assert(File.ReadAllText(profile)=="original" &&
+            new FileInfo(Path.Combine(root,"DesktopWidget.exe")).Length>1000000,"signed archive installs and preserves profile");
+    }
+
     internal static void CheckUpdate(string temp,string dir)
     {
         void Reject(Action a)

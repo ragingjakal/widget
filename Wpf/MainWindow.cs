@@ -90,6 +90,7 @@ internal sealed partial class MainWindow : Window
         Grid.SetRowSpan(glassOutline,3);
         glassOutline.Margin = new(-9,-6,-9,-8);
         shell.Children.Add(glassOutline);
+        AddHorrorEffects(shell);
         Content = shell;
         SetupResize();
         SetupHeaderDrag();
@@ -326,15 +327,17 @@ internal sealed partial class MainWindow : Window
         Application.Current.Resources[key] = new SolidColorBrush(color);
     }
 
+    string DisplayTheme => horror ? "horror" : Appearance.Theme;
+
     void Theme()
     {
-        bool dark = Appearance.Theme != "light";
+        bool dark = DisplayTheme != "light";
         void Set(string key, string night, string day)
         {
             SetColor(key,Tint(dark ? night : day));
         }
         string[] names = ["Back","Card","Field","Line","Hover","Ink","Muted"];
-        for (int i=0;i<names.Length;i++) Set(names[i],Palettes[Appearance.Theme][i],Palettes["light"][i]);
+        for (int i=0;i<names.Length;i++) Set(names[i],Palettes[DisplayTheme][i],Palettes["light"][i]);
         Set("Gain","#A8DBBB","#19633D");
         Set("Loss","#FFAAAA","#9F3030");
         Set("Warning","#F6BD81","#8E4B0A");
@@ -374,7 +377,7 @@ internal sealed partial class MainWindow : Window
     {
         return new Border
         {
-            Background = Appearance.Theme == "glass" && padding > 0 ? Brushes.Transparent : B(color),
+            Background = DisplayTheme == "glass" && padding > 0 ? Brushes.Transparent : B(color),
             Child = content, CornerRadius = new(8), Padding = new(padding)
         };
     }

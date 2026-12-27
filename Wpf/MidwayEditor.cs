@@ -83,6 +83,22 @@ internal sealed partial class MainWindow
             MessageBox.Show(this,T("Промпт скопирован","Prompt copied"),"Dota 2");
         });
         ButtonRow(T("Импорт меты JSON","Import meta JSON"),()=>Import(true));
+        ButtonRow(T("Вставить мету JSON","Paste meta JSON"),()=>
+        {
+            body.Children.Clear();
+            if(body.Parent is ScrollViewer scroll) scroll.ScrollToTop();
+            var input=new TextBox
+            {
+                MinHeight=120, Height=170, AcceptsReturn=true, FontFamily=new FontFamily("Consolas"),
+                HorizontalScrollBarVisibility=ScrollBarVisibility.Auto,
+                VerticalScrollBarVisibility=ScrollBarVisibility.Auto
+            };
+            System.Windows.Automation.AutomationProperties.SetName(input,T("Мета JSON","Meta JSON"));
+            body.Children.Add(input);
+            ButtonRow(T("Предпросмотр","Preview"),()=>Preview(data.ReadPastedMeta(input.Text)));
+            ButtonRow(T("Отмена","Cancel"),back);
+            input.Focus();
+        });
         ButtonRow(T("Экспорт меты","Export meta"),()=>Export(true));
         if(File.Exists(data.Active+".bak")) ButtonRow(T("Откат","Rollback"),()=>Preview(data.ReadMeta(data.Active+".bak")));
         ButtonRow(T("Из комплекта","Restore bundled"),()=>Preview(data.ReadMeta(Bundled("dota-meta.json"))));

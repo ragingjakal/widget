@@ -7,6 +7,7 @@ global using System.Windows;
 global using System.Windows.Controls;
 global using System.Windows.Media;
 using System.IO;
+using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Windows.Interop;
 using Forms = System.Windows.Forms;
@@ -18,7 +19,7 @@ internal static class Program
     [STAThread]
     public static void Main(string[] args)
     {
-        if (WidgetUpdate.Helper(args)) return;
+        if (RestartHelper(args) || WidgetUpdate.Helper(args)) return;
         string? readiness=args.Length>=2 && args[0]=="--update-ready" && Guid.TryParseExact(args[1],"N",out _)
             ? @"Local\DesktopWidget.Ready."+args[1] : null;
         bool portable=args.Contains("--portable");
@@ -60,6 +61,40 @@ internal static class Program
             app.Dispatcher.InvokeAsync(window.Reveal), null, Timeout.Infinite, false);
         try { app.Run(window); }
         finally { wait.Unregister(null); }
+    }
+    static ProcessStartInfo RestartStart()
+    {
+        string exe=Environment.ProcessPath!;
+        return new ProcessStartInfo(exe) { UseShellExecute=false, WorkingDirectory=AppContext.BaseDirectory };
+    }
+
+    internal static void ScheduleRestart()
+    {
+        using var current=Process.GetCurrentProcess();
+        var start=RestartStart();
+        start.ArgumentList.Add("--widget-restart");
+        start.ArgumentList.Add(current.Id.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        start.ArgumentList.Add(current.StartTime.ToUniversalTime().Ticks.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        foreach (var arg in Environment.GetCommandLineArgs().Skip(1)) start.ArgumentList.Add(arg);
+        using var helper=Process.Start(start) ?? throw new InvalidOperationException("Restart helper unavailable.");
+    }
+
+    static bool RestartHelper(string[] args)
+    {
+        if (args.Length==0 || args[0]!="--widget-restart") return false;
+        if (args.Length<3 || !int.TryParse(args[1],out int pid) ||
+            !long.TryParse(args[2],out long started) || pid==Environment.ProcessId) return true;
+        try
+        {
+            using var parent=Process.GetProcessById(pid);
+            if (parent.StartTime.ToUniversalTime().Ticks==started) parent.WaitForExit();
+        }
+        catch (ArgumentException) { } // The original instance has already exited.
+        catch (InvalidOperationException) { }
+        var start=RestartStart();
+        foreach (var arg in args.Skip(3)) start.ArgumentList.Add(arg);
+        using var child=Process.Start(start);
+        return true;
     }
 }
 
@@ -199,18 +234,32 @@ internal sealed partial class MainWindow
         SavePosition();
     }
 
-    void SavePosition()
+    bool SavePosition()
     {
         if (WindowState != WindowState.Normal || ActualWidth < MinWidth || ActualHeight < MinHeight)
         {
-            Save();
-            return;
+            return Save();
         }
         Pref.Width = ActualWidth;
         Pref.Height = ActualHeight;
         Pref.X = Left;
         Pref.Y = Top;
-        Save();
+        return Save();
+    }
+
+    void RestartWidget()
+    {
+        if (installing || exiting || shuttingDown || !SavePosition()) return;
+        try
+        {
+            Program.ScheduleRestart();
+            exiting=true;
+            Close();
+        }
+        catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException)
+        {
+            MessageBox.Show(this,T("Не удалось перезапустить виджет.","Could not restart the widget.")+"\n"+ex.Message,Title);
+        }
     }
 
     void TrayMenu()
@@ -225,6 +274,7 @@ internal sealed partial class MainWindow
         menu.Items.Add(T("Показать / скрыть", "Show / hide"), null, (_, _) => Toggle());
         menu.Items.Add(T("Обновить", "Refresh"), null, (_, _) => Refresh());
         menu.Items.Add(T("Настройки", "Settings"), null, (_, _) => { SetViewOnly(false); Reveal(); OpenSettings(); });
+        menu.Items.Add(T("Перезапуск","Restart"),null,(_,_) => RestartWidget());
         menu.Items.Add(T("Выход", "Quit"), null, (_, _) => { exiting = true; Close(); });
         tray.ContextMenuStrip?.Dispose();
         tray.ContextMenuStrip = menu;

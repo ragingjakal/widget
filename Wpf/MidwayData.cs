@@ -70,8 +70,13 @@ internal sealed class MidwayData
         if(file.Length>limit) throw new InvalidDataException($"Файл больше {limit/1024} КиБ");
         var data=new byte[(int)file.Length];
         file.ReadExactly(data);
-        var offset=data.AsSpan().StartsWith(Encoding.UTF8.Preamble)?3:0;
-        try { return JsonSerializer.Deserialize<JsonElement>(data.AsSpan(offset),Options); }
+        return Parse(data);
+    }
+
+    static JsonElement Parse(ReadOnlySpan<byte> data)
+    {
+        if(data.StartsWith(Encoding.UTF8.Preamble)) data=data[3..];
+        try { return JsonSerializer.Deserialize<JsonElement>(data,Options); }
         catch(JsonException e){ throw new InvalidDataException($"Ошибка JSON, строка {e.LineNumber+1}, позиция {e.BytePositionInLine+1}. "+e.Message); }
     }
 
@@ -140,9 +145,17 @@ internal sealed class MidwayData
         }
     }
 
-    internal Meta ReadMeta(string path)
+    internal Meta ReadMeta(string path) => ValidateMeta(Read(path,MetaLimit));
+
+    internal Meta ReadPastedMeta(string text)
     {
-        var root=Read(path,MetaLimit);
+        if(Encoding.UTF8.GetByteCount(text)>MetaLimit)
+            throw new InvalidDataException($"JSON больше {MetaLimit/1024} КиБ");
+        return ValidateMeta(Parse(Encoding.UTF8.GetBytes(text)));
+    }
+
+    Meta ValidateMeta(JsonElement root)
+    {
         if(root.ValueKind==JsonValueKind.Object && root.TryGetProperty("schemaVersion",out var version)
             && version.ValueKind==JsonValueKind.Number && version.TryGetInt32(out int v) && v==1)
         {
@@ -225,9 +238,33 @@ internal sealed class MidwayData
         var next=new Meta(2,new(Current.Heroes));
         foreach(var pair in patch.Heroes) next.Heroes[pair.Key]=pair.Value;
         Complete(next);
-        if(metaWarning!="" && File.Exists(Active)) File.Copy(Active,Active+"."+Guid.NewGuid().ToString("N")+".broken");
-        else Write(Active+".bak",Current,ReadMeta);
-        Write(Active,next,ReadMeta);
+        string temp=Active+"."+Guid.NewGuid().ToString("N")+".tmp";
+        string backup=Active+".bak";
+        bool createdBackup=false;
+        try
+        {
+            Write(temp,next,ReadMeta);
+            if(File.Exists(Active))
+            {
+                string preserved=metaWarning=="" ? backup : Active+"."+Guid.NewGuid().ToString("N")+".broken";
+                File.Replace(temp,Active,preserved);
+            }
+            else
+            {
+                if(!File.Exists(backup))
+                {
+                    Write(backup,Current,ReadMeta,replace:false);
+                    createdBackup=true;
+                }
+                File.Move(temp,Active);
+            }
+        }
+        catch
+        {
+            if(createdBackup) File.Delete(backup);
+            throw;
+        }
+        finally { if(File.Exists(temp)) File.Delete(temp); }
         Current=next;
         metaWarning="";
     }

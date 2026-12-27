@@ -240,15 +240,38 @@ internal sealed partial class MainWindow
         Add(language,en,1);
         list.Children.Add(Card(language, "Back",2));
         Heading(T("Версии","Versions"));
+        var horrorControls = HorrorControls();
         list.Children.Add(Card(UpdatePanel(SaveDraft), "Back", 6));
+        list.Children.Add(horrorControls);
         void Warn(string message)
         {
             warning.Text = message;
             warning.Visibility = Visibility.Visible;
         }
+
+        bool HandleHorrorCode()
+        {
+            if (city.Text != "666") return false;
+            city.Text = Pref.City;
+            var decision = MessageBox.Show(this, horror
+                ? T("Отключить Horror?", "Turn off Horror?")
+                : T("Включить Horror? В режиме есть короткие звуки крика.", "Turn on Horror? This mode plays short screams."),
+                Title, MessageBoxButton.OKCancel, MessageBoxImage.Question, MessageBoxResult.Cancel);
+            if (decision == MessageBoxResult.OK)
+            {
+                SetHorror(!horror);
+                horrorControls.Visibility = horror ? Visibility.Visible : Visibility.Collapsed;
+            }
+            return true;
+        }
+        city.KeyDown += (_, e) =>
+        {
+            if (e.Key == System.Windows.Input.Key.Enter && HandleHorrorCode()) e.Handled = true;
+        };
         save.Click += async (_, _) => await SaveDraft();
         async Task<bool> SaveDraft()
         {
+            if (HandleHorrorCode()) return false;
             draft.Modules = Preferences.Tabs.Where(k => boxes[k].IsChecked == true).ToArray();
             if (draft.Modules.Length == 0) { Warn(T("Включите хотя бы один модуль","Enable at least one module")); return false; }
             draft.Currencies = currencies.ToArray();
