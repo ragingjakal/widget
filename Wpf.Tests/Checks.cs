@@ -68,7 +68,8 @@ internal static class Checks
                 started = true;
                 try
                 {
-                    if (args.Contains("--json")) await window.TestJsonEditor();
+                    if (args.Contains("--usage")) await window.TestUsage();
+                    else if (args.Contains("--json")) await window.TestJsonEditor();
                     else if (args.Contains("--menus")) await window.TestMenus();
                     else if (args.Contains("--calculator")) await window.TestCalculator();
                     else if (args.Contains("--layouts")) await window.CheckLayouts();

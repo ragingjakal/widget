@@ -54,6 +54,7 @@ internal sealed partial class Preferences
     [JsonIgnore] public bool Snow { get; set; }
     public bool AlarmEnabled { get; set; } = true;
     public int AlarmVolume { get; set; } = 55;
+    public bool ShowProcessUsage { get; set; } = true;
     public bool ProbeGateway { get; set; }
     public static readonly string[] Metrics = ["cpu","gpu","ram","disk","battery"];
     public static readonly string[] Defaults = ["USD","EUR","CNY","GBP","KZT"];

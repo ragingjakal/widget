@@ -147,6 +147,8 @@ internal sealed partial class MainWindow
         list.Children.Add(ThemePicker(draft));
         list.Children.Add(snowMode);
         list.Children.Add(top);
+        var usage=Check(T("CPU и RAM виджета","Widget CPU and RAM"),draft.ShowProcessUsage);
+        list.Children.Add(usage);
         Heading(T("Только просмотр","View only"));
         var shortcutEnabled = Check(T("Глобальная клавиша","Global shortcut"),draft.ViewShortcut.Length>0);
         var shortcut = new TextBox { Height=27, MaxLength=32, IsEnabled=shortcutEnabled.IsChecked==true,
@@ -190,6 +192,7 @@ internal sealed partial class MainWindow
             draft.Currencies = currencies.ToArray();
             draft.MetricsShown = sensors.Where(p => p.Value.IsChecked == true).Select(p => p.Key).ToArray();
             draft.ProbeGateway = probe.IsChecked == true;
+            draft.ShowProcessUsage = usage.IsChecked==true;
             draft.Topmost = top.IsChecked == true;
             draft.Snow = snowMode.IsChecked == true;
             draft.TaskTools = taskTools.IsChecked == true;

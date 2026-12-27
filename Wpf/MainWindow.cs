@@ -82,6 +82,7 @@ internal sealed partial class MainWindow : Window
         Theme();
         SetupResize();
         SetupHeaderDrag();
+        SetupUsageMeter();
         reminderTimer.Tick += (_, _) => CheckReminders();
         PreviewKeyDown += Hotkey;
         PreviewGotKeyboardFocus += (_,e) => { if (viewOnly) e.Handled = true; };
@@ -410,7 +411,25 @@ internal sealed partial class MainWindow : Window
         tools.Children.Add(Tool(settings ? "\uE72B" : Glyph("settings"),
             settings ? T("Назад","Back") : NameOf("settings"), () => { if (settings) CloseSettings(); else OpenSettings(); }));
         tools.Children.Add(Tool("\uE711", tray == null ? T("Выход","Quit") : T("Скрыть","Hide"), Toggle));
-        Add(header, tools, 1);
+        tools.HorizontalAlignment=HorizontalAlignment.Right;
+        if(Pref.ShowProcessUsage)
+        {
+            header.ColumnDefinitions.Add(new ColumnDefinition());
+            Add(header,tools,2);
+            usageLabel=Text("",10.5,"Muted",true);
+            usageLabel.TextAlignment=TextAlignment.Center;
+            usageLabel.ToolTip=T("Процесс Widget · доля CPU и рабочий набор памяти",
+                "Widget process · CPU share and working set");
+            AutomationProperties.SetAutomationId(usageLabel,"process-usage");
+            Add(header,usageLabel,1);
+        }
+        else
+        {
+            usageLabel=null;
+            Add(header,tools,1);
+        }
+        SyncUsageMeter();
+        DrawUsage();
         UpdateStatus();
         dock.Children.Clear();
         dock.ColumnDefinitions.Clear();

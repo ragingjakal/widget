@@ -67,6 +67,7 @@ internal sealed partial class MainWindow
         if (next == presentation) return;
         bool first = presentation == PresentationState.Starting;
         presentation = next;
+        SyncUsageMeter();
         Listen();
         snow.Paused = !VisualActive;
         if (!VisualActive)
